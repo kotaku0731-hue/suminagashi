@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<title>大掃除チェックリスト</title>
+<meta name="claude:search" content="かわいい大掃除チェックリスト。1F・2F・外の場所ごとにチェックすると花が咲く。項目の追加・編集、担当の記入ができる掃除のToDoリスト。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7a8c4">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="大掃除">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff5f8,#2b1c25);--ink:light-dark(#5a2f42,#ffe9f1);--sub:light-dark(#8a5f71,#d9b3c3);--card:light-dark(#fff,#3a2832);--hero:light-dark(#f9b4cc,#7a3a55);--btn:#c93a72}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0}
+:focus-visible{outline:3px solid var(--btn);outline-offset:2px}
+.in{max-width:640px;margin:auto;padding:0 16px}
+header{background:var(--hero);padding:22px 0 26px;border-radius:0 0 36px 36px}
+.top{display:flex;align-items:center;gap:12px}.top svg{width:112px;flex:none}
+h1{font-weight:900;font-size:clamp(25px,7.4vw,34px);line-height:1.15;margin:0;word-break:keep-all}
+#left{font-weight:700;margin:6px 0 0}
+#garden{display:flex;flex-wrap:wrap;gap:3px;margin-top:14px;font-size:20px;line-height:1.2}
+#garden span{width:26px;text-align:center}
+#garden .on{animation:pop .4s}@keyframes pop{0%{transform:scale(.2)}70%{transform:scale(1.4)}}
+#got{background:var(--card);border-radius:20px;padding:14px 16px;margin-top:16px}#got p{margin:0 0 10px;font-weight:700}
+.sec{border-radius:28px;padding:16px 12px 12px;margin-top:18px}
+.a0{background:light-dark(#ffdce8,#55303f)}.a1{background:light-dark(#e4dcff,#3d3560)}.a2{background:light-dark(#d5f0d3,#28472f)}
+h2{display:flex;justify-content:space-between;margin:0 6px 10px;font-size:21px;font-weight:900}h2 span{font-size:15px;font-weight:700}
+.row{display:flex;background:var(--card);border-radius:18px;margin-bottom:8px;align-items:stretch}
+.chk{flex:1;display:flex;align-items:center;gap:12px;background:none;text-align:start;padding:11px 0 11px 12px;min-height:56px;border-radius:18px}
+.box{flex:none;width:30px;height:30px;border:3px solid #f08bb0;border-radius:50%;display:grid;place-items:center;font-size:18px}
+.done .box{border-color:transparent;font-size:25px}
+.n{font-weight:700;display:block;overflow-wrap:anywhere}.p{font-size:13.5px;color:var(--sub);display:block;overflow-wrap:anywhere}
+.done .n{text-decoration:line-through;opacity:.6}
+.who{background:var(--hero);border-radius:99px;padding:1px 9px;font-size:13px;margin-inline-start:6px;font-weight:700;display:inline-block}
+.ed{background:none;width:48px;font-size:20px;color:var(--sub)}
+.add{width:100%;min-height:44px;background:none;border:2px dashed var(--sub);border-radius:18px;font-weight:700}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 8px}
+.b{min-height:48px;border-radius:99px;padding:0 20px;font-weight:700;background:var(--card);flex:1 1 auto}.b.m{background:var(--btn);color:#fff}
+#note{font-size:13.5px;color:var(--sub);margin:8px 4px 40px}
+dialog{border:0;border-radius:28px;background:var(--card);color:var(--ink);width:min(420px,calc(100vw - 32px));padding:22px}dialog::backdrop{background:#0007}
+label{display:block;font-weight:700;font-size:14px;margin-bottom:12px}
+dialog input{display:block;width:100%;min-height:46px;border:2px solid #f08bb0;border-radius:14px;padding:0 12px;background:var(--bg);font-size:16px}
+dialog .b{background:var(--bg)}dialog .b.m{background:var(--btn)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#5a2f42;color:#fff;border-radius:99px;padding:10px 20px;font-weight:700;width:max-content;max-width:90vw}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<header><div class="in"><div class="top">
+<svg viewBox="0 0 120 120" aria-hidden="true"><g stroke="#5a2f42" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M101 12 92 82" stroke="#a5683f" stroke-width="6"/><path d="M83 80h19l7 30H74z" fill="#ffd666"/><path d="M85 90l-3 18M93 90v18M100 90l3 18" stroke-width="2"/><path d="M34 46C22 10 36 2 43 12s5 26 4 32zM58 44C58 8 72 4 76 14S71 40 68 48z" fill="#fff"/><path d="M37 38c-5-16-1-24 2-20s3 14 3 20zM63 38c1-16 6-22 8-17s-2 14-4 19z" fill="#f9a3c0" stroke="none"/><path d="M27 116c0-24 10-32 25-32s26 8 26 32z" fill="#8ccf9a"/><ellipse cx="51" cy="66" rx="31" ry="26" fill="#fff"/><circle cx="82" cy="78" r="7" fill="#fff"/><path d="M46 73q5 5 10 0" fill="none"/></g><circle cx="40" cy="64" r="3.5" fill="#5a2f42"/><circle cx="62" cy="64" r="3.5" fill="#5a2f42"/><circle cx="32" cy="73" r="5" fill="#f9a3c0"/><circle cx="70" cy="73" r="5" fill="#f9a3c0"/></svg>
+<div><h1>大掃除<wbr>チェックリスト</h1><p id="left" aria-live="polite"></p></div></div>
+<div id="garden" aria-hidden="true"></div></div></header>
+<main class="in">
+<div id="got" hidden><p>届いたリストがあります。今のリストと入れ替えますか？</p><button class="b m" id="take">入れ替える</button> <button class="b" id="keep">今のまま</button></div>
+<div id="list"></div>
+<div class="acts"><button class="b m" id="share">リストを送る</button><button class="b" id="reset">チェックを全部外す</button></div>
+<p id="note">チェックはこの端末に保存されます。「リストを送る」で、今のチェックや担当ごと家族に渡せます（自動では同期しません）。</p>
+</main>
+<dialog id="dlg"><form method="dialog"><label>場所<input id="fn" maxlength="40" required></label><label>ポイント<input id="fp" maxlength="60"></label><label>担当<input id="fw" maxlength="12"></label>
+<div class="acts" style="margin:0"><button class="b m" id="ok">保存</button><button class="b" type="button" id="del">削除</button><button class="b" type="button" id="cancel">やめる</button></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+<script>{
+const $=i=>document.getElementById(i),KEY='osouji-v1',AREAS=['🏠 1F','🌙 2F','🌳 外'];
+const BASE=[[['🪟 窓拭き','ガラス・サッシ・網戸'],['👟 玄関','たたき・ドア・くつ箱'],['🎀 カーテン','洗って、そのまま吊るして干す'],['🫧 洗濯機','洗濯槽・フィルター・まわり'],['🛋️ リビング','照明・棚の上・ソファの下'],['🍵 和室','畳・ふすまの桟'],['🍳 キッチン','換気扇・コンロ・シンク'],['🧊 冷蔵庫','期限切れチェック・棚拭き'],['📦 押し入れ','いらない物の整理・換気']],[['🪟 窓拭き','ガラス・サッシ・網戸'],['🛏️ 寝室','ベッドの下・寝具・照明'],['👗 クローゼット','着ない服の整理・ほこり取り'],['🧸 子ども部屋','片づけ・棚・床'],['☀️ ベランダ','床・手すり・排水口']],[['🚗 車','洗車・車内の掃除機がけ'],['🗃️ 物置','いらない物の整理・掃き掃除']]];
+// 1項目 = [場所, ポイント, 担当, 済]
+const clean=d=>Array.isArray(d)&&d.length===3&&d.every(Array.isArray)?d.map(a=>a.slice(0,60).filter(Array.isArray).map(x=>[String(x[0]??'').slice(0,40),String(x[1]??'').slice(0,60),String(x[2]??'').slice(0,12),x[3]?1:0])):null;
+const enc=d=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(d)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=/g,'');
+const dec=s=>{try{return clean(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))))}catch{return null}};
+let saved=null;try{saved=clean(JSON.parse(localStorage.getItem(KEY)))}catch{}
+let data=saved||clean(BASE),got=null,cur=null,tm;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch{}};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const toast=t=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,2600)};
+function draw(hit){
+ const all=data.flat(),n=all.filter(x=>x[3]).length,l=all.length-n;
+ $('left').textContent=!all.length?'項目を追加してね':l?`あと ${l} か所！`:'ぜんぶ完了！おつかれさま 🎉';
+ $('garden').replaceChildren(...all.map((x,i)=>el('span',hit&&i===n-1?'on':'',i<n?'🌸':'🌱')));
+ $('list').replaceChildren(...data.map((a,i)=>{
+  const s=el('section','sec a'+i),h=el('h2','',AREAS[i]);h.append(el('span','',`${a.filter(x=>x[3]).length} / ${a.length}`));s.append(h);
+  a.forEach((x,j)=>{const r=el('div','row'+(x[3]?' done':'')),c=el('button','chk'),t=el('span'),m=el('span','n',x[0]);
+   c.id=`c${i}-${j}`;c.setAttribute('role','checkbox');c.setAttribute('aria-checked',!!x[3]);
+   if(x[2])m.append(el('span','who',x[2]));t.append(m);if(x[1])t.append(el('span','p',x[1]));
+   c.append(el('span','box',x[3]?'🌸':''),t);c.onclick=()=>{x[3]=x[3]?0:1;save();draw(x[3]);$(c.id).focus({preventScroll:true})};
+   const e=el('button','ed','✎');e.setAttribute('aria-label',x[0]+'を編集');e.onclick=()=>open(i,j);r.append(c,e);s.append(r)});
+  const b=el('button','add','＋ 追加');b.onclick=()=>open(i,-1);s.append(b);return s}));
+}
+function open(i,j){cur=[i,j];const x=data[i][j]||['','',''];$('fn').value=x[0];$('fp').value=x[1];$('fw').value=x[2];$('del').hidden=j<0;$('dlg').showModal()}
+$('dlg').querySelector('form').onsubmit=()=>{const[i,j]=cur,v=[$('fn').value.trim()||'名前なし',$('fp').value.trim(),$('fw').value.trim(),data[i][j]?.[3]||0];j<0?data[i].push(v):data[i][j]=v;save();draw()};
+$('cancel').onclick=()=>$('dlg').close();
+$('del').onclick=()=>{data[cur[0]].splice(cur[1],1);save();draw();$('dlg').close()};
+let arm=0;$('reset').onclick=e=>{if(!arm){arm=1;e.target.textContent='もう一度押すと外れます';setTimeout(()=>{arm=0;e.target.textContent='チェックを全部外す'},3000);return}data.flat().forEach(x=>x[3]=0);save();draw();toast('チェックを外しました')};
+$('share').onclick=async()=>{const url=location.href.split('#')[0]+'#d='+enc(data);
+ try{if(navigator.share)await navigator.share({title:'大掃除チェックリスト',url});else{await navigator.clipboard.writeText(url);toast('リンクをコピーしました')}}catch(e){if(e.name!=='AbortError')toast('送れませんでした')}};
+function take(){const m=location.hash.match(/^#d=(.+)/);if(!m)return;const d=dec(m[1]);history.replaceState(null,'',location.pathname+location.search);
+ if(!d)return toast('リンクを読み取れませんでした');
+ if(!saved){data=d;save();return draw()}
+ if(JSON.stringify(d)!==JSON.stringify(data)){got=d;$('got').hidden=false}}
+$('take').onclick=()=>{data=got;save();draw();$('got').hidden=true};$('keep').onclick=()=>$('got').hidden=true;
+addEventListener('hashchange',()=>{saved=data;take()});
+draw();take();
+if(window.claude||/claude/.test(location.hostname)){$('share').hidden=true;$('note').textContent='チェックはこの端末に保存されます（ほかの端末とは同期しません）。'}
+else if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
