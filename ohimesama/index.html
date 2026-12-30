@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>へんしん おひめさま</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd3e2">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="おひめさま">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="app" data-sky="0">
+  <h1 class="sr">へんしん おひめさま</h1>
+  <canvas id="gl" role="img" aria-label="おひめさま"></canvas>
+
+  <section id="room" class="view" aria-label="おしたくべや">
+    <div id="scene">
+      <div class="side l">
+        <button class="corner" id="albumBtn" data-do="album" aria-label="あるばむ"></button>
+        <button class="cat" data-do="cat" data-arg="dress"></button>
+        <button class="cat" data-do="cat" data-arg="hair"></button>
+        <button class="cat" data-do="cat" data-arg="head"></button>
+      </div>
+      <div class="side r">
+        <button class="cat" data-do="cat" data-arg="neck"></button>
+        <button class="cat" data-do="cat" data-arg="shoes"></button>
+        <button class="cat" data-do="cat" data-arg="hand"></button>
+      </div>
+      <button id="henshinBtn" data-do="henshin" aria-label="へんしん"></button>
+      <p id="plate" aria-live="polite"></p>
+    </div>
+    <div id="tray"><div id="cards" role="group" aria-label="えらぶ"></div><button id="flip" data-do="flip" aria-label="つぎの いしょう"><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M6,6L19,20L6,34" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  </section>
+
+  <section id="castle" class="view" aria-label="おしろ" hidden>
+    <button class="round tl" data-do="album" id="castleAlbum" aria-label="あるばむ"></button>
+    <button class="round tr" data-do="map" id="mapBtn" aria-label="おしろの ちず"></button>
+    <div id="spots"></div>
+    <div id="bag" hidden aria-hidden="true"></div>
+    <button class="round bl" data-do="room" id="toRoom" aria-label="おへや"></button>
+    <button class="round br" data-do="photo" id="shutter" aria-label="しゃしん"></button>
+    <p id="roomName" aria-live="polite"></p>
+    <div id="scope" hidden aria-hidden="true"><canvas width="720" height="720"></canvas></div>
+    <div id="map" hidden><header><button class="back" data-do="map" aria-label="もどる"></button><h2 class="big">おしろの ちず</h2></header><div id="places"></div></div>
+  </section>
+
+  <section id="show" class="view" aria-label="へんしん" hidden></section>
+
+  <section id="album" class="view" aria-label="あるばむ" hidden>
+    <header>
+      <button class="back" data-do="room" aria-label="おへやに もどる"></button>
+      <h2 class="big">あるばむ</h2>
+      <button class="lock" type="button"><i></i><b>おうちの人</b><span>2秒長押し</span></button>
+    </header>
+    <div id="shots"></div>
+  </section>
+
+  <section id="sleep" class="view" aria-label="おやすみ" hidden>
+    <h2 class="big">おやすみなさい<small>また あそぼうね</small></h2>
+    <div class="zzz" aria-hidden="true"><i>z</i><i>z</i><i>z</i></div>
+    <button class="lock" type="button"><i></i><b>おうちの人</b><span>2秒長押し</span></button>
+  </section>
+
+  <button id="nameBtn" data-do="name"></button>
+  <button id="turnBtn" data-do="turn" aria-label="よこむきに する"></button>
+  <div id="flash" aria-hidden="true"></div>
+  <div id="curtain" class="shut" aria-hidden="true"><i></i><i></i><b></b></div>
+  <div id="load" role="status"><picture class="art" aria-hidden="true"><source media="(orientation:landscape)" srcset="title-l.webp"><img src="title-p.webp" alt=""></picture><span class="kira" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><strong class="title" aria-hidden="true"><span>へんしん</span><span>おひめさま</span></strong><div class="foot"><p class="kana" id="loadText">おしろの じゅんびを しているよ</p><i class="bar"><b id="loadBar"></b></i><button id="startBtn" type="button" hidden>あそぶ</button></div></div>
+
+  <div id="naming" role="dialog" aria-modal="true" aria-labelledby="nTitle" hidden>
+    <div class="sheet">
+      <h2 id="nTitle" class="kana">おひめさまの おなまえ</h2>
+      <p id="nBig" class="kana" aria-live="polite"></p>
+      <div id="nChips"></div>
+      <button class="btn" id="nMore" type="button">ほかの なまえ</button>
+      <label class="own"><span>じぶんで かく</span><input id="nIn" type="text" maxlength="10" placeholder="ひらがな" autocomplete="off" enterkeyhint="done"></label>
+      <div class="row"><button class="btn" id="nBack" type="button">もどる</button><button class="btn" id="nHear" type="button">きく</button><button class="btn main" id="nOk" type="button">これに する！</button></div>
+    </div>
+  </div>
+
+  <div id="panel" role="dialog" aria-modal="true" aria-labelledby="pTitle" hidden>
+    <div class="sheet">
+      <header><h2 id="pTitle">おうちの人の設定</h2><button class="btn main" id="pClose" type="button">閉じる</button></header>
+      <h3>遊ぶ時間</h3>
+      <div class="seg" id="pLimit"></div>
+      <p id="pLeft"></p>
+      <div class="row"><button class="btn" id="pReset" type="button">残り時間を最初に戻す</button><button class="btn" id="pSleep" type="button">おやすみ画面を見る</button></div>
+      <h3>音</h3>
+      <label class="check"><input type="checkbox" id="sSound"> 音を出す（効果音とBGM）</label>
+      <label class="check"><input type="checkbox" id="sMusic"> BGMを流す</label>
+      <label class="check"><input type="checkbox" id="sVoice"> 声で読み上げる</label>
+      <p>音が出ないときは、端末の消音（マナーモード）を解除してください。</p>
+      <h3>動き</h3>
+      <label class="check"><input type="checkbox" id="sLight"> 動きを軽くする</label>
+      <p>画面がカクカクするときや、端末が熱くなるときに使います。絵が少し粗くなります。</p>
+      <h3>画面の向き</h3>
+      <label class="check"><input type="checkbox" id="sWide"> いつも横向きで遊ぶ</label>
+      <p>端末を横にすると、部屋が左右に広く見えます。端末の画面の回転を止めているときは、これをオンにすると横向きになります。</p>
+      <h3><label for="sName">呼びかける名前</label></h3>
+      <input id="sName" type="text" maxlength="10" placeholder="ひらがなで入力" autocomplete="off">
+      <p>お部屋の「なまえ」ボタンでも変えられます。「〇〇ひめ、すてき！」と声で呼びかけます。名前はこの端末の中だけに保存します。</p>
+      <h3>お姫さまの肌の色</h3><div class="sw" id="pSkin"></div>
+      <h3>お姫さまの目の色</h3><div class="sw" id="pEye"></div>
+      <h3>よく選んだもの</h3><ul class="fav" id="pFav"></ul><p id="pFavNote"></p>
+      <h3>写真の整理</h3><div class="del" id="pDel"></div><p id="pDelNote"></p>
+      <h3>声について</h3><p>声の録音：VOICEVOX:春日部つむぎ、VOICEVOX:四国めたん、VOICEVOX:ずんだもん、VOICEVOX:雨晴はう</p>
+    </div>
+  </div>
+</div>
+<script>self.VER = '?v=1'; {
+  const files = ['three.min', 'core3', 'fx', 'list', 'kao', 'hime', 'ude', 'real', 'chibi', 'dress3', 'kazari3', 'deluxe', 'hito', 'komono', 'kira', 'henshin', 'heya', 'post', 'asobi', 'icons', 'sound', 'ohime', 'app'], bar = document.getElementById('loadBar'); let n = 0;
+  files.forEach(f => { const s = document.createElement('script'); s.src = f + '.js' + VER; s.async = false; s.onload = () => { bar.style.width = ++n / files.length * 60 + '%'; }; s.onerror = () => { document.getElementById('loadText').textContent = '読み込めませんでした。通信を確かめて、もう一度開いてください。'; }; document.body.append(s); });
+  ['dress', 'hair', 'head', 'neck', 'shoes', 'hand'].forEach(k => { new Image().src = `tray-${k}.webp`; }); new Image().src = 'icons.webp';
+}</script>
+</body>
+</html>

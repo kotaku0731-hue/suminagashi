@@ -1,0 +1,1176 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>おひめさまのおしたくべや</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+/* いろ：ばら色が主役、窓の空色がわき役、金がアクセント。昼も夜も同じ配色で通す */
+:root{--rose:#d42a68;--deep:#a81a50;--pale:#ffeaf0;--gold:#ffce4f;--ink:#4b1c35;--b:clamp(62px,min(19vw,11.4vh),116px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{color-scheme:light;background:var(--deep);color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;border:0;padding:0;background:none;cursor:pointer;-webkit-touch-callout:none}
+button:focus-visible,input:focus-visible{outline:4px solid #1b6fd0;outline-offset:2px}
+svg{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+[hidden]{display:none!important}
+.kana,.lab,#plate,h2.big{font-family:"Mochiy Pop One","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;font-weight:400}
+#app{position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.view{position:absolute;inset:0}
+.bg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fit{position:absolute;left:50%;bottom:0;transform:translateX(-50%)}
+.fit>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;transform-origin:50% 87.6%}
+.fit [data-hit],.fit [data-hit] *{pointer-events:auto;cursor:pointer}
+
+/* おしたくべや */
+#room{display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr)}
+#scene{position:relative;overflow:hidden}
+.valance{position:absolute;inset:0 0 auto;width:100%;height:44px;pointer-events:none}
+.drape{position:absolute;top:0;height:92%;width:clamp(50px,13%,150px);pointer-events:none}
+.drape.r{right:0;transform:scaleX(-1)}.drape.l{left:0}
+.side{position:absolute;top:clamp(8px,1.5vh,20px);display:grid;gap:clamp(8px,1.9vh,24px)}
+.side.l{left:clamp(5px,1.4vw,16px)}.side.r{right:clamp(5px,1.4vw,16px);justify-items:end}
+.cat{position:relative;width:var(--b);height:var(--b);border-radius:50%;background:#fff;box-shadow:0 0 0 3px #ffb7cb,0 5px 0 2px #b8436f;display:grid;place-items:center;transition:transform .18s}
+.cat svg{width:72%;height:57%;margin-top:-17%;pointer-events:none}
+.cat .lab{position:absolute;left:0;right:0;bottom:13%;text-align:center;font-size:clamp(11px,calc(var(--b)*.152),17px);line-height:1.1;letter-spacing:-.05em;white-space:nowrap;pointer-events:none}
+.cat[aria-pressed=true]{background:#fff3c4;box-shadow:0 0 0 5px var(--gold),0 6px 0 5px #c57c12;transform:scale(1.05)}
+.corner{position:relative;width:var(--b);height:var(--b)}
+.corner svg{width:100%;height:100%;pointer-events:none}
+#doneBtn{width:calc(var(--b)*1.28);height:calc(var(--b)*1.28)}
+#doneBtn .lab{position:absolute;left:-10px;right:-10px;top:48%;text-align:center;color:#fff;font-size:calc(var(--b)*.215);line-height:1;letter-spacing:-.04em;white-space:nowrap;pointer-events:none}
+#doneBtn{animation:beat 2.2s ease-in-out infinite}
+#plate{position:absolute;left:50%;bottom:clamp(4px,1vh,12px);transform:translateX(-50%);margin:0;padding:.3em 1.1em .34em;border-radius:99px;background:#fff;box-shadow:0 0 0 3px var(--gold);font-size:clamp(15px,4.3vw,24px);line-height:1.3;white-space:nowrap;color:var(--rose);pointer-events:none}
+#tray{position:relative;display:flex;gap:9px;padding:15px 10px 14px;background:var(--rose)}
+#cards{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+#flip{flex:none;width:44px;border-radius:22px;background:var(--deep);display:grid;place-items:center;box-shadow:inset 0 0 0 3px #ffb7cb}#flip svg{width:18px;pointer-events:none}
+#tray::before{content:"";position:absolute;left:0;right:0;top:-10px;height:12px;background:radial-gradient(circle at 11px 12px,var(--rose) 3px,transparent 3.6px) 0 0/22px 12px repeat-x,radial-gradient(circle at 11px 12px,#fff 10.4px,transparent 11px) 0 0/22px 12px repeat-x}
+.card{position:relative;height:clamp(84px,14.2vh,132px);border-radius:22px;background:var(--pale);box-shadow:0 5px 0 var(--deep);display:grid;place-items:center;overflow:hidden;transition:transform .12s}
+.card svg{width:92%;height:calc(100% - 22px);margin-top:-12px;pointer-events:none}
+.card[aria-pressed=true]{background:#fff;box-shadow:inset 0 0 0 5px var(--gold),0 5px 0 var(--deep)}
+.card.on{animation:push .34s}.card.none{visibility:hidden}#cards.turn{animation:turn .32s}
+.dots{position:absolute;bottom:7px;left:0;right:0;display:flex;justify-content:center;gap:5px;pointer-events:none}
+.dots i{width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px rgba(94,20,52,.28)}
+.dots i.now{transform:scale(1.45);box-shadow:0 0 0 1.6px #fff,0 0 0 2.8px var(--rose)}
+@media(min-width:600px){#tray{gap:12px;padding:18px 16px}#cards{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}#flip{width:56px}}
+@media(min-aspect-ratio:1/1){
+  :root{--b:clamp(54px,min(11vw,17vh),116px)}
+  #room{grid-template:minmax(0,1fr)/minmax(0,1fr) clamp(220px,32vw,400px)}
+  #tray{flex-direction:column;padding:16px 14px 18px 24px}#cards{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr)}#flip{width:auto;height:52px}#flip svg{width:16px}
+  #tray::before{left:-10px;right:auto;top:0;bottom:0;width:12px;height:auto;background:radial-gradient(circle at 12px 11px,var(--rose) 3px,transparent 3.6px) 0 0/12px 22px repeat-y,radial-gradient(circle at 12px 11px,#fff 10.4px,transparent 11px) 0 0/12px 22px repeat-y}
+  .card{height:auto}
+  #plate{font-size:clamp(14px,2.2vw,24px)}
+}
+@media(min-aspect-ratio:1/1) and (max-height:460px){#tray{flex-direction:row}#cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#flip{width:44px;height:auto}#room{grid-template-columns:minmax(0,1fr) minmax(0,44vw)}}
+.eve,.nig{opacity:0;transition:opacity 4s}
+[data-sky="1"] .eve,[data-sky="2"] .nig{opacity:1}
+
+/* おひろめ */
+.round{position:absolute;width:clamp(78px,min(21vw,17vh),128px);height:clamp(78px,min(21vw,17vh),128px);border-radius:50%;background:#fff;box-shadow:0 0 0 4px var(--gold),0 7px 0 3px #b8741a;display:grid;place-items:center}
+.round svg{width:62%;height:62%;margin-top:-14%;pointer-events:none}
+.round .lab{position:absolute;left:0;right:0;bottom:11%;text-align:center;font-size:clamp(12px,min(3.2vw,2.6vh),19px);line-height:1.1;pointer-events:none}
+.round.tl{left:12px;top:12px}.round.tr{right:12px;top:12px}.round.bl{left:12px;bottom:18px}.round.br{right:12px;bottom:18px}
+#shutter{background:#ffe9a6}
+#placeBtn svg{width:78%;height:78%;margin:0;border-radius:50%}
+#placeBtn .lab{left:-6px;right:-6px;bottom:-6px;background:#fff;border-radius:99px;padding:3px 0;box-shadow:0 0 0 3px var(--gold)}
+#flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+#flash.go{animation:flash .7s ease-out}
+.snap{position:absolute;left:50%;top:46%;width:min(58vw,46vh);padding:10px 10px 38px;background:#fff;border-radius:8px;box-shadow:0 12px 30px rgba(40,10,40,.4);transform:translate(-50%,-50%) rotate(-5deg);pointer-events:none;animation:snap 2.1s ease-in both}
+.snap img{display:block;width:100%;border-radius:4px}
+
+/* アルバム */
+#album{display:grid;grid-template-rows:auto minmax(0,1fr);background:#bfe6fb radial-gradient(circle,#fff 5px,transparent 5.6px) 0 0/44px 44px}
+#album header{display:flex;align-items:center;gap:12px;padding:12px 14px 10px;background:#fff}
+#album h2{flex:1;margin:0;font-size:clamp(20px,5.6vw,32px);line-height:1.2;color:var(--rose)}
+#album .back{width:72px;height:72px;border-radius:50%;background:var(--pale);box-shadow:0 4px 0 #e9a3ba;display:grid;place-items:center}
+#album .back svg{width:70%;height:70%;pointer-events:none}
+#shots{overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(42vw,190px),1fr));gap:18px 14px;align-content:start;padding:20px 16px 40px}
+.shot{padding:8px 8px 26px;background:#fff;border-radius:6px;box-shadow:0 5px 12px rgba(20,60,90,.28)}
+.shot:nth-child(odd){transform:rotate(-1.6deg)}.shot:nth-child(even){transform:rotate(1.4deg)}
+.shot img{display:block;width:100%;aspect-ratio:4/5;border-radius:3px;background:#ffe3ec;pointer-events:none}
+.empty{grid-column:1/-1;display:grid;justify-items:center;gap:14px;padding:8vh 10px;text-align:center;font-size:clamp(17px,4.6vw,24px)}
+.empty svg{width:min(38vw,170px)}
+.lock{position:relative;flex:none;min-height:48px;padding:6px 14px;border-radius:14px;background:#eef3f7;color:#40566a;font-size:13px;line-height:1.35;overflow:hidden;touch-action:none}
+.lock i{position:absolute;inset:0;background:#8cc4ea;transform:scaleX(0);transform-origin:0 0}
+.lock.hold i{transform:scaleX(1);transition:transform 2s linear}
+.lock b{position:relative;font-weight:700;display:block;pointer-events:none}.lock span{position:relative;pointer-events:none}
+
+/* おやすみ */
+#sleep{background:#1c235f radial-gradient(circle,#fff 1.6px,transparent 2.2px) 0 0/74px 88px}
+#sleep .fit{bottom:0}
+#sleep h2{position:absolute;left:0;right:0;top:clamp(10px,2.6vh,30px);margin:0;text-align:center;color:#ffe9a6;font-size:clamp(23px,7vw,44px);line-height:1.35}
+#sleep h2 small{display:block;font-size:.56em;color:#fff}
+#sleep .lock{position:absolute;left:12px;bottom:14px;background:#e9e6ff}
+
+/* カーテンとキラキラ */
+#curtain i{position:absolute;top:0;bottom:0;width:51%;transition:transform .5s cubic-bezier(.6,.05,.3,1);background:linear-gradient(#ffce4f,#e09a1f) 0 100%/100% 14px no-repeat,repeating-linear-gradient(90deg,#a81a50 0,#d42a68 16px,#ee5f92 30px,#d42a68 42px,#a81a50 58px);pointer-events:none}
+#curtain i:first-child{left:0;transform:translateX(-102%)}#curtain i:last-child{right:0;transform:translateX(102%)}
+#curtain.shut i{transform:none;pointer-events:auto}
+.spark{position:absolute;width:var(--z);height:var(--z);margin:calc(var(--z)/-2) 0 0 calc(var(--z)/-2);pointer-events:none;animation:fly var(--d) cubic-bezier(.15,.7,.4,1) both}
+.spark svg{width:100%;height:100%}
+.bloom{animation:bloom 1.7s ease-out both}
+#doll.idle{animation:breathe 3.8s ease-in-out infinite}#star.sway{animation:sway 2.4s ease-in-out infinite}
+#doll.hop{animation:hop .5s}#doll.spin,#star.spin{animation:spin 1.25s ease-in-out}
+.neko.hop{animation:hop .55s}
+.pop{transform-box:fill-box;transform-origin:50% 50%;animation:pop .36s ease-out}
+.bulbs circle{animation:none}.bulbs.go circle{animation:bulb .6s ease-out 2}.bulbs.go circle:nth-child(2n){animation-delay:.12s}.bulbs.go g circle{animation-delay:.22s}
+.zzz text{animation:zzz 3.4s ease-in-out infinite}.zzz text:nth-child(2){animation-delay:.5s}.zzz text:nth-child(3){animation-delay:1s}
+@keyframes beat{50%{transform:scale(1.07) rotate(2deg)}}
+@keyframes turn{0%{transform:translateX(26px);opacity:.2}}
+@keyframes push{40%{transform:scale(.9)}}
+@keyframes hop{0%{transform:scale(1.03,.96)}35%{transform:translateY(-4.6%) scale(.98,1.03)}70%{transform:scale(1.03,.97)}}
+@keyframes breathe{50%{transform:scale(1.004,.994)}}
+@keyframes sway{0%,100%{transform:rotate(-1.8deg)}50%{transform:translateY(-1.6%) rotate(1.8deg)}}
+@keyframes spin{0%{transform:scaleX(1)}16%{transform:translateY(-2%) scaleX(0)}32%{transform:translateY(-3%) scaleX(-1)}48%{transform:translateY(-3%) scaleX(0)}64%{transform:translateY(-3%) scaleX(1)}76%{transform:translateY(-2%) scaleX(0)}88%{transform:scaleX(-1)}94%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+@keyframes pop{0%{transform:scale(.88)}60%{transform:scale(1.05)}}
+@keyframes bulb{40%{fill:#ff5d8f}}
+@keyframes fly{0%{transform:scale(0)}25%{opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(var(--r)) scale(1);opacity:0}}
+@keyframes bloom{0%{transform:scale(0) rotate(-40deg)}30%{transform:scale(1.15)}45%,75%{transform:scale(1);opacity:1}100%{transform:translateY(-26px) scale(.9);opacity:0}}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+@keyframes snap{0%{transform:translate(-50%,-50%) rotate(8deg) scale(.7);opacity:0}14%,70%{transform:translate(-50%,-50%) rotate(-5deg) scale(1);opacity:1}100%{left:60px;top:60px;transform:translate(-50%,-50%) rotate(0) scale(.1);opacity:.4}}
+@keyframes zzz{50%{transform:translateY(-8px);opacity:.5}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}.snap{animation-duration:1.6s!important}.bloom{animation-duration:1.2s!important}}
+
+/* おうちの人の設定 */
+#panel{position:absolute;inset:0;z-index:9;background:rgba(50,14,40,.55);display:grid;place-items:center;padding:12px;touch-action:auto;user-select:text;-webkit-user-select:text}
+#panel .sheet{width:min(100%,620px);max-height:100%;overflow-y:auto;overscroll-behavior:contain;background:#fff;border-radius:20px;padding:0 20px 24px;touch-action:pan-y}
+#panel header{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:12px;margin:0 -20px;padding:14px 20px 12px;background:#fff;border-bottom:2px solid #f6d3de}
+#panel h2{flex:1;margin:0;font-size:21px;line-height:1.3}
+#panel h3{margin:22px 0 8px;font-size:17px}
+#panel p{margin:8px 0 0;font-size:14px;line-height:1.6;color:#6b4458}
+.btn{min-height:44px;padding:8px 18px;border-radius:12px;background:var(--pale);font-weight:700}
+.btn.main{background:var(--rose);color:#fff}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.seg button{min-height:48px;border-radius:12px;background:var(--pale);font-weight:700}
+.seg button[aria-pressed=true]{background:var(--rose);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.check{display:flex;align-items:center;gap:12px;min-height:46px;font-weight:700}
+.check input{width:26px;height:26px;accent-color:var(--rose)}
+#sName{width:100%;min-height:48px;padding:8px 14px;border:2px solid #e6b3c5;border-radius:12px;font:inherit;font-size:17px;color:inherit;background:#fff}
+.sw{display:flex;gap:12px;flex-wrap:wrap}
+.sw button{width:46px;height:46px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3px #d9b6c3}
+.sw button[aria-pressed=true]{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--rose)}
+.fav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.fav li{padding:8px 6px 10px;border-radius:14px;background:var(--pale);text-align:center;font-size:13px;line-height:1.4}
+.fav svg{width:100%;height:74px;margin-bottom:4px}.fav small,.fav span{display:block}.fav small{color:#8a5a70;font-size:13px}.fav span{font-weight:700;word-break:keep-all;overflow-wrap:anywhere}.fav b{display:block;font-size:15px;color:var(--rose)}
+.del{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.del button{position:relative;border-radius:8px;overflow:hidden;background:#fbe3ea}
+.del img{display:block;width:100%;aspect-ratio:4/5}
+.del span{position:absolute;inset:auto 0 0;padding:4px 0;background:rgba(75,28,53,.82);color:#fff;font-size:13px;line-height:1.3}
+.del .sure span{background:#c2182f}
+@media(max-width:420px){.del{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#fxRoom,#fxStage{position:absolute;inset:0;pointer-events:none}
+#scene,#stage{cursor:pointer}
+</style>
+</head>
+<body>
+<div id="app" data-sky="0">
+  <h1 class="sr">おひめさまの おしたくべや</h1>
+
+  <section id="room" class="view" aria-label="おしたくべや">
+    <div id="scene">
+      <svg class="bg" id="roomBg" viewBox="0 0 1200 1200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+      <svg class="drape l" viewBox="0 0 100 400" preserveAspectRatio="none" aria-hidden="true"><use href="#nuno"/></svg>
+      <svg class="drape r" viewBox="0 0 100 400" preserveAspectRatio="none" aria-hidden="true"><use href="#nuno"/></svg>
+      <svg class="valance" aria-hidden="true"><defs>
+        <g id="nuno"><path d="M0,0L100,0C94,120,66,200,24,248C36,300,42,350,40,400L0,400Z" fill="#d42a68"/><path d="M22,0C30,100,22,190,8,246C16,300,18,350,16,400M54,0C56,110,40,196,16,246C28,300,32,350,30,400M84,0C82,110,56,196,22,246" fill="none" stroke="#a81a50" stroke-width="5" opacity=".6"/><path d="M0,240L26,236L27,258L0,262Z" fill="#ffce4f"/></g>
+        <pattern id="fusa" width="86" height="44" patternUnits="userSpaceOnUse"><path d="M0,0L86,0L86,22C74,46,12,46,0,22Z" fill="#d42a68"/><path d="M0,22C12,46,74,46,86,22" fill="none" stroke="#ffce4f" stroke-width="5"/><path d="M20,0C22,14,26,24,30,31M43,0L43,34M66,0C64,14,60,24,56,31" stroke="#a81a50" stroke-width="3" fill="none" opacity=".6"/></pattern></defs>
+        <rect width="100%" height="44" fill="url(#fusa)"/></svg>
+      <div class="fit" id="fitRoom">
+        <svg viewBox="-260 0 520 690" id="arch" aria-hidden="true"></svg>
+        <svg viewBox="-260 0 520 690" id="doll" class="idle" role="img" aria-label="おひめさま"></svg>
+        <svg viewBox="-260 0 520 690" class="neko" id="neko" aria-hidden="true"></svg>
+        <div id="fxRoom"></div>
+      </div>
+      <div class="side l">
+        <button class="corner" id="albumBtn" data-do="album" aria-label="あるばむ"></button>
+        <button class="cat" data-do="cat" data-arg="dress"></button>
+        <button class="cat" data-do="cat" data-arg="hair"></button>
+        <button class="cat" data-do="cat" data-arg="head"></button>
+      </div>
+      <div class="side r">
+        <button class="cat" data-do="cat" data-arg="neck"></button>
+        <button class="cat" data-do="cat" data-arg="shoes"></button>
+        <button class="cat" data-do="cat" data-arg="hand"></button>
+        <button class="corner" id="doneBtn" data-do="done" aria-label="できた"></button>
+      </div>
+      <p id="plate" aria-live="polite"></p>
+    </div>
+    <div id="tray"><div id="cards" role="group" aria-label="えらぶ"></div><button id="flip" data-do="flip" aria-label="つぎの いしょう"><svg viewBox="0 0 24 40" aria-hidden="true"><path d="M6,6L19,20L6,34" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
+  </section>
+
+  <section id="stage" class="view" aria-label="おひろめ" hidden>
+    <svg class="bg" id="placeBg" viewBox="0 0 1200 1200" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+    <div class="fit" id="fitStage">
+      <svg viewBox="-260 0 520 690" id="shadow" aria-hidden="true"></svg>
+      <svg viewBox="-260 0 520 690" id="star" class="sway" role="img" aria-label="おひめさま"></svg>
+    </div>
+    <div id="fxStage"></div>
+    <button class="round tl" data-do="album" id="stageAlbum" aria-label="あるばむ"></button>
+    <button class="round tr" data-do="place" id="placeBtn" aria-label="ばしょを かえる"></button>
+    <button class="round bl" data-do="room" id="toRoom" aria-label="おへや"></button>
+    <button class="round br" data-do="photo" id="shutter" aria-label="しゃしん"></button>
+    <div id="flash"></div>
+  </section>
+
+  <section id="album" class="view" aria-label="あるばむ" hidden>
+    <header>
+      <button class="back" data-do="room" aria-label="おへやに もどる"></button>
+      <h2 class="big">あるばむ</h2>
+      <button class="lock" type="button"><i></i><b>おうちの人</b><span>2秒長押し</span></button>
+    </header>
+    <div id="shots"></div>
+  </section>
+
+  <section id="sleep" class="view" aria-label="おやすみ" hidden>
+    <div class="fit" id="fitSleep"><svg viewBox="-260 0 520 690" id="bed" role="img" aria-label="ねむっている おひめさま"></svg></div>
+    <h2 class="big">おやすみなさい<small>また あそぼうね</small></h2>
+    <button class="lock" type="button"><i></i><b>おうちの人</b><span>2秒長押し</span></button>
+  </section>
+
+  <div id="curtain" aria-hidden="true"><i></i><i></i></div>
+
+  <div id="panel" role="dialog" aria-modal="true" aria-labelledby="pTitle" hidden>
+    <div class="sheet">
+      <header><h2 id="pTitle">おうちの人の設定</h2><button class="btn main" id="pClose" type="button">閉じる</button></header>
+      <h3>遊ぶ時間</h3>
+      <div class="seg" id="pLimit"></div>
+      <p id="pLeft"></p>
+      <div class="row"><button class="btn" id="pReset" type="button">残り時間を最初に戻す</button><button class="btn" id="pSleep" type="button">おやすみ画面を見る</button></div>
+      <h3>音</h3>
+      <label class="check"><input type="checkbox" id="sSound"> 効果音と音楽</label>
+      <label class="check"><input type="checkbox" id="sVoice"> 声で読み上げる</label>
+      <p>音が出ないときは、端末の消音（マナーモード）を解除してください。</p>
+      <h3><label for="sName">呼びかける名前</label></h3>
+      <input id="sName" type="text" maxlength="10" placeholder="ひらがなで入力" autocomplete="off">
+      <p>入れると「〇〇ひめ、すてき！」と声で呼びかけます。名前はこの端末の中だけに保存します。</p>
+      <h3>お姫さまの肌の色</h3><div class="sw" id="pSkin"></div>
+      <h3>お姫さまの目の色</h3><div class="sw" id="pEye"></div>
+      <h3>よく選んだもの</h3><ul class="fav" id="pFav"></ul><p id="pFavNote"></p>
+      <h3>写真の整理</h3><div class="del" id="pDel"></div><p id="pDelNote"></p>
+    </div>
+  </div>
+</div>
+<script>
+/* ==========================================================
+   え：すべてSVGの部品。よこの中心が x=0、足もとが y=604。
+   衣装を足すときは DRESS / HAIR / HEAD / NECK / SHOES / HAND に1つ加える。
+   ========================================================== */
+let serial = 0;
+const p = (d, f, x = '') => `<path d="${d}" fill="${f}" ${x}/>`;
+const ln = (d, s, w, x = '') => `<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${x}/>`;
+const c = (x, y, r, f, e = '') => `<circle cx="${(+x).toFixed(1)}" cy="${(+y).toFixed(1)}" r="${(+r).toFixed(2)}" fill="${f}" ${e}/>`;
+const el = (x, y, a, b, f, e = '') => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`;
+const g = (t, s, e = '') => `<g transform="${t}" ${e}>${s}</g>`;
+const both = s => s + g('scale(-1 1)', s);
+const seeded = n => () => (n = (n * 16807) % 2147483647) / 2147483647;
+const grad = (stops, v = [0, 0, 0, 1]) => {
+  const id = 'a' + (++serial), n = stops.length - 1;
+  return [`url(#${id})`, `<linearGradient id="${id}" x1="${v[0]}" y1="${v[1]}" x2="${v[2]}" y2="${v[3]}">${stops.map((s, i) => `<stop offset="${(i / n).toFixed(2)}" stop-color="${s}"/>`).join('')}</linearGradient>`];
+};
+
+const dark = (h, m = .74) => '#' + [1, 3, 5].map(i => Math.round(parseInt(h.slice(i, i + 2), 16) * m).toString(16).padStart(2, '0')).join('');
+/* ---- かざりの部品 ---- */
+const star = (x, y, r, f, e = '') => {
+  let d = '';
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? r * .54 : r;
+    d += (i ? 'L' : 'M') + (x + Math.cos(a) * k).toFixed(1) + ',' + (y + Math.sin(a) * k).toFixed(1);
+  }
+  return p(d + 'Z', f, `stroke="${f}" stroke-width="${(r * .24).toFixed(1)}" stroke-linejoin="round" ${e}`);
+};
+const heart = (x, y, s, f, e = '') => p('M0,.95C-.62,.5,-1.02,.08,-1.02,-.36C-1.02,-.76,-.74,-.96,-.48,-.96C-.24,-.96,-.08,-.82,0,-.62C.08,-.82,.24,-.96,.48,-.96C.74,-.96,1.02,-.76,1.02,-.36C1.02,.08,.62,.5,0,.95Z', f, `transform="translate(${x} ${y}) scale(${s})" ${e}`);
+const flower = (x, y, r, f, m = '#ffd34d', n = 5, rot = 0) => {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const a = (rot + i * 360 / n) * Math.PI / 180;
+    s += c(x + Math.sin(a) * r * .56, y - Math.cos(a) * r * .56, r * .5, f);
+  }
+  return s + c(x, y, r * .5, '#000', 'opacity=".07"') + c(x, y, r * .32, m);
+};
+const twinkle = (x, y, r, f = '#fff', e = '') => p(`M${x},${y - r}Q${x},${y} ${x + r},${y}Q${x},${y} ${x},${y + r}Q${x},${y} ${x - r},${y}Q${x},${y} ${x},${y - r}Z`, f, e);
+const gem = (x, y, r, f) => c(x, y, r, f) + p(`M${x - r * .62},${y - r * .1}L${x},${y - r * .7}L${x + r * .62},${y - r * .1}L${x},${y + r * .66}Z`, '#fff', 'opacity=".34"') + c(x - r * .3, y - r * .36, r * .2, '#fff', 'opacity=".95"');
+const pearl = (x, y, r, f = '#fff7f1', s = '#e7bfc0') => c(x, y, r, s) + c(x - r * .08, y - r * .1, r * .86, f) + c(x - r * .3, y - r * .34, r * .27, '#fff');
+const drop = (x, y, s, f) => g(`translate(${x} ${y}) scale(${s})`, p('M0,-1C.34,-.4,.66,0,.66,.36C.66,.76,.36,1,0,1C-.36,1,-.66,.76,-.66,.36C-.66,0,-.34,-.4,0,-1Z', f) + p('M0,-.6L.36,.3L0,.8L-.36,.3Z', '#fff', 'opacity=".32"') + c(-.24, .24, .13, '#fff', 'opacity=".95"'));
+const bow = (x, y, w, f, d, tail = 1, rot = 0) => g(`translate(${x} ${y}) rotate(${rot}) scale(${w})`,
+  (tail ? both(p('M-.02,.02C-.12,.4,-.34,.74,-.58,.98L-.33,.95L-.2,1.1C-.04,.78,.08,.42,.08,.1Z', d)) : '') +
+  both(p('M0,0C-.2,-.38,-.7,-.62,-.95,-.44C-1.12,-.26,-1.12,.22,-.95,.42C-.7,.58,-.2,.36,0,0Z', f) +
+    p('M-.12,0C-.34,-.14,-.6,-.2,-.86,-.14C-.7,-.02,-.7,.06,-.86,.2C-.6,.2,-.34,.14,-.12,0Z', d, 'opacity=".6"') +
+    p('M-.3,-.24C-.5,-.4,-.72,-.48,-.86,-.38C-.7,-.36,-.5,-.3,-.3,-.24Z', '#fff', 'opacity=".45"')) +
+  el(0, 0, .2, .25, d) + el(-.02, -.03, .16, .2, f));
+const berry = (x, y, s, f = '#f2384f') => g(`translate(${x} ${y}) scale(${s})`,
+  p('M0,1C-.55,.8,-.95,.1,-.85,-.35C-.76,-.74,-.3,-.74,0,-.6C.3,-.74,.76,-.74,.85,-.35C.95,.1,.55,.8,0,1Z', f) +
+  p('M-.85,-.35C-.76,-.74,-.3,-.74,0,-.6C-.4,-.5,-.62,-.1,-.56,.42C-.82,.12,-.92,-.1,-.85,-.35Z', '#fff', 'opacity=".28"') +
+  [[-.4, -.08], [.1, -.2], [.5, -.05], [-.14, .25], [.32, .32], [0, .62]].map(([a, b]) => el(a, b, .07, .11, '#ffe39a')).join('') +
+  p('M0,-.5C-.2,-.46,-.5,-.4,-.64,-.6C-.42,-.66,-.3,-.8,-.34,-1C-.14,-.94,0,-.8,0,-.7C0,-.8,.14,-.94,.34,-1C.3,-.8,.42,-.66,.64,-.6C.5,-.4,.2,-.46,0,-.5Z', '#4bab58'));
+const leaf = (x, y, s, rot, f) => g(`translate(${x} ${y}) rotate(${rot}) scale(${s})`, p('M0,-1C.6,-.5,.6,.4,0,1C-.6,.4,-.6,-.5,0,-1Z', f) + ln('M0,-.7L0,.8', '#fff', .1, 'opacity=".4"'));
+
+/* すその波（ひだりからみぎ）と、だんだんフリル */
+const wave = (w, y, n, dep, sag = 14) => {
+  const Y = x => y + sag * (1 - (x / w) ** 2);
+  let d = '';
+  for (let i = 0; i < n; i++) {
+    const a = -w + 2 * w * i / n, b = -w + 2 * w * (i + 1) / n;
+    d += `Q${((a + b) / 2).toFixed(1)},${(Math.max(Y(a), Y(b)) + dep * 2).toFixed(1)} ${b.toFixed(1)},${Y(b).toFixed(1)}`;
+  }
+  return d;
+};
+const tier = (w1, y1, w2, y2, n, dep, sag) => {
+  const h = y2 - y1, k = w2 - w1;
+  return `M${-w1},${y1}C${(-w1 - k * .45).toFixed(1)},${(y1 + h * .22).toFixed(1)} ${(-w2 + k * .04).toFixed(1)},${(y1 + h * .6).toFixed(1)} ${-w2},${y2}${wave(w2, y2, n, dep, sag)}C${(w2 - k * .04).toFixed(1)},${(y1 + h * .6).toFixed(1)} ${(w1 + k * .45).toFixed(1)},${(y1 + h * .22).toFixed(1)} ${w1},${y1}Z`;
+};
+
+/* ---- からだ・かお ---- */
+const SKIN = [
+  { b: '#ffe4d3', s: '#f5bfa5', k: '#ff8f96' },
+  { b: '#fcd6b8', s: '#e9ab86', k: '#f4807a' },
+  { b: '#dca57e', s: '#be815a', k: '#d4644e' },
+  { b: '#a56e4c', s: '#815036', k: '#b5463c' }];
+const EYES = [
+  { a: '#5b3022', b: '#c48150', p: '#2c140e' },
+  { a: '#2a58a6', b: '#7cc8f4', p: '#152f60' },
+  { a: '#24745a', b: '#8fe0b0', p: '#0f3f30' },
+  { a: '#6a379e', b: '#d2a4f7', p: '#371a5e' }];
+const LASH = '#4b2433';
+
+const legs = k => both(p('M12,470L13,574C13,584,12,592,13,598L34,598C35,588,34,566,36,540L38,470Z', k.b) + p('M12,470L13,598L18,598L18,470Z', k.s, 'opacity=".55"'));
+const torso = k => p('M-13,232L-13,254C-15,266,-40,266,-46,284C-48,302,-38,330,-30,346L30,346C38,330,48,302,46,284C40,266,15,266,13,254L13,232Z', k.b) + p('M-13,240C-7,254,7,254,13,240L13,257C6,266,-6,266,-13,257Z', k.s, 'opacity=".75"');
+const armL = k => p('M-34,276C-50,276,-60,296,-70,318C-78,336,-88,348,-99,360C-104,366,-110,374,-104,382C-98,389,-89,386,-85,378C-82,370,-78,364,-70,354C-56,336,-42,318,-32,306Z', k.b) + p('M-85,378C-82,370,-78,364,-70,354C-56,336,-42,318,-32,306L-34,298C-48,316,-62,336,-78,354C-86,363,-92,372,-90,384Z', k.s, 'opacity=".5"');
+const armR = k => p('M34,276C50,278,58,296,66,310C72,320,82,320,92,310C97,304,98,296,106,294C115,292,122,300,119,309C116,317,108,319,102,326C90,342,70,346,56,334C44,324,34,314,30,304Z', k.b) + p('M102,326C90,342,70,346,56,334C44,324,34,314,30,304L32,298C42,312,54,326,68,330C82,333,92,326,100,316Z', k.s, 'opacity=".5"');
+
+function face(k, e, mood = 'smile', brow = LASH) {
+  const [iris, d1] = grad([e.p, e.a, e.b]);
+  const open = x => g(`translate(${x} 189)`, el(0, 0, 18.5, 22.5, '#fff') + el(0, 1, 16, 20.5, iris) + el(0, 1, 7, 9.6, e.p) + el(0, 13, 9.4, 5.4, e.b, 'opacity=".9"') + el(-5.4, -8, 6, 7.4, '#fff') + c(6.4, 8, 3.2, '#fff', 'opacity=".95"'));
+  const lash = x => ln(`M${x - 19},187C${x - 15},164,${x + 12},159,${x + 20},182`, LASH, 5.6) + ln(`M${x + 19},180L${x + 27},175`, LASH, 4) + ln(`M${x + 15},171L${x + 22},164`, LASH, 3.4);
+  const arc = both(ln('M16,192C21,174,47,174,52,192', LASH, 5.6) + ln('M52,190L59,186', LASH, 3.6) + ln('M48,182L54,176', LASH, 3.2));
+  const shut = both(ln('M15,188C21,201,46,201,53,188', LASH, 5.2) + ln('M53,189L59,193', LASH, 3.4) + ln('M47,196L51,203', LASH, 3));
+  const eyes = mood === 'happy' ? arc : mood === 'sleep' || mood === 'blink' ? shut : open(-34) + open(34) + both(lash(34));
+  const lip = mood === 'happy'
+    ? p('M-13,217C-11,236,11,236,13,217C6,220,-6,220,-13,217Z', '#b93656') + p('M-7,228C-4,224,4,224,7,228C4,233,-4,233,-7,228Z', '#ff8ea0')
+    : mood === 'sleep' ? el(0, 224, 4, 5, '#c9546a') : ln('M-9,219C-5,227,5,227,9,219', '#b93656', 3.4);
+  return `<defs>${d1}</defs>` + both(el(76, 190, 10, 14, k.b) + el(77, 191, 5, 8, k.s, 'opacity=".6"')) +
+    p('M-75,160C-79,204,-60,233,-28,243C-15,247,-7,248,0,248C7,248,15,247,28,243C60,233,79,204,75,160C75,104,44,80,0,80C-44,80,-75,104,-75,160Z', k.b) +
+    both(el(54, 215, 13, 7.5, k.k, 'opacity=".45"')) + el(0, 207, 3.2, 2.2, k.s) + eyes + both(ln('M24,153C31,148,40,148,47,153', brow, 3, 'opacity=".45"')) + lip;
+}
+
+/* ---- かみ ---- */
+const HAIRC = [
+  { b: '#8d5638', s: '#693b25', l: '#c08a5e' }, { b: '#f7cd68', s: '#dd9f3c', l: '#fff0b0' },
+  { b: '#43384d', s: '#2b2333', l: '#7d6c8d' }, { b: '#ff9dbf', s: '#e96a99', l: '#ffd6e5' },
+  { b: '#b89df1', s: '#8d6dd3', l: '#e4d6ff' }, { b: '#f0925c', s: '#cf6a38', l: '#ffcfa3' }];
+const swoop = h => p('M-83,204C-100,130,-74,56,0,54C74,56,100,130,83,204C83,180,77,160,64,148C36,149,8,135,-6,103C-16,128,-38,147,-62,151C-75,164,-81,182,-83,204Z', h.b) +
+  p('M-6,103C8,135,36,149,64,148C70,154,75,162,78,170C72,150,60,138,46,132C24,130,4,120,-6,103Z', h.s, 'opacity=".55"') + p('M-6,103C-16,128,-38,147,-62,151C-68,157,-73,165,-76,174C-74,154,-62,142,-46,136C-28,130,-14,118,-6,103Z', h.s, 'opacity=".55"') +
+  ln('M-6,103C-5,86,0,72,9,62', h.s, 3, 'opacity=".7"') + ln('M-64,118C-55,99,-40,86,-22,80', h.l, 9, 'opacity=".85"') + ln('M30,80C46,87,58,100,65,118', h.l, 9, 'opacity=".85"');
+const fringe = h => p('M-83,204C-100,130,-74,56,0,54C74,56,100,130,83,204C82,186,78,172,70,158C64,168,52,170,46,158C40,171,24,172,18,159C12,173,-6,173,-11,159C-17,172,-33,172,-39,158C-46,170,-60,168,-68,157C-78,172,-82,186,-83,204Z', h.b) +
+  [[46, 158, 40, 126], [18, 159, 15, 122], [-11, 159, -9, 122], [-39, 158, -34, 126]].map(([a, b, x, y]) => ln(`M${a},${b}C${a},${b - 14},${x},${y + 10},${x},${y}`, h.s, 3, 'opacity=".65"')).join('') +
+  ln('M-62,112C-44,92,-22,88,-4,88', h.l, 9, 'opacity=".85"') + ln('M20,88C40,91,54,99,64,114', h.l, 9, 'opacity=".85"');
+const lock = h => both(p('M80,168C95,204,95,238,82,266C70,250,63,224,65,184C69,171,75,163,80,168Z', h.b) + ln('M80,186C84,210,84,232,81,250', h.s, 2.6, 'opacity=".6"'));
+const cap = h => p('M0,56C-72,54,-102,104,-96,178C-94,208,-86,226,-70,232C-40,240,40,240,70,232C86,226,94,208,96,178C102,104,72,54,0,56Z', h.s);
+
+const HAIR = [
+  { n: 'ふわふわ ろんぐ', v: 'ふわふわロング', draw: h => ({
+    back: both(p('M0,56C-68,54,-108,104,-104,178C-102,214,-126,236,-122,272C-119,300,-143,322,-137,356C-132,386,-106,402,-82,393C-58,403,-24,394,0,386Z', h.b) + p('M0,170C-52,186,-76,226,-74,296C-72,340,-62,368,-40,382L0,382Z', h.s) + ln('M-98,232C-110,254,-104,276,-106,296C-108,318,-124,330,-118,356', h.l, 5, 'opacity=".7"') + ln('M-84,250C-92,280,-84,304,-90,330C-94,350,-92,366,-84,378', h.s, 4, 'opacity=".7"')),
+    front: lock(h) + swoop(h) }) },
+  { n: 'ついんてーる', v: 'ツインテール', draw: (h, r, r2) => ({
+    back: both(p('M-78,116C-116,92,-164,112,-172,166C-178,212,-156,236,-168,280C-176,308,-194,322,-188,348C-162,352,-134,332,-126,300C-118,264,-130,238,-120,206C-112,176,-98,152,-76,140Z', h.b) + p('M-120,206C-130,238,-118,264,-126,300C-134,332,-162,352,-188,348C-160,340,-146,320,-144,292C-142,258,-154,240,-140,204C-130,176,-108,154,-76,140C-98,152,-112,176,-120,206Z', h.s, 'opacity=".7"') + ln('M-152,146C-164,168,-162,194,-158,214', h.l, 7, 'opacity=".8"')) + cap(h),
+    front: lock(h) + swoop(h) + bow(-88, 126, 27, r, r2, 1, -14) + bow(88, 126, 27, r, r2, 1, 14) }) },
+  { n: 'おだんご', v: 'おだんごヘア', draw: (h, r, r2) => ({
+    back: both(c(66, 72, 39, h.b) + ln('M44,76C46,54,72,46,86,60C98,74,88,96,70,96C56,95,52,80,62,74C70,70,78,76,74,83', h.s, 4, 'opacity=".75"') + ln('M50,54C58,44,72,40,82,44', h.l, 7, 'opacity=".85"')) + cap(h),
+    front: lock(h) + fringe(h) + both(g('translate(54 98) rotate(38)', [-24, -12, 0, 12, 24].map(x => pearl(x, x * x * .012, 6)).join(''))) }) },
+  { n: 'まんまる ぼぶ', v: 'まんまるボブ', draw: h => ({
+    back: p('M0,54C-80,52,-112,106,-108,186C-106,228,-110,252,-92,268C-72,282,-52,272,-44,252C-20,262,20,262,44,252C52,272,72,282,92,268C110,252,106,228,108,186C112,106,80,52,0,54Z', h.s),
+    front: both(p('M80,150C104,184,112,222,104,250C96,274,74,276,60,262C72,240,70,206,64,176Z', h.b) + ln('M90,186C98,212,98,236,90,254', h.l, 6, 'opacity=".7"') + ln('M78,186C82,216,80,240,72,256', h.s, 3, 'opacity=".6"')) + fringe(h) }) },
+  { n: 'みつあみ', v: 'みつあみ', draw: (h, r, r2) => {
+    let b = '';
+    for (let i = 5; i >= 0; i--) { const y = 246 + i * 23, x = 84 + i * 1.6, s = 1 - i * .05; b += g(`translate(${x} ${y}) scale(${s.toFixed(2)})`, el(-9, 0, 15, 17, h.b, 'transform="rotate(-32 -9 0)"') + el(9, 0, 15, 17, h.s, 'transform="rotate(32 9 0)"') + el(8, -1, 13, 15, h.b, 'transform="rotate(32 8 -1)"') + ln('M-15,-5C-11,-9,-5,-9,-2,-5', h.l, 3.4, 'opacity=".8"')); }
+    return { back: cap(h), front: both(p('M80,372C94,372,104,378,102,398C99,412,90,416,86,410C80,416,74,408,75,398C74,384,76,376,80,372Z', h.b) + b) + lock(h) + swoop(h) + bow(92, 382, 19, r, r2) + bow(-92, 382, 19, r, r2) };
+  } },
+  { n: 'ぽにーてーる', v: 'ポニーテール', draw: (h, r, r2) => ({
+    back: p('M4,72C-14,16,-92,0,-134,48C-170,92,-150,148,-166,206C-176,248,-204,266,-194,304C-166,312,-132,290,-122,248C-112,206,-124,170,-100,132C-82,106,-44,94,-14,88Z', h.b) + p('M-100,132C-124,170,-112,206,-122,248C-132,290,-166,312,-194,304C-162,296,-144,276,-142,240C-140,204,-150,170,-126,128C-104,100,-60,84,-14,80L-14,88C-44,94,-82,106,-100,132Z', h.s, 'opacity=".7"') + ln('M-60,30C-94,26,-126,48,-138,84', h.l, 8, 'opacity=".85"') + cap(h),
+    front: lock(h) + swoop(h) + bow(-34, 62, 30, r, r2, 1, -16) }) }];
+
+/* ---- かみ（2ページめ） ---- */
+const LONGBACK = h => HAIR[0].draw(h).back;
+const roll = (x, y, n, w, h) => { let s = ''; for (let j = n - 1; j >= 0; j--) { const z = w * (1 - j * .07), yy = y + j * w * 1.18; s += g(`translate(${(x + (j % 2 ? 2 : -2)).toFixed(1)} ${yy.toFixed(1)}) rotate(-13)`, el(0, 3, z, w * .82, h.s) + el(0, 0, z, w * .74, h.b) + ln(`M${-z * .62},${-w * .3}C${-z * .2},${-w * .56},${z * .3},${-w * .5},${z * .62},${-w * .16}`, h.l, 3.6, 'opacity=".85"')); } return s; };
+const plait = (pts, w, h) => pts.map(([x, y, a]) => g(`translate(${x} ${y}) rotate(${a})`, el(-w * .3, 0, w * .62, w * .84, h.s, `transform="rotate(-28)"`) + el(w * .3, 0, w * .62, w * .84, h.b, `transform="rotate(28)"`) + ln(`M${w * .1},${-w * .46}C${w * .5},${-w * .5},${w * .7},${-w * .1},${w * .6},${w * .2}`, h.l, 2.6, 'opacity=".85"'))).join('');
+HAIR.push(
+  { n: 'くるくる たてろーる', v: 'くるくるたてロール', draw: (h, r, r2) => ({ back: both(roll(118, 206, 6, 22, h) + roll(92, 236, 6, 21, h)) + cap(h), front: lock(h) + swoop(h) + both(roll(104, 196, 7, 22, h)) + bow(-86, 150, 25, r, r2, 1, -12) + bow(86, 150, 25, r, r2, 1, 12) }) },
+  { n: 'はーふあっぷ', v: 'ハーフアップ', draw: (h, r, r2) => ({ back: bow(0, 58, 62, r, r2, 0) + LONGBACK(h), front: lock(h) + swoop(h) + both(plait([[80, 164, 20], [76, 144, 2], [68, 125, -16], [56, 108, -34], [41, 94, -50], [24, 85, -66], [7, 81, -82]], 13, h)) }) },
+  { n: 'ひめかっと', v: 'ひめカット', draw: h => ({ back: p('M0,54C-78,52,-110,106,-108,190C-108,270,-114,360,-118,436L118,436C114,360,108,270,108,190C110,106,78,52,0,54Z', h.b) + p('M-62,190L-66,436L66,436L62,190Z', h.s) + both(ln('M-94,210C-96,290,-100,370,-102,430', h.l, 6, 'opacity=".55"') + ln('M-80,230L-84,432', h.s, 3.6, 'opacity=".7"')), front: both(p('M66,146C92,150,100,190,99,272L62,272C66,230,68,190,64,166Z', h.b) + ln('M80,176C84,208,84,240,82,268', h.s, 3, 'opacity=".6"') + ln('M91,190L91,262', h.l, 5, 'opacity=".6"')) + fringe(h) }) },
+  { n: 'かみの りぼん', v: 'かみのリボン', draw: (h, r, r2) => ({ back: LONGBACK(h), front: lock(h) + fringe(h) + g('translate(0 52)', bow(0, 0, 64, h.b, h.s, 0) + both(ln('M-14,-6C-30,-20,-46,-26,-54,-22', h.l, 5, 'opacity=".85"'))) + heart(0, 53, 9, r) }) },
+  { n: 'あみこみの かんむり', v: 'あみこみのかんむり', draw: h => ({ back: LONGBACK(h), front: lock(h) + swoop(h) + both(plait([[84, 150, 12], [80, 128, -4], [71, 107, -20], [58, 89, -36], [41, 75, -52], [22, 66, -68]], 16, h)) + plait([[0, 63, 90]], 16, h) + [[-74, 118, 9], [-40, 78, 10], [0, 62, 11], [40, 78, 10], [74, 118, 9]].map(([x, y, z], i) => flower(x, y, z, i % 2 ? '#fff' : '#ffb3cd', '#ffd34d')).join('') }) },
+  { n: 'さいど ぽにー', v: 'サイドポニー', draw: (h, r, r2) => ({ back: cap(h), front: lock(h) + swoop(h) + p('M70,196C104,184,138,214,132,258C128,290,150,310,140,346C134,372,116,388,96,384C108,364,104,344,92,326C76,302,88,274,80,250C76,232,66,214,70,196Z', h.b) + p('M80,250C88,274,76,302,92,326C104,344,108,364,96,384C112,380,120,360,114,336C108,310,104,290,106,262C107,244,98,220,82,208C74,220,76,236,80,250Z', h.s, 'opacity=".6"') + ln('M112,212C124,232,118,256,120,276C122,300,134,318,128,342', h.l, 6, 'opacity=".8"') + bow(80, 204, 27, r, r2, 1, 16) }) });
+
+/* ---- どれす ---- */
+const BODICE = 'M-38,280C-30,293,-14,298,0,289C14,298,30,293,38,280C46,300,36,322,31,342L-31,342C-36,322,-46,300,-38,280Z';
+const BELL = 'M-30,334C-68,352,-132,440,-148,542C-106,564,-52,572,0,572C52,572,106,564,148,542C132,440,68,352,30,334Z';
+const shade = (o = .13) => p('M31,342C36,322,46,300,38,280C32,296,22,318,16,342Z', '#5a1238', `opacity="${o}"`);
+const folds = (s, o = .2) => ln('M-22,350C-52,404,-86,470,-98,552', s, 5, `opacity="${o}"`) + ln('M-8,350C-18,410,-32,490,-38,564', s, 5, `opacity="${o}"`) + ln('M10,350C20,410,34,490,40,564', s, 5, `opacity="${o}"`) + ln('M24,350C56,404,88,470,100,552', s, 5, `opacity="${o}"`);
+const puff = (f, s) => both(el(50, 290, 25, 21, s, 'transform="rotate(24 50 290)"') + el(48, 287, 24, 19, f, 'transform="rotate(24 48 287)"') + ln('M34,280C38,272,48,270,56,274', '#fff', 5, 'opacity=".5"'));
+const CLIP = () => { const id = 'k' + (++serial); return [id, `<clipPath id="${id}"><path d="${BELL}"/></clipPath>`]; };
+
+const DRESS = [
+  { n: 'さくらの どれす', v: 'さくらのドレス', cols: [
+    { a: '#ff9cbd', b: '#ec5f90', l: '#ffe3ec', w: '#fff6f9', d: '#ffd34d' }, { a: '#c5a6f5', b: '#8f69d6', l: '#efe4ff', w: '#faf6ff', d: '#ffd34d' },
+    { a: '#8fd3f7', b: '#4a9fd8', l: '#ddf3ff', w: '#f5fcff', d: '#ffd34d' }, { a: '#ffd766', b: '#ef9f2d', l: '#fff3c9', w: '#fffdf2', d: '#ff8fb0' }],
+    draw: k => {
+      const [f, d1] = grad([k.b, k.a, k.l]);
+      const petal = (r, w, L) => g(`translate(0 332) rotate(${r})`, p(`M0,-6C-20,26 ${-w / 2 - 8},${L * .42} ${-w / 2},${L * .72}C${-w / 2 + 3},${L * .95} -18,${L * 1.03} -9,${L}L0,${L * .92}L9,${L}C18,${L * 1.03} ${w / 2 - 3},${L * .95} ${w / 2},${L * .72}C${w / 2 + 8},${L * .42} 20,26 0,-6Z`, f, `stroke="${k.w}" stroke-width="3"`) + ln(`M0,44L0,${L * .76}`, k.b, 3, 'opacity=".28"') + ln(`M-10,70L-17,${L * .7}`, k.b, 2.4, 'opacity=".2"') + ln(`M10,70L17,${L * .7}`, k.b, 2.4, 'opacity=".2"'));
+      return { back: bow(0, 344, 74, k.a, k.b, 0), front: `<defs>${d1}</defs>` + p(tier(34, 344, 150, 538, 9, 11, 22), k.w) + p(tier(34, 340, 140, 520, 8, 11, 22), k.l) +
+        petal(-46, 92, 208) + petal(46, 92, 208) + petal(-23, 98, 206) + petal(23, 98, 206) + petal(0, 100, 204) +
+        p(BODICE, k.a) + p('M-38,280C-30,293,-14,298,0,289C-4,310,-16,330,-31,342C-36,322,-46,300,-38,280Z', k.l, 'opacity=".55"') + shade() +
+        both(g('translate(46 276) rotate(-64)', p('M0,-4C-14,6,-20,22,-16,34C-12,42,-5,43,-2,40L0,37L2,40C5,43,12,42,16,34C20,22,14,6,0,-4Z', k.a, `stroke="${k.w}" stroke-width="2.4"`)) + g('translate(42 282) rotate(-30)', p('M0,-4C-13,6,-18,20,-15,31C-11,39,-5,40,-2,37L0,34L2,37C5,40,11,39,15,31C18,20,13,6,0,-4Z', k.l, `stroke="${k.w}" stroke-width="2.4"`))) +
+        flower(0, 342, 22, k.w, k.d) + flower(-22, 346, 13, k.a, k.d) + flower(22, 346, 13, k.a, k.d) };
+    } },
+  { n: 'いちごけーきの どれす', v: 'いちごケーキのドレス', cols: [
+    { a: '#ffb3c4', b: '#f27f9b', w: '#fffaf2', s: '#f3dcc6', f: '#f2384f' }, { a: '#a8694a', b: '#7e4830', w: '#fff3e0', s: '#ecc9a2', f: '#f2384f' },
+    { a: '#a6e6cf', b: '#63c2a3', w: '#fffdf4', s: '#d9ebcf', f: '#ff6f91' }, { a: '#c9b3f2', b: '#9a7bdc', w: '#fffaff', s: '#e0d2f2', f: '#5a63d6' }],
+    draw: k => {
+      const T = [[30, 336, 86, 402, 5], [78, 396, 120, 474, 7], [112, 468, 150, 548, 9]];
+      const cake = ([a, y1, b, y2, n], i) => {
+        let s = p(tier(a, y1, b, y2, n, 0, 16), k.a) + p(`M${a},${y1}C${a + (b - a) * .45},${y1 + 14} ${b},${y1 + 44} ${b},${y2}C${b - 20},${y2 + 8} ${b - 34},${y2 + 10} ${b - 40},${y2 + 10}C${b - 38},${y1 + 44} ${a - 10},${y1 + 20} ${a - 20},${y1}Z`, k.b, 'opacity=".5"');
+        s += p(tier(a, y1 - 2, a + (b - a) * .7, y1 + 28, n, 13, 15), k.s) + p(tier(a, y1 - 4, a + (b - a) * .66, y1 + 23, n, 13, 15), k.w);
+        for (let j = 0; j <= n * 1.4; j++) { const x = -b + 2 * b * j / (n * 1.4), y = y2 + 16 * (1 - (x / b) ** 2); s += c(x, y + 1.5, 10.5, k.s) + c(x, y - 1, 10, k.w); }
+        return s;
+      };
+      const b = [[0, 420, 13], [-46, 412, 11], [46, 412, 11], [-88, 484, 13], [-32, 492, 14], [32, 492, 14], [88, 484, 13], [-120, 554, 14], [-62, 562, 15], [0, 566, 16], [62, 562, 15], [120, 554, 14]].map(([x, y, s]) => berry(x, y - 9, s, k.f)).join('');
+      return { back: '', front: cake(T[2], 2) + cake(T[1], 1) + cake(T[0], 0) + b + p(BODICE, k.w) + [-22, -11, 0, 11, 22].map(x => ln(`M${x * 1.15},294L${x},340`, k.a, 4.6)).join('') + shade(.1) +
+        both(c(38, 280, 14, k.w) + c(54, 288, 16, k.s) + c(53, 285, 16, k.w) + c(62, 299, 12, k.w) + c(42, 292, 12, k.w)) + p('M-33,334C-16,342,16,342,33,334L34,348C16,356,-16,356,-34,348Z', k.b) + berry(0, 300, 15, k.f) };
+    } },
+  { n: 'ほしぞらの どれす', v: 'ほしぞらのドレス', cols: [
+    { a: '#22306f', m: '#5a4bb0', l: '#e88fc4', g: '#ffd75e' }, { a: '#123f63', m: '#1f8a93', l: '#a8f0cf', g: '#fff1a0' },
+    { a: '#5a1c5e', m: '#c2387f', l: '#ffb58a', g: '#ffe27a' }, { a: '#6a8fd8', m: '#a9c8f5', l: '#ffe3f0', g: '#ffffff' }],
+    draw: k => {
+      const [f, d1] = grad([k.a, k.m, k.l]), [cl, d2] = CLIP(), r = seeded(77);
+      let st = '';
+      for (let i = 0; i < 46; i++) { const y = 356 + r() * 206, x = (r() * 2 - 1) * (30 + (y - 334) * .56); st += c(x, y, 1 + r() * 1.9, '#fff', `opacity="${(.45 + r() * .55).toFixed(2)}"`); }
+      return { back: p('M-40,284C-96,340,-172,452,-180,560C-140,584,-80,574,-40,560L40,560C80,574,140,584,180,560C172,452,96,340,40,284Z', f, 'opacity=".45"') + ln('M-180,560C-140,584,-80,574,-40,560', k.g, 3, 'opacity=".7"') + ln('M180,560C140,584,80,574,40,560', k.g, 3, 'opacity=".7"'),
+        front: `<defs>${d1}${d2}</defs>` + p(BELL, f) + `<g clip-path="url(#${cl})">` + p('M-160,470C-90,430,-40,470,20,440C70,416,110,420,160,390L160,430C110,460,70,452,24,480C-34,512,-90,478,-160,520Z', '#fff', 'opacity=".13"') + folds('#fff', .13) + st + '</g>' +
+          ln('M-148,542C-106,564,-52,572,0,572C52,572,106,564,148,542', k.g, 6) + p('M-66,452C-84,452,-98,466,-98,484C-98,502,-84,516,-66,516C-56,516,-47,511,-41,504C-46,506,-50,507,-55,507C-70,507,-81,496,-81,482C-81,468,-70,457,-56,456C-59,453,-62,452,-66,452Z', k.g) +
+          star(38, 408, 12, k.g) + star(74, 486, 17, k.g) + star(6, 524, 13, k.g) + star(-22, 420, 8, k.g) + star(110, 528, 10, k.g) + star(30, 462, 7, k.g) + twinkle(-112, 520, 15) + twinkle(54, 442, 13) + twinkle(-10, 476, 12) +
+          p(BODICE, k.a) + ln('M-37,282C-30,295,-14,300,0,291C14,300,30,295,37,282', k.g, 4) + shade(.2) + both(p('M36,276C54,268,74,282,72,302C62,310,46,306,38,298Z', k.m, 'opacity=".9"') + ln('M72,302C62,310,46,306,38,298', k.g, 3.4)) + p('M-32,332C-16,340,16,340,32,332L33,346C16,354,-16,354,-33,346Z', k.g) + star(0, 341, 17, k.g, 'stroke-opacity="1"') + star(0, 341, 9, '#fff') };
+    } },
+  { n: 'にじの どれす', v: 'にじのドレス', cols: [
+    { r: ['#ff8b9c', '#ffb26b', '#ffe173', '#a5e29a', '#8accf5', '#c2a5f2'], t: '#ffffff', s: '#dcebff', m: '#ff8b9c' }, { r: ['#ffd9e6', '#ffc2d9', '#ff9fc3', '#fb7cab', '#ee5a93', '#d63b7c'], t: '#fff7fb', s: '#ffdbe8', m: '#ee5a93' },
+    { r: ['#d8fbf4', '#aef0e6', '#7fdfe2', '#5cc4e4', '#4a9fdb', '#4a78c9'], t: '#ffffff', s: '#d5ecfb', m: '#4a9fdb' }, { r: ['#f6483f', '#ff8a1f', '#ffd21f', '#3fbf5e', '#2a8ff0', '#8a4fe0'], t: '#ffffff', s: '#dcebff', m: '#f6483f' }],
+    draw: k => {
+      let s = '';
+      for (let i = 5; i >= 0; i--) { const y1 = 334 + i * 32, w1 = 28 + i * 18, w2 = 62 + i * 17, y2 = y1 + 50; s += p(tier(w1, y1 + 3, w2 + 1, y2 + 4, 5 + i, 9, 14), '#6b2d57', 'opacity=".13"') + p(tier(w1, y1, w2, y2, 5 + i, 9, 14), k.r[i]); }
+      const cloud = (x, y, z) => g(`translate(${x} ${y}) scale(${z})`, c(-26, 6, 17, k.s) + c(26, 7, 16, k.s) + c(0, 5, 24, k.s) + c(-26, 2, 16, k.t) + c(26, 3, 15, k.t) + c(-8, -8, 19, k.t) + c(11, -3, 18, k.t));
+      return { back: '', front: s + cloud(-112, 543, 1) + cloud(112, 543, 1) + cloud(-42, 555, .88) + cloud(40, 556, .9) + p(BODICE, k.s) + p(BODICE, k.t, 'transform="translate(-1.5 -1)" opacity=".85"') + shade(.09) + both(c(40, 279, 13, k.t) + c(56, 290, 17, k.s) + c(55, 287, 17, k.t) + c(44, 295, 12, k.t)) + p('M-32,332C-16,340,16,340,32,332L33,346C16,354,-16,354,-33,346Z', k.m) + heart(0, 316, 11, k.m) };
+    } },
+  { n: 'ちょうちょの どれす', v: 'ちょうちょのドレス', cols: [
+    { a: '#b48cf0', b: '#7a4cc7', l: '#ecdcff', w: '#fbf6ff', d: '#ffcf4a' }, { a: '#ffb040', b: '#d9641c', l: '#ffe6b0', w: '#fffaf0', d: '#fff3c4' },
+    { a: '#5cc7ea', b: '#1f74b8', l: '#c9f1ff', w: '#f3fcff', d: '#ffe36a' }, { a: '#ff86b2', b: '#c92f72', l: '#ffd3e3', w: '#fff5f9', d: '#ffe36a' }],
+    draw: k => {
+      const [f, d1] = grad([k.a, k.l, k.a]), [f2, d2] = grad([k.a, k.l], [1, 0, 0, 1]);
+      const wing = both(p('M-18,306C-30,236,-108,176,-172,196C-214,214,-200,286,-150,308C-104,326,-52,322,-18,316Z', k.b) + p('M-26,302C-42,246,-110,192,-164,208C-196,222,-184,278,-142,297C-104,311,-58,309,-26,302Z', f2) + p('M-20,316C-80,310,-168,330,-166,384C-160,428,-96,426,-56,384C-34,360,-22,338,-18,322Z', k.b) + p('M-30,324C-84,320,-154,340,-152,382C-146,412,-100,410,-66,376C-46,356,-36,340,-30,324Z', f2) + el(-140, 236, 17, 13, k.w, 'transform="rotate(30 -140 236)"') + el(-102, 262, 13, 9, k.w, 'transform="rotate(30 -102 262)"') + c(-122, 372, 12, k.w) + c(-92, 356, 8, k.w));
+      const panel = both(p('M-8,334C-64,350,-146,432,-160,540C-136,570,-84,574,-54,552C-46,480,-30,400,-2,342Z', k.b) + p('M-14,344C-64,362,-134,440,-147,536C-126,556,-90,560,-65,545C-57,480,-40,404,-14,344Z', f) + el(-112, 516, 16, 20, k.w, 'transform="rotate(18 -112 516)"') + el(-88, 468, 11, 15, k.w, 'transform="rotate(22 -88 468)"') + el(-66, 420, 7, 11, k.w, 'transform="rotate(24 -66 420)"') + ln('M-14,344C-46,400,-76,470,-88,550', k.b, 2.6, 'opacity=".4"'));
+      const fly = g('translate(0 340)', both(p('M0,0C-6,-20,-30,-26,-34,-10C-36,4,-16,8,0,3Z', k.d) + p('M0,3C-14,6,-24,16,-16,22C-8,26,-2,14,0,6Z', k.d)) + el(0, 2, 3.6, 12, k.b) + ln('M-1,-9C-3,-16,-7,-19,-10,-20', k.b, 2) + ln('M1,-9C3,-16,7,-19,10,-20', k.b, 2));
+      return { back: `<defs>${d2}</defs>` + wing, front: `<defs>${d1}</defs>` + p(tier(26, 338, 96, 552, 7, 9, 16), k.l) + p(tier(24, 336, 84, 518, 6, 9, 16), k.w) + p(tier(22, 336, 68, 470, 5, 9, 14), k.l) + p(tier(20, 336, 50, 416, 4, 9, 12), k.w) + panel + p(BODICE, k.a) + p('M0,289C-10,302,-14,322,-14,342L14,342C14,322,10,302,0,289Z', k.w, 'opacity=".8"') + shade() + puff(k.l, k.a) + fly };
+    } },
+  { n: 'おはなばたけの どれす', v: 'おはなばたけのドレス', cols: [
+    { t: '#fffdf0', u: '#c9efb6', l: '#5fb964', f: ['#ff7fa8', '#ffb03a', '#ffffff', '#ff5a78'], m: '#ffd34d', h: '#7fcf7a' }, { t: '#f2fbff', u: '#a9dcf7', l: '#4aa884', f: ['#ffffff', '#5a86ea', '#ffe066', '#a98af0'], m: '#ffcf3d', h: '#6ab4e8' },
+    { t: '#fff6fa', u: '#ffc2d6', l: '#6dbb74', f: ['#ffffff', '#e84f86', '#ffd34d', '#b98af0'], m: '#ffe06a', h: '#ff93b6' }, { t: '#fffbe6', u: '#ffe184', l: '#5fae5a', f: ['#ff8a2a', '#ffffff', '#f2483f', '#ffb7d0'], m: '#8a4a22', h: '#ffc23d' }],
+    draw: k => {
+      const [f, d1] = grad([k.t, k.t, k.u]), r = seeded(4021), L = [];
+      let i = 0;
+      for (const [y, n, z] of [[545, 9, 16.5], [520, 8, 15.5], [498, 6, 13.5], [466, 5, 11.5], [432, 4, 9.5], [398, 3, 7.5]]) for (let j = 0; j < n; j++) { const w = 26 + (y - 334) * .53, x = -w + 2 * w * (j + .5) / n; L.push([x + (r() - .5) * 14, y + 13 * (1 - (x / w) ** 2) + (r() - .5) * 12, z + (r() - .5) * 4, (i++ * 3 + j) % 4, r() * 70]); }
+      L.sort((a, b) => a[1] - b[1]);
+      return { back: '', front: `<defs>${d1}</defs>` + p(BELL, f) + folds(k.h, .3) + L.map(([x, y, s, i, o]) => leaf(x + s * .9, y + s * .5, s * .62, 60 + o, k.l) + leaf(x - s * .9, y + s * .4, s * .56, -60 - o, k.l)).join('') + L.map(([x, y, s, i, o]) => flower(x, y, s, k.f[i], i === 2 && k.m === '#8a4a22' ? '#ffd34d' : k.m, 5, o)).join('') +
+        p(BODICE, k.h) + both(leaf(17, 318, 24, 16, k.l) + leaf(31, 316, 21, 26, k.h)) + leaf(0, 320, 24, 0, k.l) + shade(.12) + both(flower(38, 281, 13, k.f[0], k.m, 5, 20) + flower(54, 290, 14, k.f[1], k.m, 5, 50) + flower(62, 304, 11, k.f[2], '#ffd34d', 5, 10)) + [-26, -13, 0, 13, 26].map((x, i) => flower(x, 342 + (x * x) * -.008, 10, k.f[(i + 1) % 4], '#ffd34d', 5, i * 20)).join('') };
+    } }];
+
+/* ---- どれす（2ページめ） ---- */
+const flake = (x, y, r, f, w = .13, rot = 0) => g(`translate(${x} ${y}) rotate(${rot}) scale(${r})`, [0, 60, 120, 180, 240, 300].map(a => g(`rotate(${a})`, ln('M0,0L0,-1M0,-.4L-.28,-.66M0,-.4L.28,-.66M0,-.7L-.18,-.88M0,-.7L.18,-.88', f, w))).join('') + c(0, 0, .16, f));
+const rose = (x, y, r, f, d, l) => g(`translate(${x} ${y}) scale(${r})`, c(0, 0, 1, d) + el(-.36, .22, .62, .66, f) + el(.38, .2, .6, .66, f) + el(0, -.34, .7, .56, f) + el(0, .06, .58, .54, d) + el(-.06, .02, .5, .46, l) + ln('M.26,-.02C.24,-.3,-.3,-.34,-.32,.02C-.32,.3,.12,.32,.14,.06C.14,-.08,-.06,-.12,-.1,.02', d, .11));
+const fur = (pts, f, s) => pts.map(([x, y, r]) => c(x, y + 2, r, s)).join('') + pts.map(([x, y, r]) => c(x, y - 1, r * .94, f)).join('');
+const hemPts = (w, y, n, r, sag) => Array.from({ length: n }, (_, i) => { const t = -1 + 2 * i / (n - 1); return [t * w, y + sag * (1 - t * t), r * (1 + .12 * Math.sin(i * 2.1))]; });
+DRESS.push(
+  { n: 'ゆきの けっしょうの どれす', v: 'ゆきのけっしょうのドレス', cols: [
+    { a: '#f4f1fc', l: '#dfe0f4', f: '#a7b0dd', w: '#ffffff', s: '#dcdff0', h: '#f0709a' }, { a: '#26346f', l: '#7d90dc', f: '#ffffff', w: '#ffffff', s: '#d5dbf2', h: '#c9d3f3' },
+    { a: '#cdb6f3', l: '#f3ecff', f: '#ffffff', w: '#ffffff', s: '#e2d6f6', h: '#8a63cf' }, { a: '#ff9fbf', l: '#ffe6ee', f: '#ffffff', w: '#ffffff', s: '#f8d3df', h: '#d6386f' }],
+    draw: k => {
+      const [f, d1] = grad([k.a, k.a, k.l]), [cl, d2] = CLIP();
+      return { back: '', front: `<defs>${d1}${d2}</defs>` + p(BELL, f) + `<g clip-path="url(#${cl})">` + folds(k.f, .22) + [[0, 440, 34, 0], [-62, 486, 25, 12], [64, 482, 27, -10], [-104, 528, 17, 5], [108, 524, 18, 8], [-24, 512, 16, 20], [30, 526, 15, -14], [-34, 392, 13, 8], [36, 396, 12, 0]].map(([x, y, r, o]) => flake(x, y, r, k.f, .1, o)).join('') + [[-8, 380], [-70, 440], [76, 436], [16, 482], [-52, 536], [70, 540], [-118, 500], [128, 548]].map(([x, y]) => c(x, y, 2.6, k.f)).join('') + '</g>' +
+        fur(hemPts(146, 544, 19, 13, 26), k.w, k.s) + p(BODICE, k.a) + shade(.1) + flake(0, 318, 13, k.f, .13) + p('M-33,334C-16,342,16,342,33,334L34,348C16,356,-16,356,-34,348Z', k.h) + bow(0, 345, 21, k.h, dark(k.h, .78)) +
+        fur([[-58, 296, 13], [-49, 283, 14], [-36, 279, 12], [-22, 286, 11], [-8, 291, 11], [8, 291, 11], [22, 286, 11], [36, 279, 12], [49, 283, 14], [58, 296, 13]], k.w, k.s) };
+    } },
+  { n: 'ばらの どれす', v: 'ばらのドレス', cols: [
+    { a: '#e2415f', b: '#a81c40', l: '#ff8c9f', g: '#4f9a55' }, { a: '#ff8fb0', b: '#dd5580', l: '#ffd0de', g: '#62a868' }, { a: '#ffffff', b: '#cdb4d6', l: '#f3eafa', g: '#7db07a' }, { a: '#8a3c86', b: '#5a1f5c', l: '#c987c8', g: '#4f8f6a' }],
+    draw: k => {
+      let s = '';
+      for (let i = 4; i >= 0; i--) { const y1 = 336 + i * 38, w1 = 30 + i * 22, w2 = 70 + i * 20; s += p(tier(w1, y1 + 4, w2 + 1, y1 + 62, 4 + i, 13, 12), k.b) + p(tier(w1, y1, w2, y1 + 57, 4 + i, 13, 12), i % 2 ? k.a : k.l) + p(tier(w1, y1, w2 - 3, y1 + 49, 4 + i, 13, 12), k.a); }
+      const R = [[-128, 520, 15], [-84, 540, 17], [-34, 552, 18], [18, 554, 18], [70, 544, 17], [116, 526, 16], [-60, 448, 13], [54, 446, 13], [-4, 460, 14], [-28, 392, 11], [30, 392, 11]];
+      return { back: '', front: s + R.map(([x, y, r]) => leaf(x - r, y + 5, r * .62, -70, k.g) + leaf(x + r, y + 5, r * .62, 70, k.g) + rose(x, y, r, k.a, k.b, k.l)).join('') + p(BODICE, k.a) + p('M-38,280C-30,293,-14,298,0,289C-6,308,-20,328,-31,342C-36,322,-46,300,-38,280Z', k.l, 'opacity=".45"') + shade() + both(leaf(52, 298, 13, 60, k.g) + rose(46, 282, 14, k.a, k.b, k.l) + rose(61, 292, 11, k.l, k.b, k.a)) + leaf(-20, 346, 11, -78, k.g) + leaf(20, 346, 11, 78, k.g) + rose(0, 342, 17, k.a, k.b, k.l) };
+    } },
+  { n: 'にんぎょひめの どれす', v: 'にんぎょひめのドレス', cols: [
+    { a: '#ff9d8c', b: '#e8706f', l: '#ffd9cb', w: '#fff8f2', h: '#e8706f' }, { a: '#a9a0ee', b: '#7a6fd0', l: '#dedaff', w: '#fbf9ff', h: '#7a6fd0' }, { a: '#f6c56b', b: '#d9963a', l: '#fff0c8', w: '#fffdf5', h: '#d9963a' }, { a: '#4d86d6', b: '#2a56a4', l: '#c4dcff', w: '#f5faff', h: '#2a56a4' }],
+    draw: k => {
+      const S = 'M-31,334C-60,356,-72,410,-58,462C-54,480,-62,492,-74,500L74,500C62,492,54,480,58,462C72,410,60,356,31,334Z', id = 'u' + (++serial); let sc = '';
+      for (let j = 9; j >= 0; j--) for (let i = -5; i <= 5; i++) sc += c(i * 17 + (j % 2 ? 8.5 : 0), 342 + j * 17, 11.5, [k.a, k.b, k.l][(i + j * 2 + 30) % 3], `stroke="${k.w}" stroke-width="1.4"`);
+      const shell = (x, y, r) => g(`translate(${x} ${y}) scale(${r})`, p('M0,.8C-.5,.7,-1,.2,-.95,-.3C-.8,-.8,.8,-.8,.95,-.3C1,.2,.5,.7,0,.8Z', k.w) + ln('M0,.7L0,-.6M0,.7L-.5,-.5M0,.7L.5,-.5M0,.7L-.82,-.2M0,.7L.82,-.2', k.b, .09, 'opacity=".6"'));
+      return { back: '', front: `<defs><clipPath id="${id}"><path d="${S}"/></clipPath></defs>` + p(tier(66, 484, 160, 556, 9, 13, 16), k.b) + p(tier(62, 478, 150, 540, 8, 13, 16), k.l) + p(tier(58, 470, 132, 520, 7, 13, 14), k.a) + p(tier(54, 462, 108, 500, 6, 12, 12), k.w) + p(S, k.a) + `<g clip-path="url(#${id})">${sc}</g>` + [-46, -23, 0, 23, 46].map((x, i) => pearl(x, 494 - Math.abs(x) * .16, i === 2 ? 8 : 6)).join('') + shell(-92, 532, 13) + star(6, 538, 11, '#ffd75e') + shell(96, 530, 14) +
+        p(BODICE, k.b) + p(BODICE, k.a, 'transform="translate(-1.5 -1)"') + ln('M-37,282C-30,295,-14,300,0,291C14,300,30,295,37,282', k.w, 5) + shade(.1) + both(p('M36,276C58,262,84,280,78,304C70,312,64,302,58,308C50,312,46,300,38,300Z', k.l) + p('M38,280C54,272,70,284,68,298C60,302,54,296,48,300Z', k.w)) + shell(0, 312, 14) + [-28, -14, 0, 14, 28].map(x => pearl(x, 341 + x * x * -.006, 5)).join('') };
+    } },
+  { n: 'かぐやひめの きもの', v: 'かぐやひめのきもの', cols: [
+    { a: '#e85a86', c: ['#ffe9ef', '#ffc24a', '#7fc48a', '#b98be0'], u: '#d2314f', m: '#ffe08a', h: '#e85a86' }, { a: '#7b5cc0', c: ['#f4ecff', '#ff9dbd', '#8fd0c8', '#ffd76a'], u: '#a82c5c', m: '#ffe08a', h: '#7b5cc0' }, { a: '#2f8f7a', c: ['#effff6', '#ffd76a', '#ff9f8a', '#fff'], u: '#c43a4a', m: '#ffe9a6', h: '#2f8f7a' }, { a: '#fff4ec', c: ['#ff9dbd', '#ffd76a', '#9fd6f2', '#b9e0a4'], u: '#e0476a', m: '#ffce4f', h: '#e0476a' }],
+    draw: k => {
+      const R = 'M-34,300C-70,352,-138,452,-156,556C-112,574,-62,566,-30,556L30,556C62,566,112,574,156,556C138,452,70,352,34,300Z', ink = k.a === '#fff4ec' ? '#f2b7c4' : '#ffffff';
+      const layer = [3, 2, 1, 0].map(i => p(R, k.c[i], `transform="translate(0 ${(i + 1) * 5}) scale(${1 + (i + 1) * .016} 1)"`)).join('');
+      const bamboo = (x, y, z, o) => g(`translate(${x} ${y}) rotate(${o}) scale(${z})`, [-34, 0, 34].map(a => g(`rotate(${a})`, p('M0,0C6,-10,5,-24,0,-34C-5,-24,-6,-10,0,0Z', '#6fbe62'))).join(''));
+      return { back: '', front: layer + p(R, k.a) + p('M-19,342C-26,410,-40,500,-54,562L54,562C40,500,26,410,19,342Z', k.u) + [-24, -8, 8, 24].map(x => ln(`M${x * .55},350L${x * 1.7},556`, '#7a1230', 3, 'opacity=".35"')).join('') + both(p('M19,342C26,410,40,500,54,562L66,562C50,498,34,408,26,340Z', k.c[1]) + p('M26,340C34,408,50,498,66,562L77,561C60,496,42,406,33,338Z', k.c[0])) +
+        c(-104, 508, 24, k.m) + bamboo(-122, 540, .9, -18) + bamboo(108, 470, .9, 14) + bamboo(124, 540, .8, -8) + flower(98, 520, 12, ink, k.m) + flower(-80, 446, 10, ink, k.m) + flower(74, 428, 8, ink, k.m) + p(BODICE, k.a) + p('M-40,278L4,336L-6,344L-46,292Z', k.c[2]) + p('M40,278L-4,336L6,344L46,292Z', k.c[2]) + p('M-36,278L6,332L-2,340L-42,288Z', k.c[1]) + p('M36,278L-6,332L2,340L42,288Z', k.c[1]) + p('M-31,277L7,328L0,335L-37,284Z', k.c[0]) + p('M31,277L-7,328L0,335L37,284Z', k.c[0]) + p('M-33,332C-16,338,16,338,33,332L34,352C16,358,-16,358,-34,352Z', k.m) + ln('M-34,342C-16,348,16,348,34,342', k.u, 3.6),
+        over: [[-1, 'M-34,276C-62,280,-92,336,-104,352L-164,424C-172,452,-168,470,-160,486L-92,470C-84,440,-78,400,-74,372C-62,346,-44,320,-32,306Z'], [1, 'M34,276C54,280,66,298,76,310L116,306C122,350,126,400,124,440L70,448C62,410,56,360,44,330L30,306Z']].map(([z, d]) => [3, 2, 1].map(i => p(d, k.c[i], `transform="translate(${z * -1} ${i * 5})"`)).join('') + p(d, k.a)).join('') + flower(-128, 440, 11, ink, k.m) + flower(98, 410, 10, ink, k.m) + bamboo(-112, 404, .6, 20) };
+    } },
+  { n: 'かぼちゃの ばしゃの どれす', v: 'かぼちゃのばしゃのドレス', cols: [
+    { a: '#ff9f3a', b: '#dd6f16', l: '#ffc77a', g: '#58a955', w: '#fff3d6', h: '#58a955' }, { a: '#ff9cb8', b: '#dd6288', l: '#ffd0dd', g: '#6db873', w: '#fff6f0', h: '#dd6288' }, { a: '#fffbe9', b: '#d8b04e', l: '#ffffff', g: '#7cb56b', w: '#ffce4f', h: '#c98d3a' }, { a: '#7d5ab8', b: '#533588', l: '#b295e2', g: '#62b57c', w: '#ffe08a', h: '#7d5ab8' }],
+    draw: k => {
+      const [f, d1] = grad([k.l, k.a, k.b]);
+      const lobe = (x, w, z) => el(x, 452, w, 108, z) + el(x - w * .3, 420, w * .22, 58, '#fff', 'opacity=".2"');
+      const wheel = (x, y, r) => g(`translate(${x} ${y})`, `<circle r="${r}" fill="none" stroke="#ffce4f" stroke-width="4.5"/>` + [0, 45, 90, 135].map(a => g(`rotate(${a})`, ln(`M0,${-r}L0,${r}`, '#ffce4f', 2.6))).join('') + c(0, 0, 5, '#e09a1f'));
+      return { back: '', front: `<defs>${d1}</defs>` + p(tier(60, 500, 128, 560, 9, 10, 14), k.w) + lobe(-104, 50, k.b) + lobe(104, 50, k.b) + lobe(-62, 58, f) + lobe(62, 58, f) + lobe(0, 52, f) + both(ln('M30,358C28,410,30,500,34,552', k.b, 5, 'opacity=".55"') + ln('M80,372C104,420,106,500,92,548', k.b, 5, 'opacity=".55"') + wheel(104, 546, 21)) + ln('M-8,350C-50,356,-60,384,-96,380C-110,378,-112,366,-102,364', k.g, 4.5) + ln('M8,350C44,358,58,396,92,388C108,384,106,370,96,372', k.g, 4.5) + leaf(-46, 372, 15, -64, k.g) + leaf(46, 378, 15, 70, k.g) + leaf(-24, 352, 15, -80, k.g) + leaf(24, 352, 15, 80, k.g) + star(-60, 440, 8, k.w) + star(64, 460, 8, k.w) + star(0, 420, 9, k.w) + star(-14, 510, 7, k.w) +
+        p(BODICE, k.a) + shade() + ln('M0,292L0,340M-16,298L-13,340M16,298L13,340', k.b, 3.4, 'opacity=".55"') + both(el(50, 290, 24, 20, k.b, 'transform="rotate(24 50 290)"') + el(48, 288, 13, 20, k.a, 'transform="rotate(24 48 288)"') + ln('M32,276C40,270,56,272,64,282', k.g, 4)) + p('M-32,332C-16,340,16,340,32,332L33,346C16,354,-16,354,-33,346Z', k.g) + star(0, 342, 12, '#ffce4f') };
+    } },
+  { n: 'ゆにこーんの どれす', v: 'ユニコーンのドレス', cols: [
+    { a: '#ffffff', s: '#ece4f7', r: ['#ffa6c4', '#ffd28a', '#fff09a', '#a9e8b8', '#9fd4fb', '#c9aef7'], h: '#ffa6c4' }, { a: '#fff4fa', s: '#f3d5e6', r: ['#ff7fb0', '#ff9fc6', '#ffc0dc', '#dcb0f5', '#bd93ee', '#9a78e0'], h: '#bd93ee' }, { a: '#f5fdff', s: '#d6e8f3', r: ['#7fe0d0', '#8fe8e4', '#a6e0fb', '#8fc4f7', '#8aa8f2', '#a598ee'], h: '#7fb8f2' }, { a: '#fffaf0', s: '#f1e0cb', r: ['#ff8f7a', '#ffab6e', '#ffc96e', '#ffe08a', '#ffb0a0', '#ff8fae'], h: '#ff9f6e' }],
+    draw: k => {
+      const [cl, d2] = CLIP(); let m = '';
+      k.r.forEach((q, i) => { const x = -26 + i * 9, e = -150 + i * 46; m += ln(`M${x},336C${x - 34},390,${e + 92},404,${e + 40},462C${e + 6},500,${e + 58},524,${e + 16},590`, q, 27); });
+      return { back: both(ln('M10,336C70,360,120,430,150,470C172,500,150,520,176,548', k.r[4], 16) + ln('M10,340C60,380,104,450,132,500C146,528,130,540,150,566', k.r[0], 16)), front: `<defs>${d2}</defs>` + p(BELL, k.a) + `<g clip-path="url(#${cl})">` + folds(k.s, .9) + m + [[-96, 470], [-40, 430], [30, 470], [84, 500], [-10, 520], [120, 548], [-116, 536], [62, 420]].map(([x, y], i) => i % 2 ? star(x, y, 8, '#ffce4f') : twinkle(x, y, 13)).join('') + '</g>' + ln('M-148,542C-106,564,-52,572,0,572C52,572,106,564,148,542', '#ffce4f', 5) +
+        p(BODICE, k.a) + p(BODICE, k.s, 'opacity=".45"') + shade(.08) + both(ln('M36,282C52,272,66,284,60,300', k.r[0], 11) + ln('M42,280C58,276,68,290,64,304', k.r[2], 8) + ln('M48,280C62,280,70,294,68,306', k.r[4], 7)) + p('M0,284L-9,322L9,322Z', '#ffce4f', 'stroke="#ffce4f" stroke-width="3" stroke-linejoin="round"') + ln('M-4,303L5,299M-6,313L7,308', '#e09a1f', 2.4) + p('M-33,332C-16,340,16,340,33,332L34,347C16,355,-16,355,-34,347Z', k.h) + heart(0, 343, 9, '#fff') };
+    } });
+
+/* ---- かんむり ---- */
+const METAL = [{ g: '#ffce4f', d: '#e09a1f', j: '#ff5d8f', k: '#ffd9e6' }, { g: '#e9eef8', d: '#a9b7d2', j: '#4aa8ef', k: '#d8efff' }, { g: '#ffb7a6', d: '#e0826f', j: '#b06ff0', k: '#f0e0ff' }, { g: '#fff0b8', d: '#d8b14e', j: '#35c79c', k: '#d6fbee' }];
+const RIB = [{ a: '#ff5d8f', b: '#cf2f66' }, { a: '#8fb8ff', b: '#5a86dd' }, { a: '#ffd25a', b: '#e59f24' }, { a: '#fff7fb', b: '#f2b9cd' }];
+const BLOOM = [['#ff8fb4', '#fff', '#ffc24a'], ['#8f9cf5', '#fff', '#c9a6f7'], ['#ffd34d', '#fff', '#ff9d4a'], ['#fff', '#ffe1ec', '#f26a90']];
+const HEAD = [
+  { n: 'きらきら てぃあら', v: 'きらきらティアラ', box: '-78 14 156 100', cols: METAL, draw: k => ({ front:
+    p('M-58,100C-40,80,40,80,58,100L60,90C54,74,50,70,46,58C40,72,32,76,26,70C24,54,14,44,0,22C-14,44,-24,54,-26,70C-32,76,-40,72,-46,58C-50,70,-54,74,-60,90Z', k.d) + p('M-56,94C-38,76,38,76,56,94L57,86C52,72,49,66,46,56C40,70,32,73,26,67C23,52,13,42,0,20C-13,42,-23,52,-26,67C-32,73,-40,70,-46,56C-49,66,-52,72,-57,86Z', k.g) +
+    drop(0, 58, 17, k.j) + gem(-24, 76, 6.5, k.j) + gem(24, 76, 6.5, k.j) + gem(-43, 80, 5, k.k) + gem(43, 80, 5, k.k) + pearl(0, 18, 7) + pearl(-46, 53, 5.4) + pearl(46, 53, 5.4) + twinkle(18, 36, 10) }) },
+  { n: 'おうかん', v: 'おうかん', box: '-70 -10 140 104', cols: METAL, draw: k => ({ front: g('rotate(-7 0 70)', p('M-46,84L-54,28L-28,52L0,10L28,52L54,28L46,84C24,94,-24,94,-46,84Z', k.d, `stroke="${k.d}" stroke-width="6" stroke-linejoin="round"`) + p('M-44,80L-51,28L-27,51L0,12L27,51L51,28L44,80C22,89,-22,89,-44,80Z', k.g, `stroke="${k.g}" stroke-width="5" stroke-linejoin="round"`) + p('M-44,80C-22,89,22,89,44,80L45,70C22,78,-22,78,-45,70Z', k.j) + c(-54, 23, 7, k.j) + c(54, 23, 7, k.j) + c(0, 4, 8.5, k.j) + heart(0, 56, 10, k.j) + gem(-27, 62, 5, k.k) + gem(27, 62, 5, k.k) + ln('M-42,40L-38,62', '#fff', 4, 'opacity=".65"')) }) },
+  { n: 'おおきな りぼん', v: 'おおきなリボン', box: '-92 4 184 122', cols: RIB, draw: k => ({ front: bow(0, 62, 74, k.a, k.b, 0) + gem(0, 62, 9, '#ffd75e') }) },
+  { n: 'はなかんむり', v: 'はなかんむり', box: '-98 36 196 112', cols: BLOOM.map(b => ({ b })), draw: ({ b }) => ({ front: ln('M-78,130C-66,86,-34,72,0,72C34,72,66,86,78,130', '#5fae5a', 7) + both(leaf(74, 112, 13, 40, '#6fbe62') + leaf(40, 72, 13, 70, '#6fbe62') + leaf(14, 64, 12, 20, '#6fbe62')) + [[-76, 126, 13, 0], [76, 126, 13, 0], [-62, 98, 16, 1], [62, 98, 16, 1], [-36, 78, 18, 2], [36, 78, 18, 2], [0, 70, 23, 0]].map(([x, y, r, i]) => flower(x, y, r, b[i], b[i] === '#ffc24a' || b[i] === '#ffd34d' ? '#fff' : '#ffd34d', 5, x)).join('') }) },
+  { n: 'ねこみみ', v: 'ねこみみ', box: '-92 4 184 116', cols: [{ a: '#fff3ea', b: '#ff9db8', r: '#ff5d8f', s: '#cf2f66' }, { a: '#4a3f55', b: '#ff9db8', r: '#ffce4f', s: '#e09a1f' }, { a: '#f2b36b', b: '#ffe0d0', r: '#5cb8ea', s: '#2c86c4' }, { a: '#ffb3cd', b: '#fff0f5', r: '#b48cf0', s: '#7a4cc7' }], draw: k => ({ front: ln('M-82,120C-72,76,-38,60,0,60C38,60,72,76,82,120', k.a, 9) + both(p('M30,68C36,40,50,20,64,8C78,24,86,52,86,86C70,70,50,64,30,68Z', k.a, `stroke="${k.a}" stroke-width="5" stroke-linejoin="round"`) + p('M44,64C48,46,56,32,64,24C72,36,76,54,77,70C66,63,54,61,44,64Z', k.b)) + bow(-58, 72, 21, k.r, k.s, 0, -28) }) },
+  { n: 'およめさんの べーる', v: 'およめさんのベール', box: '-215 30 430 500', cols: [{ a: '#ffffff', f: '#ff9dbd', m: '#ffd34d', s: '#f3cfdd' }, { a: '#ffd9e8', f: '#fff', m: '#ffd34d', s: '#ff9dbd' }, { a: '#d6ecff', f: '#fff', m: '#ffd34d', s: '#8fc3ef' }, { a: '#eadcff', f: '#fff', m: '#ffd34d', s: '#b48cf0' }], draw: k => ({
+    back: p('M0,58C-92,54,-134,120,-146,220C-158,320,-176,420,-190,500C-150,520,-100,512,-60,500L60,500C100,512,150,520,190,500C176,420,158,320,146,220C134,120,92,54,0,58Z', k.a, 'opacity=".62"') + ln('M-190,500C-150,520,-100,512,-60,500', k.s, 4) + ln('M190,500C150,520,100,512,60,500', k.s, 4) + both(ln('M-104,180C-124,290,-134,400,-146,500', k.s, 3, 'opacity=".55"')) + [[-150, 330], [-164, 430], [-128, 250], [150, 330], [164, 430], [128, 250], [-132, 470], [132, 470]].map(([x, y]) => c(x, y, 4, k.s)).join(''),
+    front: ln('M-56,92C-34,72,34,72,56,92', k.s, 6) + [[-50, 88, 14], [50, 88, 14], [-27, 74, 16], [27, 74, 16], [0, 68, 20]].map(([x, y, r]) => flower(x, y, r, k.f, k.m, 5, x)).join('') + both(pearl(39, 78, 4.6) + pearl(13, 58, 4.6)) }) }];
+
+/* ---- くびかざり（みみかざりも おそろい） ---- */
+const arcPts = (n, w, y, dip) => Array.from({ length: n }, (_, i) => { const t = -1 + 2 * i / (n - 1); return [t * w, y + dip * (1 - t * t)]; });
+const chain = f => ln('M-22,261C-18,284,18,284,22,261', f, 3.4);
+const NECK = [
+  { n: 'ぱーるの くびかざり', v: 'パールのくびかざり', cols: [{ a: '#fff7f1', b: '#e7bfc0' }, { a: '#ffd0de', b: '#ec86a6' }, { a: '#d9e6ff', b: '#8fa8dc' }, { a: '#5a4a66', b: '#2f2538' }], draw: k => ({ neck: arcPts(9, 23, 260, 22).map(([x, y]) => pearl(x, y, 4.8, k.a, k.b)).join('') + pearl(0, 293, 8.5, k.a, k.b), ear: pearl(0, 0, 8, k.a, k.b) + pearl(0, 15, 5.6, k.a, k.b) }) },
+  { n: 'はーとの くびかざり', v: 'ハートのくびかざり', cols: METAL, draw: k => ({ neck: chain(k.g) + heart(0, 291, 15, k.g) + heart(0, 290, 11.5, k.j) + c(-4, 285, 2.6, '#fff', 'opacity=".9"'), ear: heart(0, 6, 11, k.g) + heart(0, 5.4, 7.6, k.j) }) },
+  { n: 'おはなの くびかざり', v: 'おはなのくびかざり', cols: BLOOM.map(b => ({ b })), draw: ({ b }) => ({ neck: arcPts(5, 26, 262, 22).map(([x, y], i) => flower(x, y, i === 2 ? 14 : 10, b[i % 3], b[i % 3] === '#ffc24a' || b[i % 3] === '#ffd34d' ? '#fff' : '#ffd34d', 5, i * 14)).join(''), ear: flower(0, 4, 13, b[0], b[0] === '#ffd34d' ? '#fff' : '#ffd34d') }) },
+  { n: 'おほしさまの くびかざり', v: 'おほしさまのくびかざり', cols: METAL, draw: k => ({ neck: chain(k.g) + star(0, 290, 13, k.g) + star(-16, 276, 5.6, k.j) + star(16, 276, 5.6, k.j) + c(-3, 286, 2.4, '#fff', 'opacity=".9"'), ear: star(0, 6, 10.5, k.g) }) },
+  { n: 'しずくの ほうせき', v: 'しずくのほうせき', cols: METAL, draw: k => ({ neck: ln('M-23,260C-18,278,18,278,23,260', k.g, 5) + drop(0, 292, 14, k.j) + drop(-15, 283, 9, k.j) + drop(15, 283, 9, k.j) + drop(-25, 271, 6.4, k.j) + drop(25, 271, 6.4, k.j), ear: c(0, -4, 4, k.g) + drop(0, 11, 12, k.j) }) },
+  { n: 'りぼんの くびかざり', v: 'リボンのくびかざり', cols: RIB, draw: k => ({ neck: ln('M-14,257C-7,264,7,264,14,257', k.a, 8) + bow(0, 272, 22, k.a, k.b) + gem(0, 272, 4.6, '#ffd75e'), ear: bow(0, 6, 11, k.a, k.b) }) }];
+
+/* ---- くつ ---- */
+const SOLE = 'M-19,0C-20,-18,-11,-27,0,-27C11,-27,20,-18,19,0C18,11,11,15,0,15C-11,15,-18,11,-19,0Z';
+const feet = s => g('translate(26 588) rotate(-6)', s) + g('translate(-26 588) scale(-1 1) rotate(-6)', s);
+const inside = k => p('M-10,-12C-10,-24,10,-24,10,-12C10,-2,-10,-2,-10,-12Z', k.b) + p('M-10,-14C-10,-24,10,-24,10,-14C5,-19,-5,-19,-10,-14Z', k.s, 'opacity=".5"');
+const SHOES = [
+  { n: 'りぼんの くつ', v: 'リボンのくつ', cols: RIB, draw: (k, sk) => feet(p(SOLE, k.b) + p(SOLE, k.a, 'transform="translate(-1 -2) scale(.95)"') + inside(sk) + bow(0, 2, 13, '#fff', k.b, 0) + c(-10, -4, 3, '#fff', 'opacity=".6"')) },
+  { n: 'がらすの くつ', v: 'ガラスのくつ', cols: [{ a: '#cdefff', b: '#74bfe8' }, { a: '#ffdcea', b: '#f08cb2' }, { a: '#e6dcff', b: '#a98be8' }, { a: '#fff3bf', b: '#ecc04f' }], draw: (k, sk) => feet(p('M-13,-4C-12,-22,12,-22,13,-4C10,8,-10,8,-13,-4Z', sk.b) + p(SOLE, k.a, `opacity=".78" stroke="${k.b}" stroke-width="3"`) + inside(sk) + p('M-13,2L-4,-2L-7,9Z', '#fff', 'opacity=".9"') + p('M4,-1L12,3L6,10Z', k.b, 'opacity=".45"') + twinkle(9, -8, 11) + twinkle(-10, 9, 6)) },
+  { n: 'もこもこ ぶーつ', v: 'もこもこブーツ', cols: [{ a: '#ff86b2', b: '#d44b82', w: '#fff8f3' }, { a: '#a8694a', b: '#7a452e', w: '#fff3e0' }, { a: '#8fb8ff', b: '#5a86dd', w: '#ffffff' }, { a: '#fffaf5', b: '#e7cfd2', w: '#ffc2d6' }], draw: k => feet(p('M-14,-34L14,-34L17,-8L-17,-8Z', k.a) + p('M6,-34L14,-34L17,-8L8,-8Z', k.b, 'opacity=".55"') + p(SOLE, k.b) + p(SOLE, k.a, 'transform="translate(-1 -2) scale(.95)"') + [-13, -4.5, 4.5, 13].map(x => c(x, -30, 8, k.w)).join('') + c(-6, -1, 4, k.w) + c(5, 0, 4, k.w)) },
+  { n: 'ばれえしゅーず', v: 'バレエシューズ', cols: RIB, draw: (k, sk) => feet(ln('M-10,-44L10,-28', k.a, 5) + ln('M10,-44L-10,-28', k.a, 5) + p(SOLE, k.b) + p(SOLE, k.a, 'transform="translate(-1 -2) scale(.95)"') + inside(sk) + ln('M-11,-12L10,-26', k.a, 5) + ln('M11,-12L-10,-26', k.a, 5) + bow(0, 0, 8, k.a, k.b, 0)) },
+  { n: 'おはなの さんだる', v: 'おはなのサンダル', cols: BLOOM.map(b => ({ b })), draw: ({ b }, sk) => feet(p(SOLE, '#d89a5a') + p('M-14,-3C-13,-22,13,-22,14,-3C12,9,-12,9,-14,-3Z', sk.b) + ln('M-16,-12C-6,-20,6,-20,16,-12', '#8a5a34', 4) + flower(0, 0, 14, b[0], b[0] === '#ffd34d' ? '#fff' : '#ffd34d') + flower(-13, 4, 7, b[2], '#fff') + flower(13, 4, 7, b[2], '#fff')) },
+  { n: 'はーとの くつ', v: 'ハートのくつ', cols: METAL.map(m => ({ a: m.j, b: '#00000033', g: m.g })), draw: (k, sk) => feet(p(SOLE, k.a) + p(SOLE, k.b, 'transform="translate(0 3)" opacity=".5"') + p(SOLE, k.a, 'transform="translate(-1 -2) scale(.95)"') + inside(sk) + ln('M-15,-14C-6,-9,6,-9,15,-14', k.a, 6) + heart(0, 0, 9, '#fff') + heart(0, 0, 6, k.g)) }];
+
+/* ---- もちもの（みぎての ばしょは 110,304） ---- */
+const HAND = [
+  { n: 'まほうの すてっき', v: 'まほうのステッキ', box: '62 150 146 190', cols: METAL, draw: k => ({ front: g('rotate(14 110 304)', ln('M110,338L110,226', k.d, 9) + ln('M108,338L108,226', '#fff', 3, 'opacity=".6"') + c(110, 340, 7, k.g) + p('M110,238C96,250,92,268,96,286L104,274L110,284C112,268,112,252,110,238Z', k.k) + p('M112,238C126,250,130,266,128,282L120,272L114,280C110,266,110,252,112,238Z', k.k) + star(110, 200, 36, k.d) + star(110, 198, 33, k.g) + heart(110, 200, 13, k.j) + twinkle(136, 172, 15) + twinkle(84, 222, 11)) }) },
+  { n: 'はなたば', v: 'はなたば', box: '52 206 150 160', cols: BLOOM.map((b, i) => ({ b, w: ['#fff', '#fff6d8', '#ffe3ee', '#dff3ff'][i], r: ['#ff5d8f', '#5a86dd', '#ff9d4a', '#cf2f66'][i] })), draw: ({ b, w, r }) => ({ front: g('rotate(8 112 304)', both('') + [[84, 246, -30], [146, 246, 30], [112, 226, 0], [68, 268, -60], [160, 268, 60]].map(([x, y, a]) => leaf(x, y, 21, a, '#6fbe62')).join('') + p('M68,268L156,268L122,352L102,352Z', w) + p('M156,268L122,352L114,352L128,268Z', '#5a1238', 'opacity=".09"') + p('M68,268L90,286L112,270L134,286L156,268L150,284L112,300L74,284Z', w) + [[86, 262, 18, 0], [138, 262, 18, 0], [112, 244, 21, 2], [112, 272, 19, 1], [92, 240, 14, 1], [133, 238, 14, 1], [70, 256, 12, 2], [154, 256, 12, 2]].map(([x, y, s, i]) => flower(x, y, s, b[i], b[i] === '#ffc24a' || b[i] === '#ffd34d' ? '#fff' : '#ffd34d', 5, x)).join('') + bow(112, 316, 19, r, r)) }) },
+  { n: 'はーとの ふうせん', v: 'ハートのふうせん', box: '84 14 172 200', cols: [['#ff5d8f', '#ffd25a', '#8fd0ff'], ['#b48cf0', '#ffa6c6', '#7fe0cd'], ['#ffd25a', '#ff8a4a', '#ff6f91'], ['#5cb8ea', '#fff', '#a98be8']].map(b => ({ b })), draw: ({ b }) => ({ front: ln('M110,308C120,250,140,210,156,158', '#b98a9a', 2.4) + ln('M110,308C126,260,176,230,204,186', '#b98a9a', 2.4) + ln('M110,308C112,250,112,200,118,150', '#b98a9a', 2.4) + [[118, 112, 26, 1], [208, 146, 28, 2], [160, 84, 46, 0]].map(([x, y, s, i]) => heart(x, y, s, b[i]) + heart(x + s * .12, y + s * .1, s * .84, '#5a1238', 'opacity=".07"') + g(`translate(${x - s * .5} ${y - s * .42}) rotate(-34)`, el(0, 0, s * .2, s * .12, '#fff', 'opacity=".75"')) + p(`M${x},${y + s * .9}l${-s * .12},${s * .18}l${s * .24},0Z`, b[i])).join('') }) },
+  { n: 'くまの ぬいぐるみ', v: 'くまのぬいぐるみ', box: '62 236 136 162', cols: [{ a: '#c98a56', b: '#a56a3c', l: '#f6dcb8', r: '#ff5d8f', s: '#cf2f66' }, { a: '#fff1e2', b: '#e6c6ac', l: '#ffffff', r: '#5cb8ea', s: '#2c86c4' }, { a: '#ffb3cd', b: '#ec82a6', l: '#fff0f5', r: '#ffd25a', s: '#e59f24' }, { a: '#b9c9f2', b: '#8a9ed6', l: '#f3f6ff', r: '#b48cf0', s: '#7a4cc7' }], draw: k => ({ front: g('translate(128 330) rotate(6)', both(el(24, 48, 15, 19, k.b, 'transform="rotate(-24 24 48)"') + el(25, 54, 9, 10, k.l) + el(33, 6, 11, 19, k.b, 'transform="rotate(-40 33 6)"') + c(25, -60, 14, k.b) + c(25, -60, 8, k.l)) + el(0, 22, 32, 34, k.a) + el(0, 26, 20, 22, k.l) + el(0, -32, 38, 33, k.a) + el(0, -20, 18, 14, k.l) + el(0, -26, 6, 4.4, '#5a2f2a') + ln('M-6,-17C-3,-13,3,-13,6,-17', '#5a2f2a', 2.6) + both(c(15, -37, 4.6, '#4b2433') + c(13.6, -38.6, 1.6, '#fff') + el(25, -24, 6, 4, '#ff8f96', 'opacity=".5"')) + bow(0, 2, 17, k.r, k.s, 0)) }) },
+  { n: 'れーすの ひがさ', v: 'レースのひがさ', box: '-50 -24 262 372', cols: [{ a: '#ff9dbd', b: '#ffe3ec', d: '#d9527f', g: '#ffce4f' }, { a: '#9cc6ff', b: '#eaf4ff', d: '#4f86d6', g: '#ffce4f' }, { a: '#fff7ea', b: '#ffffff', d: '#e0a9a0', g: '#ffb7a6' }, { a: '#c3a6f5', b: '#f1e8ff', d: '#7a4cc7', g: '#ffce4f' }], draw: k => {
+    const seg = [[-116, -66, k.a], [-66, -22, k.b], [-22, 22, k.a], [22, 66, k.b], [66, 116, k.a]].map(([a, b, f]) => p(`M0,-92C${a * .55},-86 ${a * .98},-46 ${a},0Q${(a + b) / 2},${17} ${b},0C${b * .98},-46 ${b * .55},-86 0,-92Z`, f)).join('');
+    const lace = [-116, -66, -22, 22, 66].map((a, i) => { const b = [-66, -22, 22, 66, 116][i]; return [.12, .37, .63, .88].map(t => c(a + (b - a) * t, 5 + 15 * t * (1 - t) * 4 * .5, 5.4, '#fff', `stroke="${k.d}" stroke-width="1.2" stroke-opacity=".4"`)).join(''); }).join('');
+    return { back: g('translate(110 304) rotate(-5)', ln('M0,26L0,-240', k.g, 6) + g('translate(-14 -196) scale(1.1)', seg + p('M116,0C114,-46,64,-86,0,-92C40,-70,62,-36,66,0Q91,17,116,0Z', '#5a1238', 'opacity=".1"') + lace + ln('M0,-92L0,-106', k.g, 5) + c(0, -108, 5, k.g))), front: g('translate(110 304) rotate(-5)', ln('M0,26L0,-34', k.g, 6) + ln('M0,26C0,42,-18,42,-18,28', k.g, 6) + bow(0, -26, 13, k.a, k.d)) };
+  } },
+  { n: 'はーとの ばっぐ', v: 'ハートのバッグ', box: '62 278 100 128', cols: METAL.map(m => ({ a: m.j, g: m.g, d: m.d })), draw: k => ({ front: ln('M88,346C86,300,134,300,132,346', k.g, 5) + ln('M88,346C86,300,134,300,132,346', '#fff', 2, 'stroke-dasharray="1 9" opacity=".9"') + heart(110, 364, 38, k.a) + heart(113, 368, 31, '#5a1238', 'opacity=".08"') + ln('M80,346C86,338,92,336,98,338', '#fff', 5, 'opacity=".6"') + c(110, 354, 8, k.d) + gem(110, 353, 6.4, k.g) }) }];
+
+/* ---- ねこ ---- */
+const cat = (r, s, mood = 'open') => ln('M34,36C62,38,70,14,56,-2', '#fff6ec', 13) + ln('M58,4C60,0,58,-4,56,-2', '#f0c39a', 13) + p('M-30,50C-40,10,-24,-14,0,-14C24,-14,40,10,30,50C20,58,-20,58,-30,50Z', '#fff6ec') + p('M14,-10C34,4,38,28,30,50C26,54,20,55,14,56C24,34,24,10,14,-10Z', '#f3dcc8') + el(-12, 52, 11, 7, '#fff') + el(12, 52, 11, 7, '#fff') + ln('M-12,47L-12,54', '#e6c8b2', 2) + ln('M12,47L12,54', '#e6c8b2', 2) +
+  both(p('M12,-56C18,-72,28,-80,34,-82C40,-70,40,-54,36,-40Z', '#fff6ec', 'stroke="#fff6ec" stroke-width="4" stroke-linejoin="round"') + p('M20,-56C24,-66,29,-71,32,-73C35,-66,35,-56,33,-48Z', '#ffb3c4')) + p('M12,-56C18,-72,28,-80,34,-82C40,-70,40,-54,36,-40Z', '#f0c39a', 'stroke="#f0c39a" stroke-width="4" stroke-linejoin="round"') + p('M20,-56C24,-66,29,-71,32,-73C35,-66,35,-56,33,-48Z', '#ffb3c4') +
+  el(0, -34, 42, 33, '#fff6ec') + p('M8,-66C28,-64,42,-52,42,-34C30,-34,14,-46,8,-66Z', '#f0c39a') +
+  (mood === 'open' ? both(el(17, -33, 6.4, 8, '#4b2433') + c(15, -36, 2.6, '#fff')) : both(ln('M10,-32C13,-26,21,-26,24,-32', '#4b2433', 3.4))) + p('M-4,-24L4,-24L0,-19Z', '#ff8ea0', 'stroke="#ff8ea0" stroke-width="2" stroke-linejoin="round"') + ln('M-7,-15C-4,-12,-1,-14,0,-18C1,-14,4,-12,7,-15', '#a35f5f', 2.4) + both(el(28, -20, 7, 4, '#ff9db0', 'opacity=".5"') + ln('M36,-24L52,-27', '#e0bfa8', 2) + ln('M36,-19L51,-17', '#e0bfa8', 2)) + bow(0, 0, 17, r, s, 0) + c(0, 6, 5, '#ffce4f');
+
+/* ==========================================================
+   くみたて
+   ========================================================== */
+const SLOTS = { dress: DRESS, hair: HAIR, head: HEAD, neck: NECK, shoes: SHOES, hand: HAND };
+const colsOf = (slot, i) => slot === 'hair' ? HAIRC : SLOTS[slot][i].cols;
+const ribbonOf = k => { const m = k.h || k.m || (typeof k.b === 'string' ? k.b : k.a); return [m, dark(m, .78)]; };   // 髪かざりと ねこの リボンは、どれすの色に そろえる
+const tint = k => k.a || k.h || k.j || k.m || (Array.isArray(k.b) ? k.b[0] : k.b);
+
+/* おひめさま1人ぶん。part ごとに <g data-hit> でくくり、さわった所がわかるようにする */
+function princess(L, mood = 'smile') {
+  const sk = SKIN[L.skin || 0], ey = EYES[L.eye || 0], hc = HAIRC[L.hair[1]];
+  const dk = DRESS[L.dress[0]].cols[L.dress[1]], d = DRESS[L.dress[0]].draw(dk);
+  const h = HAIR[L.hair[0]].draw(hc, ...ribbonOf(dk));
+  const get = s => L[s] ? SLOTS[s][L[s][0]].draw(SLOTS[s][L[s][0]].cols[L[s][1]], sk) : null;
+  const hd = get('head') || {}, nk = get('neck') || {}, ha = get('hand') || {}, sh = get('shoes');
+  const G = (hit, s) => s ? `<g data-hit="${hit}">${s}</g>` : '';
+  return G('hand', ha.back) + G('head', hd.back) + G('dress', d.back) + G('hair', h.back) + legs(sk) + G('shoes', sh + '<rect x="-60" y="566" width="120" height="46" fill="transparent"/>') + torso(sk) + G('dress', d.front) +
+    armL(sk) + armR(sk) + G('dress', d.over) + G('neck', (nk.neck || '') + '<ellipse cx="0" cy="276" rx="38" ry="26" fill="transparent"/>') + `<g class="face">${face(sk, ey, mood, hc.s)}</g>` + G('hair', h.front) + G('neck', nk.ear ? g('translate(80 208)', nk.ear) + g('translate(-80 208)', nk.ear) : '') + G('head', (hd.front || '') + '<rect x="-72" y="0" width="144" height="92" fill="transparent"/>') + G('hand', (ha.front || '') + '<circle cx="112" cy="304" r="32" fill="transparent"/>') +
+    (ha.front ? el(108, 304, 8.5, 9.5, sk.b) + ln('M102,306C105,310,110,311,114,309', sk.s, 2.4) : '');
+}
+/* くつの よこむき（たなの絵だけに使う） */
+const pumps = 'M8,62C6,49,24,44,48,35C60,46,84,41,98,16C105,21,105,37,101,52L105,75L94,75L90,60C78,62,66,74,46,75L19,75C11,75,9,70,8,62Z', pumpIn = 'M48,35C62,26,84,16,98,16C84,41,60,46,48,35Z';
+const flats = 'M8,64C7,52,26,48,44,42C56,53,84,52,99,35C106,42,106,62,101,71C84,77,32,78,17,75C11,73,8,69,8,64Z', flatIn = 'M44,42C58,34,84,30,99,35C84,52,56,53,44,42Z';
+const sideShoe = (i, k) => {
+  const w = '#fff', a = k.a || k.b[0], b = k.b && !Array.isArray(k.b) && k.b.length < 8 ? k.b : '#a8476c';
+  return [
+    () => p(pumpIn, b) + p(pumps, k.a) + ln('M94,75L90,60C78,62,66,74,46,75L19,75', b, 4) + bow(38, 42, 17, w, b, 0, -18) + el(24, 57, 9, 4, w, 'opacity=".5" transform="rotate(-24 24 57)"'),
+    () => p(pumpIn, k.b, 'opacity=".5"') + p(pumps, k.a, `opacity=".85" stroke="${k.b}" stroke-width="3.5" stroke-linejoin="round"`) + p('M18,62L34,50L30,68Z', w, 'opacity=".9"') + p('M52,52L74,48L62,64Z', w, 'opacity=".7"') + p('M88,36L98,28L96,48Z', k.b, 'opacity=".4"') + twinkle(36, 36, 13) + twinkle(100, 12, 10) + twinkle(58, 72, 7),
+    () => p('M50,14L98,14C97,32,102,48,102,62L102,72L18,72C6,72,6,58,16,53C30,46,50,46,52,34Z', k.a) + p('M84,14L98,14C97,32,102,48,102,62L102,72L88,72C90,50,84,34,84,14Z', k.b, 'opacity=".5"') + p('M10,69L104,69L104,78L18,78C12,78,9,74,10,69Z', k.b) + [50, 61, 73, 85, 97].map(x => c(x, 14, 9.5, k.w)).join('') + c(36, 56, 6, k.w) + c(52, 50, 6, k.w),
+    () => ln('M62,46C72,32,90,24,97,8', k.a, 5.5) + p(flatIn, k.b) + p(flats, k.a) + ln('M98,40C88,28,72,22,62,8', k.a, 5.5) + bow(80, 8, 12, k.a, k.b, 0) + bow(36, 48, 9, k.b, k.b, 0, -16) + el(22, 60, 8, 4, w, 'opacity=".5" transform="rotate(-20 22 60)"'),
+    () => ln('M62,58C62,30,100,20,102,46', '#8a5a34', 5) + p('M8,68C30,62,60,66,78,58C90,52,100,50,106,52L106,75L14,76C9,76,7,72,8,68Z', '#d89a5a') + ln('M14,75L105,74', '#8a5a34', 5) + ln('M22,64C26,48,46,44,54,62', '#8a5a34', 6) + flower(38, 47, 17, k.b[0], k.b[0] === '#ffd34d' ? w : '#ffd34d') + flower(60, 52, 10, k.b[2], w) + flower(20, 57, 9, k.b[2], w),
+    () => p(flatIn, '#8a2a55', 'opacity=".45"') + p(flats, k.a) + ln('M54,50C62,28,84,22,92,42', k.a, 7) + p('M9,68C30,75,84,74,103,66C103,74,100,78,96,78L18,78C11,78,9,73,9,68Z', '#5a1238', 'opacity=".2"') + heart(36, 54, 11, w) + heart(36, 54, 7, k.g) + c(75, 28, 4.6, k.g)][i]();
+};
+/* たなに ならべる小さな絵 */
+function icon(slot, i, k) {
+  const it = SLOTS[slot][i], sk = SKIN[0];
+  const S = (box, s) => `<svg viewBox="${box}" aria-hidden="true">${s}</svg>`;
+  if (slot === 'dress') { const d = it.draw(it.cols[k]); return S(i === 4 ? '-222 182 444 396' : '-186 258 372 332', d.back + d.front + (d.over || '')); }
+  if (slot === 'hair') { const d = it.draw(HAIRC[k], '#ff5d8f', '#cf2f66'); return S(['-150 40 300 372', '-200 40 400 320', '-120 14 240 256', '-122 40 244 244', '-140 40 280 376', '-206 2 330 320', '-170 40 340 330', '-150 0 300 412', '-150 40 300 408', '-150 -14 300 424', '-150 30 300 384', '-124 40 290 356'][i], d.back + face(sk, EYES[0], 'smile', HAIRC[k].s) + d.front); }
+  const d = slot === 'shoes' ? 0 : it.draw(it.cols[k]);
+  if (slot === 'neck') { const t = it.cols[k], f = Array.isArray(t.b) ? '#6fbe62' : t.g || t.a; return S('-66 0 132 100', g('translate(0 -374) scale(1.5)', (i === 0 ? arcPts(7, 22, 260, -14).map(([x, y]) => pearl(x, y, 4.8, t.a, t.b)).join('') : i === 5 ? '' : ln('M-22,262C-26,250,26,250,22,262', f, 3)) + d.neck) + g('translate(-50 66) scale(1.25)', d.ear) + g('translate(50 66) scale(1.25)', d.ear)); }
+  if (slot === 'shoes') return S('-4 -8 122 92', sideShoe(i, it.cols[k]));
+  return S(it.box, (d.back || '') + d.front);
+}
+/* ==========================================================
+   ばしょの え（1200×1200。下をそろえて、はみ出た分は切る）
+   ========================================================== */
+const cloud = (x, y, z, f = '#fff', s = '#e3f1fb') => g(`translate(${x} ${y}) scale(${z})`, c(-44, 12, 28, s) + c(44, 13, 26, s) + c(0, 8, 40, s) + p('M-70,20L70,20L70,34C40,44,-40,44,-70,34Z', s) + c(-44, 5, 27, f) + c(44, 7, 25, f) + c(-12, -12, 32, f) + c(20, -5, 30, f) + p('M-68,8L68,10L66,26C40,34,-40,34,-66,26Z', f));
+const tower = (x, y, w, h, wall, roof, lit) => `<rect x="${x - w / 2}" y="${y}" width="${w}" height="${h}" fill="${wall}"/>` + `<rect x="${x + w * .18}" y="${y}" width="${w * .32}" height="${h}" fill="#a8476c" opacity=".12"/>` + p(`M${x - w * .68},${y + 4}L${x},${y - w * 1.7}L${x + w * .68},${y + 4}Z`, roof) + ln(`M${x},${y - w * 1.7}L${x},${y - w * 2.2}`, roof, w * .08) + p(`M${x},${y - w * 2.2}l${w * .42},${w * .13}l${-w * .42},${w * .15}Z`, '#ffce4f') + p(`M${x - w * .17},${y + w * .95}L${x - w * .17},${y + w * .6}C${x - w * .17},${y + w * .34} ${x + w * .17},${y + w * .34} ${x + w * .17},${y + w * .6}L${x + w * .17},${y + w * .95}Z`, lit);
+
+/* おしたくべや */
+const roomArt = () => {
+  const [w, d1] = grad(['#ffe4ec', '#ffcbda']), [f, d2] = grad(['#eab98f', '#d99c72']);
+  let s = `<defs>${d1}${d2}<pattern id="kabe" width="120" height="120" patternUnits="userSpaceOnUse"><rect width="60" height="120" fill="#fff" opacity=".34"/>${heart(30, 34, 8, '#ffb0c6')}${heart(90, 94, 8, '#fff')}</pattern></defs>`;
+  s += `<rect width="1200" height="1200" fill="${w}"/><rect width="1200" height="790" fill="url(#kabe)"/>`;
+  s += `<rect y="778" width="1200" height="126" fill="#fff6f8"/><rect y="778" width="1200" height="12" fill="#ffce4f"/><rect y="790" width="1200" height="8" fill="#f3b8c8"/>`;
+  for (let x = 20; x < 1200; x += 145) s += `<rect x="${x}" y="812" width="116" height="66" rx="10" fill="none" stroke="#f6c4d2" stroke-width="5"/>`;
+  s += `<rect y="892" width="1200" height="14" fill="#f3b8c8"/><rect y="904" width="1200" height="296" fill="${f}"/>`;
+  for (const y of [936, 982, 1044, 1124]) s += `<rect y="${y}" width="1200" height="4" fill="#b97a52" opacity=".45"/>`;
+  for (let i = -7; i <= 7; i++) s += ln(`M${600 + i * 78},906L${600 + i * 170},1200`, '#b97a52', 3, 'opacity=".32"');
+  return s + el(600, 1112, 548, 112, '#b8306a', 'opacity=".22"') + el(600, 1100, 540, 110, '#fff8f2') + el(600, 1100, 500, 98, '#ff9dbd') + el(600, 1100, 470, 90, '#ffd9e5');
+};
+
+/* お姫さまのうしろの窓。空の色が、のこり時間を伝える */
+const ARCH = 'M-176,606L-176,178C-176,62,-98,4,0,4C98,4,176,62,176,178L176,606Z';
+const archArt = () => {
+  const [d, d1] = grad(['#79cbfb', '#c4ebff', '#fff4ea']), [e, d2] = grad(['#ff8f7c', '#ffbb85', '#ffe7bd']), [n, d3] = grad(['#161d57', '#393a92', '#8b6bc4']), r = seeded(31);
+  let st = '', bulbs = '';
+  for (let i = 0; i < 40; i++) st += c(-170 + r() * 340, 14 + r() * 420, 1 + r() * 2.2, '#fff', `opacity="${(.5 + r() * .5).toFixed(2)}"`);
+  for (let y = 566; y > 180; y -= 47) bulbs += both(c(176, y, 7.5, '#fffbe2'));
+  for (let i = 1; i < 8; i++) { const a = Math.PI * i / 8; bulbs += c(-Math.cos(a) * 176, 178 - Math.sin(a) * 175, 7.5, '#fffbe2'); }
+  const R = (f, x = '') => `<rect x="-180" y="0" width="360" height="610" fill="${f}" ${x}/>`;
+  return `<defs>${d1}${d2}${d3}<clipPath id="mado"><path d="${ARCH}"/></clipPath></defs><g clip-path="url(#mado)">${R(d)}` + cloud(-118, 96, .8) + cloud(128, 58, .62) + cloud(134, 262, .7) + cloud(-140, 300, .5) +
+    `<g class="eve">${R(e)}${c(128, 330, 34, '#fff3c4')}${cloud(-118, 96, .8, '#ffe1d2', '#ffb79c')}${cloud(128, 58, .62, '#ffe1d2', '#ffb79c')}</g><g class="nig">${R(n)}${st}${p('M126,66C96,62,74,84,78,112C82,140,108,156,134,148C112,146,100,128,102,108C104,88,114,76,126,66Z', '#ffe9a0')}${twinkle(-128, 70, 16)}${twinkle(-96, 176, 10)}${twinkle(148, 210, 12)}</g>` +
+    tower(-148, 330, 44, 280, '#fff3f1', '#ff7fa8', '#ffd96b') + tower(-108, 392, 36, 220, '#ffe6ea', '#e85b8d', '#ffd96b') + el(120, 612, 170, 128, '#9bdc8c') + el(-120, 626, 180, 110, '#7fcf78') + `<g class="nig">${R('#1b1f63', 'opacity=".42"')}</g></g>` +
+    `<path d="${ARCH}" fill="none" stroke="#dc9322" stroke-width="22"/><path d="${ARCH}" fill="none" stroke="#ffcf55" stroke-width="16"/><path d="${ARCH}" fill="none" stroke="#fff0b5" stroke-width="3" transform="translate(-4 -4)"/><g class="bulbs">${bulbs}</g>`;
+};
+const podium = () => { const [q, d] = grad(['#ffe3ea', '#ffffff', '#fff6f8', '#f1b6c7'], [0, 0, 1, 0]); return `<defs>${d}</defs>` + el(0, 676, 226, 16, '#7a1c46', 'opacity=".2"') + p('M-204,608L-204,650C-204,668,-114,682,0,682C114,682,204,668,204,650L204,608Z', q) + ln('M-204,650C-204,668,-114,682,0,682C114,682,204,668,204,650', '#ffce4f', 7) + el(0, 608, 206, 28, '#ffce4f') + el(0, 605, 200, 25, '#e2447d') + el(0, 603, 168, 18, '#f26d9c'); };
+const floorShadow = () => el(0, 606, 132, 17, '#4b1431', 'opacity=".24"');
+
+/* おひろめの ばしょ */
+const ballroom = () => {
+  const [w, d1] = grad(['#fff4da', '#ffe0a8', '#ffcf90']), [n, d2] = grad(['#131a52', '#39398f', '#8a63bf']), [f, d3] = grad(['#ffeccd', '#f4b48c']), [k, d4] = grad(['#b51c55', '#ea4a83']), r = seeded(9);
+  const win = x => {
+    const o = q => `M${x - q},866L${x - q},528C${x - q},${456 - (q - 88) * .3} ${x - q * .55},${412 - (q - 88)} ${x},${412 - (q - 88)}C${x + q * .55},${412 - (q - 88)} ${x + q},${456 - (q - 88) * .3} ${x + q},528L${x + q},866Z`;
+    let s = p(o(102), '#e6a63a') + p(o(96), '#fff8e6') + p(o(88), n);
+    for (let i = 0; i < 16; i++) s += c(x - 80 + r() * 160, 450 + r() * 380, 1.4 + r() * 2.6, '#fff', 'opacity=".9"');
+    return s + ln(`M${x},414L${x},866`, '#fff8e6', 7) + ln(`M${x - 88},640L${x + 88},640`, '#fff8e6', 7) + p(`M${x - 104},392C${x - 40},440 ${x - 60},640 ${x - 100},760L${x - 122},760L${x - 122},392Z`, '#d6316c') + p(`M${x + 104},392C${x + 40},440 ${x + 60},640 ${x + 100},760L${x + 122},760L${x + 122},392Z`, '#d6316c') + ln(`M${x - 122},700L${x - 84},690`, '#ffce4f', 9) + ln(`M${x + 122},700L${x + 84},690`, '#ffce4f', 9);
+  };
+  const col = x => `<rect x="${x - 24}" y="330" width="48" height="540" fill="#fffaf0"/><rect x="${x + 6}" y="330" width="18" height="540" fill="#f0c890" opacity=".5"/>` + ln(`M${x - 10},360L${x - 10},850`, '#f0d3a4', 4) + `<rect x="${x - 36}" y="312" width="72" height="26" rx="8" fill="#ffce4f"/><rect x="${x - 34}" y="846" width="68" height="26" rx="6" fill="#ffce4f"/>`;
+  const lamp = (x, y, z) => g(`translate(${x} ${y}) scale(${z})`, ln('M0,-300L0,-40', '#e09a1f', 5) + el(0, 20, 120, 76, '#fff6c8', 'opacity=".4"') + ln('M-92,8C-70,56,70,56,92,8', '#ffce4f', 9) + ln('M-52,2C-40,34,40,34,52,2', '#ffce4f', 7) + ln('M0,-44L0,56', '#ffce4f', 9) + [[-92, 6], [-52, 0], [0, -48], [52, 0], [92, 6]].map(([a, b]) => `<rect x="${a - 5}" y="${b - 20}" width="10" height="22" fill="#fff"/>` + el(a, b - 30, 7, 12, '#ffb02e') + el(a, b - 27, 3.6, 7, '#fff7c9')).join('') + [-70, -36, 0, 36, 70].map(a => drop(a, 66 - Math.abs(a) * .22, 9, '#bfe6ff')).join(''));
+  let s = `<defs>${d1}${d2}${d3}${d4}</defs><rect width="1200" height="1200" fill="${w}"/>` + `<rect y="280" width="1200" height="14" fill="#ffce4f"/><rect y="294" width="1200" height="26" fill="#fff8e6"/>` + win(150) + win(450) + win(750) + win(1050) + col(300) + col(600) + col(900) + col(0) + col(1200);
+  s += `<rect y="866" width="1200" height="334" fill="${f}"/>`;
+  for (let i = -9; i <= 9; i++) s += ln(`M${600 + i * 72},868L${600 + i * 176},1200`, '#fff', 4, 'opacity=".6"');
+  for (const y of [894, 934, 992, 1078]) s += `<rect y="${y}" width="1200" height="4" fill="#fff" opacity=".6"/>`;
+  s += p('M500,868L700,868L960,1200L240,1200Z', '#ffce4f') + p('M512,868L688,868L930,1200L270,1200Z', k);
+  return s + lamp(600, 96, 1.1) + lamp(340, 150, .74) + lamp(860, 150, .74) + [[380, 560], [820, 520], [330, 760], [880, 740], [500, 480]].map(([x, y]) => twinkle(x, y, 18, '#fffbe2')).join('');
+};
+const field = () => {
+  const [y1, d1] = grad(['#66c4fb', '#b9e8ff', '#fff5e6']), r = seeded(1234);
+  let s = `<defs>${d1}</defs><rect width="1200" height="1200" fill="${y1}"/>` + c(860, 210, 74, '#fff3b8') + c(860, 210, 58, '#ffdf6b');
+  ['#ff8b9c', '#ffb26b', '#ffe173', '#a5e29a', '#8accf5', '#c2a5f2'].forEach((q, i) => { s += `<circle cx="600" cy="1010" r="${548 - i * 25}" fill="none" stroke="${q}" stroke-width="26" opacity=".85"/>`; });
+  s += cloud(330, 330, 1.5) + cloud(820, 400, 1.2) + cloud(130, 520, 1.3) + cloud(1080, 560, 1.5) + el(260, 1010, 480, 230, '#a9e39a') + tower(300, 660, 52, 150, '#fff3f1', '#ff7fa8', '#ffd96b') + tower(352, 700, 40, 120, '#ffe6ea', '#e85b8d', '#ffd96b') + tower(252, 710, 38, 110, '#ffe6ea', '#e85b8d', '#ffd96b') + el(980, 1030, 520, 250, '#92d984') + el(560, 1120, 820, 250, '#76cc72') + el(600, 1230, 900, 230, '#5dbd62');
+  const F = [['#ff7fa8', '#ffd34d'], ['#ffffff', '#ffd34d'], ['#ffd34d', '#fff'], ['#b89df1', '#fff'], ['#ff5a78', '#ffe39a'], ['#7cc8f4', '#fff']], L = [];
+  for (let i = 0; i < 92; i++) { const q = r(), y = 880 + q * 310; L.push([r() * 1200, y, 11 + q * 27, i % 6, r() * 70]); }
+  return s + L.sort((a, b) => a[1] - b[1]).map(([x, y, z, i, o]) => ln(`M${x.toFixed(0)},${y.toFixed(0)}L${x.toFixed(0)},${(y + z * 1.7).toFixed(0)}`, '#3f9b4c', z * .16) + flower(x, y, z, F[i][0], F[i][1], 5, o)).join('');
+};
+const dream = () => {
+  const [y1, d1] = grad(['#141a55', '#33358c', '#7a5bbd', '#f3a3c9']), [m, d2] = grad(['#fffbe0', '#ffe392']), r = seeded(555);
+  let s = `<defs>${d1}${d2}</defs><rect width="1200" height="1200" fill="${y1}"/>`;
+  for (let i = 0; i < 120; i++) s += c(r() * 1200, r() * 820, 1.4 + r() * 3, '#fff', `opacity="${(.4 + r() * .6).toFixed(2)}"`);
+  s += c(600, 720, 330, '#fff6c8', 'opacity=".12"') + c(600, 720, 292, '#fff6c8', 'opacity=".16"') + c(600, 720, 258, m) + c(500, 640, 34, '#ffd36e', 'opacity=".4"') + c(690, 800, 48, '#ffd36e', 'opacity=".35"') + c(720, 610, 20, '#ffd36e', 'opacity=".4"');
+  s += p('M930,470L1130,380L950,492Z', '#fff', 'opacity=".55"') + star(934, 482, 20, '#ffe48a') + p('M250,300L400,232L264,316Z', '#fff', 'opacity=".5"') + star(254, 308, 15, '#ffe48a');
+  s += [[330, 520, 20], [880, 640, 22], [300, 760, 15], [450, 380, 16], [760, 340, 20], [160, 600, 18], [1050, 720, 18]].map(([x, y, z]) => twinkle(x, y, z, '#fffbe2')).join('');
+  return s + [[60, 1010, 2.6], [1140, 1000, 2.7], [330, 1040, 2.4], [870, 1040, 2.5], [600, 1070, 2.8]].map(([x, y, z]) => cloud(x, y, z, '#e7d4ff', '#c4a4ee')).join('') + [[160, 1120, 2.9], [1040, 1120, 2.9], [460, 1150, 2.8], [760, 1150, 2.9]].map(([x, y, z]) => cloud(x, y, z, '#ffe3f1', '#f3b6da')).join('') + `<rect y="1170" width="1200" height="30" fill="#ffe3f1"/>`;
+};
+const PLACES = [
+  { n: 'おしろの ぶとうかい', v: 'おしろのぶとうかい', art: ballroom, fx: 'heart' },
+  { n: 'おはなばたけ', v: 'おはなばたけ', art: field, fx: 'flower' },
+  { n: 'ゆめの よぞら', v: 'ゆめのよぞら', art: dream, fx: 'star' }];
+
+/* おやすみ */
+const sleepArt = L => {
+  const sk = SKIN[L.skin || 0], hc = HAIRC[L.hair[1]], dk = DRESS[L.dress[0]].cols[L.dress[1]], h = HAIR[L.hair[0]].draw(hc, ...ribbonOf(dk));
+  const [bl, d1] = grad(['#6b5fc4', '#473f9c']), r = seeded(88);
+  let st = '';
+  for (let i = 0; i < 26; i++) { const x = -215 + r() * 430, y = 330 + r() * 340; st += i % 3 ? c(x, y, 3 + r() * 3, '#b9b2f2') : star(x, y, 8 + r() * 6, '#ffe48a'); }
+  return `<defs>${d1}</defs>` + p('M-236,690L-236,210C-236,60,-120,20,0,64C120,20,236,60,236,210L236,690Z', '#ffce4f') + p('M-224,690L-224,212C-224,76,-116,38,0,80C116,38,224,76,224,212L224,690Z', '#ff9dbd') + heart(0, 40, 24, '#ffce4f') + heart(0, 40, 17, '#ff5d8f') +
+    p('M-176,140C-190,130,-150,112,0,112C150,112,190,130,176,140C196,190,196,250,178,292C100,306,-100,306,-178,292C-196,250,-196,190,-176,140Z', '#fff') + p('M178,292C100,306,-100,306,-178,292C-186,274,-190,256,-191,238C-110,268,110,268,191,238C190,256,186,274,178,292Z', '#e9e2f7') +
+    h.back + torso(sk) + face(sk, EYES[L.eye || 0], 'sleep', hc.s) + h.front +
+    p('M-232,300C-120,268,120,268,232,300L240,690L-240,690Z', bl) + st + p('M-234,300C-120,262,120,262,234,300L236,344C120,308,-120,308,-236,344Z', '#fff') + ln('M-235,338C-120,302,120,302,235,338', '#ffb3cd', 6) + both(el(52, 292, 13, 10, sk.b, 'transform="rotate(12 52 292)"') + ln('M46,294L46,300M53,296L53,302', sk.s, 2)) +
+    g('translate(112 470)', el(0, 20, 78, 46, '#fff6ec') + p('M20,-22C66,-16,84,14,74,40C60,60,34,64,10,65C44,44,46,8,20,-22Z', '#f3dcc8') + ln('M70,34C60,74,-20,76,-52,60', '#f0c39a', 17) + g('translate(-36 14) scale(.86) rotate(-6)', both(p('M12,-56C18,-72,28,-80,34,-82C40,-70,40,-54,36,-40Z', '#fff6ec', 'stroke="#fff6ec" stroke-width="4"') + p('M20,-56C24,-66,29,-71,32,-73C35,-66,35,-56,33,-48Z', '#ffb3c4')) + el(0, -34, 42, 33, '#fff6ec') + p('M8,-66C28,-64,42,-52,42,-34C30,-34,14,-46,8,-66Z', '#f0c39a') + both(ln('M10,-32C13,-26,21,-26,24,-32', '#4b2433', 3.4)) + p('M-4,-24L4,-24L0,-19Z', '#ff8ea0') + ln('M-6,-15C-3,-12,-1,-14,0,-18C1,-14,3,-12,6,-15', '#a35f5f', 2.4))) +
+    `<g class="zzz" fill="#fff" font-size="40" font-weight="900"><text x="86" y="128">z</text><text x="116" y="96" font-size="52">z</text><text x="154" y="54" font-size="66">z</text></g>`;
+};
+
+/* しゃしん1まい（1つの絵として書き出せる形） */
+const photoArt = (L, place) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 650" width="520" height="650"><svg x="0" y="0" width="520" height="650" viewBox="0 0 1200 1200" preserveAspectRatio="xMidYMax slice">${PLACES[place].art()}</svg>${g('translate(260 18)', floorShadow() + princess(L, 'happy'))}</svg>`;
+
+/* ボタンの え */
+const UI = {
+  camera: `<svg viewBox="0 0 100 100" aria-hidden="true">${p('M14,34C14,28,18,24,24,24L34,24L40,14L60,14L66,24L76,24C82,24,86,28,86,34L86,74C86,80,82,84,76,84L24,84C18,84,14,80,14,74Z', '#5c3b8f') + p('M14,46L86,46L86,34C86,28,82,24,76,24L66,24L60,14L40,14L34,24L24,24C18,24,14,28,14,34Z', '#8a63c9') + c(50, 54, 23, '#fff') + c(50, 54, 17, '#4aa8ef') + c(50, 54, 10, '#1f4f8a') + c(44, 47, 5, '#fff') + c(75, 35, 5, '#ffce4f')}</svg>`,
+  room: `<svg viewBox="0 0 100 100" aria-hidden="true">${ln('M50,30C50,18,62,20,60,11C58,4,46,4,45,12', '#b06a2c', 6) + ln('M50,30L14,54L86,54Z', '#b06a2c', 7) + p('M28,52L72,52C70,62,64,66,62,72L84,96L16,96L38,72C36,66,30,62,28,52Z', '#ff5d8f') + p('M50,52L72,52C70,62,64,66,62,72L84,96L56,96C60,80,58,66,50,52Z', '#cf2f66', 'opacity=".4"') + p('M38,68L62,68L63,76L37,76Z', '#ffce4f')}</svg>`,
+  star: `<svg viewBox="0 0 120 120" aria-hidden="true">${[['#a8691a', 64], ['#ffce4f', 58]].map(([q, y]) => Array.from({ length: 16 }, (_, i) => c(60 + Math.cos(i * Math.PI / 8) * 44, y + Math.sin(i * Math.PI / 8) * 44, 12, q)).join('')).join('')}${c(60, 58, 48, '#ffce4f') + c(60, 58, 44, '#e0326f') + `<circle cx="60" cy="58" r="39" fill="none" stroke="#ffb7cf" stroke-width="2.6" stroke-dasharray="1 7" stroke-linecap="round"/>` + g('translate(60 28) scale(.4) translate(0 -58)', HEAD[0].draw(METAL[3]).front)}</svg>`,
+  frame: s => `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="5" y="5" width="90" height="90" rx="14" fill="#dc9322"/><rect x="7" y="4" width="86" height="86" rx="13" fill="#ffce4f"/><rect x="16" y="13" width="68" height="68" rx="6" fill="#d9f0ff"/>${s || p('M16,66L38,46L54,62L66,52L84,70L84,75C84,79,81,81,78,81L22,81C18,81,16,79,16,75Z', '#7fcf78') + c(66, 32, 9, '#ffd34d') + heart(38, 34, 10, '#ff7fa8')}</svg>`
+};
+/* ==========================================================
+   おと：すべてその場で合成する（音声ファイルなし）
+   ========================================================== */
+const Snd = (() => {
+  let ac, out, on = true, song = 0;
+  const hz = n => 440 * 2 ** ((n - 69) / 12);
+  const wake = () => {
+    if (!ac) {
+      const A = window.AudioContext || window.webkitAudioContext;
+      if (!A) return;
+      ac = new A(); out = ac.createGain(); out.gain.value = .5;
+      const lim = ac.createDynamicsCompressor();
+      out.connect(lim); lim.connect(ac.destination);
+    }
+    if (ac.state !== 'running' && !document.hidden) ac.resume().catch(() => {});
+  };
+  const ok = () => ac && on;
+  /* オルゴールの音 */
+  const bell = (n, t = 0, v = .26, d = 1.1) => {
+    if (!ok()) return;
+    const T = ac.currentTime + t;
+    [[1, 1], [2, .3], [4.02, .13]].forEach(([m, a]) => {
+      const o = ac.createOscillator(), q = ac.createGain();
+      o.frequency.value = hz(n) * m;
+      q.gain.setValueAtTime(0, T); q.gain.linearRampToValueAtTime(v * a, T + .006); q.gain.exponentialRampToValueAtTime(.0004, T + d / Math.sqrt(m));
+      o.connect(q); q.connect(out); o.start(T); o.stop(T + d + .05);
+    });
+  };
+  /* 高さがすべる音 */
+  const slide = (pts, v, type = 'sine', t = 0, tone = 0) => {
+    if (!ok()) return;
+    const T = ac.currentTime + t, end = T + pts[pts.length - 1][0], o = ac.createOscillator(), q = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(pts[0][1], T);
+    pts.slice(1).forEach(([s, f]) => o.frequency.exponentialRampToValueAtTime(f, T + s));
+    q.gain.setValueAtTime(0, T); q.gain.linearRampToValueAtTime(v, T + .03); q.gain.setValueAtTime(v, T + (end - T) * .6); q.gain.exponentialRampToValueAtTime(.0004, end);
+    if (tone) { const b = ac.createBiquadFilter(); b.type = 'bandpass'; b.Q.value = 1.4; b.frequency.setValueAtTime(tone, T); b.frequency.linearRampToValueAtTime(tone * 1.9, T + (end - T) * .4); b.frequency.linearRampToValueAtTime(tone * .8, end); o.connect(b); b.connect(q); } else o.connect(q);
+    q.connect(out); o.start(T); o.stop(end + .05);
+  };
+  const hiss = (d, v, f0, f1, t = 0) => {
+    if (!ok()) return;
+    const T = ac.currentTime + t, len = Math.ceil(ac.sampleRate * d), b = ac.createBuffer(1, len, ac.sampleRate), z = b.getChannelData(0);
+    for (let i = 0; i < len; i++) z[i] = Math.random() * 2 - 1;
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), q = ac.createGain();
+    s.buffer = b; f.type = 'bandpass'; f.Q.value = .8; f.frequency.setValueAtTime(f0, T); f.frequency.exponentialRampToValueAtTime(f1, T + d);
+    q.gain.setValueAtTime(0, T); q.gain.linearRampToValueAtTime(v, T + d * .3); q.gain.linearRampToValueAtTime(0, T + d);
+    s.connect(f); f.connect(q); q.connect(out); s.start(T);
+  };
+  const ROOT = { dress: 72, hair: 74, head: 79, neck: 76, shoes: 71, hand: 77 };
+  /* ぶとうかいのワルツ：[長さ(拍), 音] を1小節ずつ */
+  const TUNE = [[[2, 76], [1, 79]], [[2, 74], [1, 79]], [[1, 72], [1, 76], [1, 81]], [[2, 81], [1, 77]], [[1, 79], [1, 76], [1, 72]], [[2, 74], [1, 77]], [[1, 71], [1, 74], [1, 79]], [[1, 77], [1, 74], [1, 71]],
+    [[2, 76], [1, 79]], [[1, 74], [1, 79], [1, 83]], [[2, 84], [1, 81]], [[1, 81], [1, 79], [1, 77]], [[1, 77], [1, 81], [1, 74]], [[1, 79], [1, 77], [1, 74]], [[3, 72]], [[1, 76], [1, 79], [1, 84]]];
+  const BASS = [[48, 64, 67], [47, 62, 67], [45, 60, 64], [41, 60, 65], [48, 64, 67], [50, 62, 65], [43, 62, 65], [43, 59, 65], [48, 64, 67], [47, 62, 67], [45, 60, 64], [41, 60, 65], [50, 62, 65], [43, 59, 65], [48, 64, 67], [48, 64, 67]];
+  const bar = (i, t) => {
+    const B = .39; let x = 0;
+    TUNE[i].forEach(([l, n]) => { bell(n, t + x * B, .17, 1.2); x += l; });
+    const [a, b, d] = BASS[i];
+    bell(a + 12, t, .12, .9); [1, 2].forEach(k => { bell(b, t + k * B, .055, .5); bell(d, t + k * B, .055, .5); });
+    return 3 * B;
+  };
+  return {
+    wake, set: v => { on = v; if (!v) Snd.stop(); },
+    pop: () => slide([[0, 420], [.09, 860]], .2),
+    off: () => slide([[0, 760], [.13, 330]], .2),
+    soft: r => bell([72, 74, 76, 79, 81, 84][Math.floor(r * 5.99)], 0, .1, .7),
+    wear: (s, k) => { const r = ROOT[s] + [0, 2, 4, 7, 9, 12][k]; bell(r); bell(r + 7, .07, .2); bell(r + 12, .14, .2); },
+    step: i => { bell([72, 74, 76, 79, 81, 84][i], 0, .24); bell([72, 74, 76, 79, 81, 84][i] + 12, .05, .12); },
+    meow: () => slide([[0, 520], [.14, 900], [.34, 780], [.55, 470]], .3, 'sawtooth', 0, 900),
+    fan: () => { [[67, 0], [72, .13], [76, .26], [79, .39], [84, .56], [88, .56], [91, .56]].forEach(([n, t]) => bell(n, t, .24, 1.7)); },
+    snap: () => { hiss(.07, .5, 3200, 1800); hiss(.09, .4, 1500, 900, .1); bell(88, .16, .14); bell(93, .22, .12); },
+    drape: () => hiss(.55, .16, 500, 1500),
+    bloom: r => { const n = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93][Math.floor(r * 9.99)]; bell(n, 0, .24); },
+    night: () => [[79, 0], [76, .5], [72, 1], [74, 1.5], [71, 2], [67, 2.5], [72, 3.1]].forEach(([n, t]) => bell(n, t, .17, 2)),
+    music: () => { Snd.stop(); let i = 0; const me = song = setInterval(() => {}, 1e9); const run = () => { if (song !== me) return; const d = ok() && ac.state === 'running' ? bar(i, .05) : 1; if (ok()) i = (i + 1) % 16; setTimeout(run, d * 1000); }; run(); },
+    stop: () => { clearInterval(song); song = 0; },
+    hush: () => { Snd.stop(); if (ac) ac.suspend().catch(() => {}); }
+  };
+})();
+/* ==========================================================
+   あそびの しくみ
+   ========================================================== */
+{
+  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const wait = ms => new Promise(r => setTimeout(r, ms)), rand = n => Math.floor(Math.random() * n), pick = a => a[rand(a.length)];
+  const app = $('#app'), KEY = 'oshitaku-v1';
+  const ORDER = ['dress', 'hair', 'head', 'neck', 'shoes', 'hand'];
+  const KANA = { dress: 'どれす', hair: 'かみ', head: 'かんむり', neck: 'くびかざり', shoes: 'くつ', hand: 'もちもの' };
+  const NAME = { dress: 'ドレス', hair: '髪', head: 'かんむり', neck: '首飾り', shoes: 'くつ', hand: '持ち物' };
+  const SPOT = { dress: [0, 450], hair: [0, 110], head: [0, 58], neck: [0, 288], shoes: [0, 588], hand: [122, 270] };
+  const FREE = ['head', 'neck', 'hand'];            // はずしてもよいもの
+
+  /* ---- おぼえておくこと ---- */
+  const int = (v, n) => Number.isInteger(v) && v >= 0 && v < n ? v : 0;
+  const cleanLook = o => {
+    o = o && typeof o === 'object' ? o : {};
+    const L = { skin: int(o.skin, SKIN.length), eye: int(o.eye, EYES.length) };
+    for (const s of ORDER) {
+      if (Array.isArray(o[s])) { const i = int(o[s][0], SLOTS[s].length); L[s] = [i, int(o[s][1], colsOf(s, i).length)]; } else L[s] = FREE.includes(s) ? null : [0, 0];
+    }
+    return L;
+  };
+  let mem = {};
+  try { mem = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { mem = {}; }
+  const set = Object.assign({ limit: 10, sound: true, voice: true, name: '' }, mem.set);
+  let look = cleanLook(mem.look || { head: [0, 0], neck: [0, 0] });
+  let used = Date.now() - (mem.last || 0) > 30 * 60000 ? 0 : +mem.used || 0;
+  let counts = mem.counts && typeof mem.counts === 'object' ? mem.counts : {};
+  let here = Array.isArray(mem.photos) ? mem.photos : [];   // 保存先につながるまで、この端末に置く写真
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ set, look, used, last: Date.now(), counts, photos: here.slice(0, 60) })); } catch { /* 保存できなくても遊べる */ } };
+
+  let cat_ = 'dress', scene = 'room', place = 0, mood = 'smile', moving = false, asleep = false, lastTouch = Date.now(), moodTimer = 0;
+  const shades = Object.fromEntries(ORDER.map(s => [s, SLOTS[s].map((_, i) => look[s] && look[s][0] === i ? look[s][1] : 0)]));
+  const shadeOf = (s, i) => s === 'hair' ? look.hair[1] : shades[s][i];
+
+  /* ---- こえ ---- */
+  let unlocked = false, waiting = null;
+  const sound = f => unlocked ? f() : (waiting = f);
+  const unlock = () => { Snd.wake(); if (!unlocked) { unlocked = true; if (waiting) waiting(); waiting = null; } };
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach(n => document.addEventListener(n, unlock, { passive: true }));
+  const say = text => {
+    const S = window.speechSynthesis;
+    if (!set.voice || !S || !window.SpeechSynthesisUtterance) return;
+    const vs = S.getVoices(), ja = vs.find(v => /^ja/i.test(v.lang));
+    if (vs.length && !ja) return;                       // 日本語の声がない端末では読まない
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'ja-JP'; if (ja) u.voice = ja; u.rate = 1; u.pitch = 1.3;
+    if (S.speaking || S.pending) S.cancel();
+    S.speak(u);
+  };
+  if (window.speechSynthesis) speechSynthesis.getVoices();
+  const praise = () => say(pick([set.name ? `${set.name}ひめ、すてき！` : 'すてき！', 'わあ、かわいい！', 'きらきらだね！', set.name ? `とってもにあうよ、${set.name}ひめ！` : 'とってもにあうよ！']));
+
+  /* ---- えを かく ---- */
+  const doll = $('#doll'), starDoll = $('#star'), tray = $('#cards');
+  const drawDoll = () => { doll.innerHTML = floorShadow() + princess(look, mood); };
+  const drawNeko = () => { $('#neko').innerHTML = `<g data-hit="neko" transform="translate(-140 556)"><rect x="-52" y="-92" width="116" height="156" fill="transparent"/>${cat(...ribbonOf(DRESS[look.dress[0]].cols[look.dress[1]]))}</g>`; };
+  tray.innerHTML = '<button class="card" data-do="wear"></button>'.repeat(6);
+  const page = Object.fromEntries(ORDER.map(s => [s, 0])), pages = s => Math.ceil(SLOTS[s].length / 6);   // 6つずつ見せる
+  const cards = $$('.card');
+  const drawCards = () => { $('#flip').hidden = pages(cat_) < 2; cards.forEach((b, n) => {
+    const i = page[cat_] * 6 + n, it = SLOTS[cat_][i];
+    b.classList.toggle('none', !it); if (!it) { b.dataset.key = ''; return; }
+    const k = shadeOf(cat_, i), on = !!look[cat_] && look[cat_][0] === i;
+    b.dataset.arg = i; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', it.n);
+    const key = [cat_, i, k].join();
+    if (b.dataset.key !== key) { b.dataset.key = key; b.innerHTML = icon(cat_, i, k) + `<span class="dots">${colsOf(cat_, i).map((q, j) => `<i style="background:${tint(q)}"${j === k ? ' class="now"' : ''}></i>`).join('')}</span>`; }
+  }); };
+  const bubbles = Object.fromEntries($$('.cat').map(b => { b.setAttribute('aria-label', KANA[b.dataset.arg]); return [b.dataset.arg, b]; }));
+  const drawCats = () => ORDER.forEach(s => {
+    const v = look[s], key = String(v), b = bubbles[s];
+    b.setAttribute('aria-pressed', s === cat_);
+    if (b.dataset.key !== key) { b.dataset.key = key; b.innerHTML = (v ? icon(s, ...v) : icon(s, 0, 0).replace('<svg', '<svg style="opacity:.32"')) + `<span class="lab">${KANA[s]}</span>`; }
+  });
+  const plate = t => { $('#plate').textContent = t; };
+
+  /* ---- キラキラ ---- */
+  const BITS = [() => twinkle(0, 0, 12, '#fff3b0'), () => heart(0, 0, 10, '#ff5d8f'), () => star(0, 0, 10, '#ffce4f'), () => twinkle(0, 0, 12, '#fff'), () => flower(0, 0, 11, '#ffb3cd')];
+  const spark = (host, x, y, html, z, dx, dy, d, cls = '') => {
+    const s = document.createElement('div');
+    s.className = 'spark ' + cls; s.style.cssText = `left:${x}%;top:${y}%;--z:${z}px;--x:${dx}px;--y:${dy}px;--r:${rand(240) - 120}deg;--d:${d}s`;
+    s.innerHTML = `<svg viewBox="-13 -13 26 26">${html}</svg>`; host.append(s); setTimeout(() => s.remove(), d * 1000 + 700);
+  };
+  const burst = (host, x, y, n = 13, far = 1) => { const u = app.clientWidth > 700 ? 1.6 : 1; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + Math.random(), r = (46 + rand(64)) * far * u; spark(host, x, y, pick(BITS)(), (14 + rand(16)) * u, Math.cos(a) * r, Math.sin(a) * r, .7 + Math.random() * .5); } };
+  const again = (e, c) => { e.classList.remove(c); void e.getBoundingClientRect(); e.classList.add(c); };
+  const glow = slot => { const [x, y] = SPOT[slot]; burst($('#fxRoom'), (x + 260) / 5.2, y / 6.9); $$(`[data-hit="${slot}"]`, doll).forEach(e => e.classList.add('pop')); again($('.bulbs'), 'go'); };
+  const smile = () => { mood = 'happy'; clearTimeout(moodTimer); moodTimer = setTimeout(() => { mood = 'smile'; drawDoll(); }, 1300); };
+
+  /* ---- きがえ ---- */
+  const wear = (slot, i, b) => {
+    const same = look[slot] && look[slot][0] === i;
+    let k = shadeOf(slot, i);
+    if (same) k = (k + 1) % colsOf(slot, i).length;
+    if (slot !== 'hair') shades[slot][i] = k;
+    look[slot] = [i, k];
+    smile(); drawDoll(); drawNeko(); drawCards(); drawCats(); glow(slot);
+    if (b) again(b, 'on');
+    again(doll, 'hop');
+    const it = SLOTS[slot][i];
+    plate(it.n); sound(() => { Snd.wear(slot, k); if (!same) say(it.v); }); save();
+  };
+  doll.addEventListener('animationend', e => { if (e.target === doll) doll.classList.remove('hop', 'spin'); });
+  const openCat = s => { cat_ = s; page[s] = look[s] ? Math.floor(look[s][0] / 6) : 0; drawCards(); drawCats(); plate(look[s] ? SLOTS[s][look[s][0]].n : KANA[s]); };
+  const lastOn = {};
+  const touchBody = s => {
+    if (cat_ !== s) { openCat(s); again(bubbles[s], 'on'); glow(s); sound(() => { Snd.pop(); say(KANA[s]); }); return; }
+    if (FREE.includes(s) && look[s]) { lastOn[s] = look[s]; look[s] = null; sound(Snd.off); } else if (FREE.includes(s) && lastOn[s]) { look[s] = lastOn[s]; sound(Snd.pop); } else { again(doll, 'hop'); sound(() => { Snd.pop(); praise(); }); smile(); }
+    drawDoll(); drawCards(); drawCats(); glow(s); save();
+  };
+  const magic = async () => {
+    moving = true;
+    try {
+      again($('#neko'), 'hop'); sound(() => { Snd.meow(); say('まほうの、にゃーん！'); });
+      await wait(420);
+      for (const [n, s] of ORDER.entries()) {
+        const N = SLOTS[s].length; let i = rand(N); if (look[s] && i === look[s][0]) i = (i + 1 + rand(N - 1)) % N;
+        const k = rand(colsOf(s, i).length);
+        if (s !== 'hair') shades[s][i] = k;
+        look[s] = [i, k]; mood = 'happy'; drawDoll(); glow(s); Snd.step(n);
+        await wait(170);
+      }
+      smile(); drawNeko(); openCat(cat_); again(doll, 'spin'); plate('まほうで へんしん！'); save();
+    } finally { moving = false; }
+  };
+
+  /* ---- ばめんの きりかえ ---- */
+  const fit = () => {
+    const box = (e, W, H, b) => { const z = Math.min(W / 520, H / 690); e.style.width = 520 * z + 'px'; e.style.height = 690 * z + 'px'; e.style.bottom = b + 'px'; };
+    const W = app.clientWidth, H = app.clientHeight, s = $('#scene');
+    if (s.clientWidth) box($('#fitRoom'), s.clientWidth, s.clientHeight - 6, 0);
+    box($('#fitStage'), W, H * .97, H * .015);
+    box($('#fitSleep'), W * 1.06, H * (W < H ? .84 : .82), 0);
+  };
+  new ResizeObserver(fit).observe(app);
+  const VIEWS = ['room', 'stage', 'album', 'sleep'];
+  const show = n => { scene = n; VIEWS.forEach(v => { $('#' + v).hidden = v !== n; }); fit(); };
+  const enter = {
+    room: () => { mood = 'smile'; drawDoll(); drawNeko(); drawCards(); drawCats(); openCat(cat_); },
+    stage: () => { drawStage(); },
+    album: () => { drawAlbum(); },
+    sleep: () => { $('#bed').innerHTML = sleepArt(look); }
+  };
+  const arrive = {
+    room: () => {}, album: () => {},
+    stage: () => { again(starDoll, 'spin'); burst($('#fxStage'), 50, 40, 26, 2); sound(() => { Snd.fan(); setTimeout(praise, 700); setTimeout(() => scene === 'stage' && Snd.music(), 1900); }); },
+    sleep: () => { sound(() => { Snd.night(); say('おやすみなさい。またあそぼうね。'); }); }
+  };
+  const go = async n => {
+    if (moving) return;
+    moving = true;
+    try {
+      Snd.stop(); $('#curtain').classList.add('shut'); sound(Snd.drape);
+      await wait(560); enter[n](); show(n); $$('.snap').forEach(e => e.remove());
+      await wait(140); $('#curtain').classList.remove('shut'); await wait(420);
+    } finally { $('#curtain').classList.remove('shut'); moving = false; }
+    arrive[n]();
+  };
+
+  /* ---- おひろめ ---- */
+  const drawPlace = () => {
+    $('#placeBg').innerHTML = PLACES[place].art();
+    const nx = (place + 1) % PLACES.length;
+    $('#placeBtn').innerHTML = `<svg viewBox="250 430 700 700">${PLACES[nx].art()}</svg><span class="lab">ばしょ</span>`;
+  };
+  const drawStage = () => { drawPlace(); $('#shadow').innerHTML = floorShadow(); starDoll.innerHTML = princess(look, 'happy'); };
+  starDoll.addEventListener('animationend', e => { if (e.target === starDoll) starDoll.classList.remove('spin'); });
+  const BLOOM_ART = { heart: () => heart(0, 0, 10.5, pick(['#ff5d8f', '#ffce4f', '#ff9dbd', '#c98af0'])), flower: () => flower(0, 0, 12, pick(['#ff7fa8', '#ffffff', '#ffd34d', '#b89df1', '#7cc8f4']), pick(['#ffd34d', '#ffb03a'])), star: () => star(0, 0, 10, pick(['#ffe48a', '#ffffff', '#ffb7dc', '#a9e4ff'])) };
+  const bloomAt = e => {
+    const W = app.clientWidth, H = app.clientHeight, r = app.getBoundingClientRect(), x = (e.clientX - r.left) / W, y = (e.clientY - r.top) / H;
+    spark($('#fxStage'), x * 100, y * 100, BLOOM_ART[PLACES[place].fx](), Math.min(W, H) * (.13 + Math.random() * .08), 0, 0, 1.7, 'bloom');
+    burst($('#fxStage'), x * 100, y * 100, 5, .8); sound(() => Snd.bloom(Math.min(.99, Math.max(0, x))));
+  };
+
+  /* ---- しゃしんと アルバム ---- */
+  const urls = new Map();
+  const urlOf = r => { const k = JSON.stringify([r.l, r.p]); if (!urls.has(k)) urls.set(k, URL.createObjectURL(new Blob([photoArt(r.l, r.p)], { type: 'image/svg+xml' }))); return urls.get(k); };
+  const cleanPhoto = (o, id) => ({ id, l: cleanLook(o && o.l), p: int(o && o.p, PLACES.length), t: Number(o && o.t) || 0 });
+  here = here.map(o => cleanPhoto(o, ''));
+  let far = [], albumRef = null, statRef = null, statReady = false, statBusy = false, statDirty = false;
+  const photos = () => [...far, ...here].sort((a, b) => b.t - a.t);
+  const refresh = () => { drawFrame(); if (scene === 'album') drawAlbum(); if (!$('#panel').hidden) drawPhotosToDelete(); };
+  const keep = async r => {
+    if (albumRef) { try { await albumRef.add({ l: r.l, p: r.p, t: r.t }); return; } catch { /* つながらないときは端末に残す */ } }
+    here.unshift(r); save(); refresh();
+  };
+  const connect = async () => {
+    let db = null;
+    try { db = window.claude && window.claude.use ? await window.claude.use('db') : null; } catch { db = null; }
+    if (!db) return;
+    try {
+      const ref = db.collection('album');
+      ref.orderBy('t', 'desc').limit(60).onSnapshot(s => { far = s.docs.map(d => cleanPhoto(d.data(), d.id)); refresh(); }, () => { albumRef = null; });
+      albumRef = ref;
+      statRef = db.doc('stats/main');
+      statRef.onSnapshot(s => { if (s.exists && s.data().n) counts = { ...s.data().n }; if (!s.metadata.fromCache) statReady = true; }, () => { statRef = null; });
+      for (const r of [...here]) { await ref.add({ l: r.l, p: r.p, t: r.t }); here = here.filter(q => q !== r); save(); }
+    } catch { /* 保存先が使えなくても、この端末の中で遊べる */ }
+  };
+  const tally = async () => {
+    counts = { ...counts }; ORDER.forEach(s => { if (look[s]) { const k = s + look[s][0]; counts[k] = (counts[k] || 0) + 1; } }); save();
+    if (!statRef || !statReady) return;
+    if (statBusy) { statDirty = true; return; }
+    statBusy = true;
+    try { do { statDirty = false; await statRef.set({ n: counts }); } while (statDirty); } catch { /* 次の「できた」でまた試す */ }
+    statBusy = false;
+  };
+  const drawFrame = () => {
+    const f = photos()[0], art = UI.frame(f ? `<image href="${urlOf(f)}" x="16" y="13" width="68" height="68" preserveAspectRatio="xMidYMin slice"/>` : '');
+    $('#albumBtn').innerHTML = art; $('#stageAlbum').innerHTML = art + '<span class="lab">あるばむ</span>';
+  };
+  let showing = [];
+  const drawAlbum = () => {
+    showing = photos().slice(0, 24);
+    $('#shots').innerHTML = showing.length ? showing.map((r, i) => `<button class="shot" data-tap="shot" data-arg="${i}" aria-label="しゃしん ${i + 1}"><img src="${urlOf(r)}" alt=""></button>`).join('')
+      : `<div class="empty kana">${UI.camera}<span>しゃしんを とると<br>ここに はいるよ</span></div>`;
+  };
+  const photo = async () => {
+    moving = true;
+    const r = { id: '', l: cleanLook(look), p: place, t: Date.now() }, d = document.createElement('div');
+    try {
+      again($('#flash'), 'go'); Snd.snap(); say('はい、チーズ！');
+      d.className = 'snap'; d.innerHTML = `<img src="${urlOf(r)}" alt="">`; $('#stage').append(d);
+      await wait(2100);
+    } finally { d.remove(); moving = false; }
+    keep(r); again(starDoll, 'spin');
+  };
+
+  /* ---- さわったとき ---- */
+  const DO = {
+    wear: (a, b) => wear(cat_, +a, b),
+    cat: a => { openCat(a); sound(() => { Snd.pop(); say(KANA[a]); }); },
+    flip: () => { page[cat_] = (page[cat_] + 1) % pages(cat_); drawCards(); again(tray, 'turn'); sound(Snd.pop); },
+    done: () => { tally(); go('stage'); },
+    album: () => go('album'), room: () => go('room'),
+    place: () => { place = (place + 1) % PLACES.length; drawPlace(); burst($('#fxStage'), 50, 45, 18, 2); sound(() => { Snd.fan(); say(PLACES[place].v); }); },
+    photo
+  };
+  const act = e => {
+    const b = e.target.closest('[data-do]');
+    if (moving) return;
+    if (b) { DO[b.dataset.do](b.dataset.arg, b); return; }
+    const h = e.target.closest('[data-hit]');
+    if (scene === 'stage') { if (e.clientX !== undefined) bloomAt(e); if (h) { again(starDoll, 'spin'); sound(praise); } return; }
+    if (scene !== 'room' || !e.target.closest('#scene')) return;
+    if (h) { if (h.dataset.hit === 'neko') magic(); else touchBody(h.dataset.hit); return; }
+    const r = $('#fitRoom').getBoundingClientRect();
+    burst($('#fxRoom'), (e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100, 7, .7); sound(() => Snd.soft(Math.random()));
+  };
+  app.addEventListener('pointerdown', e => { lastTouch = Date.now(); if (e.pointerType === 'mouse' && e.button) return; if (!e.target.closest('#panel,.lock,[data-tap]')) act(e); });
+  app.addEventListener('click', e => {
+    if (e.target.closest('#panel,.lock')) return;
+    const s = e.target.closest('[data-tap]');
+    if (s && !moving) { const r = showing[+s.dataset.arg]; if (r) { look = cleanLook(r.l); ORDER.forEach(q => { if (look[q] && q !== 'hair') shades[q][look[q][0]] = look[q][1]; }); place = r.p; save(); go('stage'); } return; }
+    if (e.detail === 0) act(e);                       // キーボードでの操作
+  });
+  ['gesturestart', 'dblclick', 'contextmenu'].forEach(n => app.addEventListener(n, e => { if (!e.target.closest('#panel')) e.preventDefault(); }));
+
+  /* ---- あそぶ時間：窓の空 → おやすみ ---- */
+  const left = () => set.limit ? set.limit * 60000 - used : Infinity;
+  const sky = () => { app.dataset.sky = left() < 40000 ? 2 : left() < 120000 ? 1 : 0; };
+  let sleptAt = mem.last || 0;
+  setInterval(() => {
+    const now = Date.now();
+    if (asleep && left() <= 0 && now - sleptAt > 30 * 60000 && !document.hidden && !moving && $('#panel').hidden) { used = 0; asleep = false; sky(); save(); go('room'); return; }   // 30分休んだら、また遊べる
+    if (document.hidden || asleep || !$('#panel').hidden || now - lastTouch > 60000) return;
+    used += 1000; sky(); if (used % 5000 === 0) save();
+    if (left() <= 0 && !moving && (now - lastTouch > 1200 || left() < -20000)) { asleep = true; sleptAt = now; save(); go('sleep'); }
+  }, 1000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { Snd.hush(); if (window.speechSynthesis) speechSynthesis.cancel(); save(); } else { Snd.wake(); if (scene === 'stage') Snd.music(); } });
+
+  /* ---- まばたき ---- */
+  setInterval(async () => {
+    if (scene !== 'room' || mood !== 'smile' || document.hidden) return;
+    const f = $('.face', doll), a = () => face(SKIN[look.skin], EYES[look.eye], mood, HAIRC[look.hair[1]].s);
+    if (!f) return;
+    f.innerHTML = face(SKIN[look.skin], EYES[look.eye], 'blink', HAIRC[look.hair[1]].s); await wait(130); if (f.isConnected) f.innerHTML = a();
+  }, 4200);
+
+  /* ---- おうちの人の設定 ---- */
+  const panel = $('#panel');
+  let before = null;
+  const drawPhotosToDelete = () => {
+    const P = photos().slice(0, 60);
+    $('#pDel').innerHTML = P.map((r, i) => `<button type="button" data-i="${i}"><img src="${urlOf(r)}" alt="写真 ${i + 1}" loading="lazy"><span>消す</span></button>`).join('');
+    $('#pDelNote').textContent = P.length ? '2回押すと消えます。消した写真は元に戻せません。' : '写真はまだありません。';
+    $$('#pDel button').forEach(b => { b.onclick = async () => {
+      if (!b.classList.contains('sure')) { $$('#pDel .sure').forEach(x => { x.classList.remove('sure'); $('span', x).textContent = '消す'; }); b.classList.add('sure'); $('span', b).textContent = 'もう一度押す'; return; }
+      const r = P[+b.dataset.i];
+      if (r.id && albumRef) { try { await albumRef.doc(r.id).delete(); } catch { $('#pDelNote').textContent = '消せませんでした。通信を確認して、もう一度試してください。'; return; } } else { here = here.filter(q => q !== r); save(); }
+      refresh();
+    }; });
+  };
+  const drawPanel = () => {
+    $('#pLimit').innerHTML = [0, 5, 10, 15].map(m => `<button type="button" data-m="${m}" aria-pressed="${set.limit === m}">${m ? m + '分' : 'なし'}</button>`).join('');
+    $$('#pLimit button').forEach(b => { b.onclick = () => { set.limit = +b.dataset.m; if (left() <= 0) used = 0; save(); sky(); drawPanel(); }; });
+    $('#pLeft').textContent = !set.limit ? '時間を区切らずに遊べます。' : left() <= 0 ? '今回の時間は終わりました。「残り時間を最初に戻す」を押すと続けられます。' : `今回はあと${Math.max(1, Math.ceil(left() / 60000))}分ほど遊べます。終わりが近づくと窓の空が夕方、夜に変わり、お姫さまが眠ります。`;
+    $('#sSound').checked = set.sound; $('#sVoice').checked = set.voice;
+    if (document.activeElement !== $('#sName')) $('#sName').value = set.name;
+    const sw = (id, list, key, col) => { $(id).innerHTML = list.map((q, i) => `<button type="button" data-i="${i}" aria-pressed="${look[key] === i}" aria-label="${i + 1}ばんめの色" style="background:${col(q)}"></button>`).join(''); $$(id + ' button').forEach(b => { b.onclick = () => { look[key] = +b.dataset.i; save(); drawPanel(); if (scene === 'sleep') enter.sleep(); }; }); };
+    sw('#pSkin', SKIN, 'skin', q => q.b); sw('#pEye', EYES, 'eye', q => `linear-gradient(${q.a},${q.b})`);
+    const top = ORDER.map(s => SLOTS[s].map((it, i) => [s, i, Number(counts[s + i]) || 0]).sort((a, b) => b[2] - a[2])[0]);
+    $('#pFav').innerHTML = top.some(t => t[2]) ? top.map(([s, i, n]) => n ? `<li>${icon(s, i, 0)}<small>${NAME[s]}</small><span>${SLOTS[s][i].v.replace(/の?(ドレス|くびかざり)$/, '')}</span><b>${n}回</b></li>` : `<li><small>${NAME[s]}</small><b>まだなし</b></li>`).join('') : '';
+    $('#pFavNote').textContent = top.some(t => t[2]) ? '「できた！」を押したときに身につけていた回数です。' : '「できた！」を押すと、身につけていたものを数えます。';
+    drawPhotosToDelete();
+  };
+  const openPanel = () => { before = document.activeElement; Snd.stop(); drawPanel(); panel.hidden = false; $('#pClose').focus(); };
+  const closePanel = () => { panel.hidden = true; lastTouch = Date.now(); sky(); if (before && before.isConnected) before.focus(); if (scene === 'sleep' && left() > 0) { asleep = false; go('room'); } };
+  $('#pClose').onclick = closePanel;
+  $('#pReset').onclick = () => { used = 0; save(); sky(); drawPanel(); };
+  $('#pSleep').onclick = () => { panel.hidden = true; asleep = true; go('sleep'); };
+  $('#sSound').onchange = e => { set.sound = e.target.checked; Snd.set(set.sound); save(); };
+  $('#sVoice').onchange = e => { set.voice = e.target.checked; if (!set.voice && window.speechSynthesis) speechSynthesis.cancel(); save(); };
+  $('#sName').oninput = e => { set.name = e.target.value.trim().slice(0, 10); save(); };
+  panel.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closePanel(); return; }
+    if (e.key !== 'Tab') return;
+    const F = $$('button,input', panel).filter(x => x.offsetParent), a = F[0], z = F[F.length - 1];
+    if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+  });
+  $$('.lock').forEach(b => {
+    let t = 0;
+    const stop = () => { clearTimeout(t); b.classList.remove('hold'); };
+    b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('hold'); t = setTimeout(() => { stop(); openPanel(); }, 2000); });
+    ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => b.addEventListener(n, stop));
+    b.addEventListener('click', e => { if (e.detail === 0) openPanel(); });
+  });
+
+  /* ---- はじまり ---- */
+  let booted = false;
+  const start = d => {
+    if (booted) return;
+    booted = true;
+    if (d && d.look) { look = cleanLook(d.look); if (ORDER.includes(d.cat)) cat_ = d.cat; place = int(d.place, PLACES.length); }
+    Snd.set(set.sound);
+    $('#roomBg').innerHTML = roomArt(); $('#arch').innerHTML = archArt() + podium();
+    $('#doneBtn').innerHTML = UI.star + '<span class="lab">できた！</span>';
+    $('#toRoom').innerHTML = UI.room + '<span class="lab">おへや</span>'; $('#shutter').innerHTML = UI.camera + '<span class="lab">しゃしん</span>'; $('#album .back').innerHTML = UI.room;
+    drawFrame(); sky();
+    if (left() <= 0) { asleep = true; enter.sleep(); show('sleep'); } else { const s = d && VIEWS.includes(d.scene) && d.scene !== 'sleep' ? d.scene : 'room'; enter[s](); show(s); }
+    connect();
+  };
+  const hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) hot.snapshot(() => ({ look, cat: cat_, scene, place }));
+  if (hot && hot.ready) { hot.ready(start); setTimeout(() => start({}), 1500); } else start((hot && hot.data) || {});
+}
+</script>
+</body>
+</html>

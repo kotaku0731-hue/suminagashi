@@ -1,0 +1,64 @@
+/* ==========================================================
+   いしょうの なまえと いろ（ならび順は アルバムの記録に使うので、足すときは後ろへ）
+   ========================================================== */
+const DRESS = [
+  { n: "さくらの どれす", v: "さくらのドレス", cols: [{"a":"#ff9cbd","b":"#ec5f90","l":"#ffe3ec","w":"#fff6f9","d":"#ffd34d"},{"a":"#c5a6f5","b":"#8f69d6","l":"#efe4ff","w":"#faf6ff","d":"#ffd34d"},{"a":"#8fd3f7","b":"#4a9fd8","l":"#ddf3ff","w":"#f5fcff","d":"#ffd34d"},{"a":"#ffd766","b":"#ef9f2d","l":"#fff3c9","w":"#fffdf2","d":"#ff8fb0"}] },
+  { n: "いちごけーきの どれす", v: "いちごケーキのドレス", cols: [{"a":"#ffb3c4","b":"#f27f9b","w":"#fffaf2","s":"#f3dcc6","f":"#f2384f"},{"a":"#a8694a","b":"#7e4830","w":"#fff3e0","s":"#ecc9a2","f":"#f2384f"},{"a":"#a6e6cf","b":"#63c2a3","w":"#fffdf4","s":"#d9ebcf","f":"#ff6f91"},{"a":"#c9b3f2","b":"#9a7bdc","w":"#fffaff","s":"#e0d2f2","f":"#5a63d6"}] },
+  { n: "ほしぞらの どれす", v: "ほしぞらのドレス", cols: [{"a":"#22306f","m":"#5a4bb0","l":"#e88fc4","g":"#ffd75e"},{"a":"#123f63","m":"#1f8a93","l":"#a8f0cf","g":"#fff1a0"},{"a":"#5a1c5e","m":"#c2387f","l":"#ffb58a","g":"#ffe27a"},{"a":"#6a8fd8","m":"#a9c8f5","l":"#ffe3f0","g":"#ffffff"}] },
+  { n: "にじの どれす", v: "にじのドレス", cols: [{"r":["#ff8b9c","#ffb26b","#ffe173","#a5e29a","#8accf5","#c2a5f2"],"t":"#ffffff","s":"#dcebff","m":"#ff8b9c"},{"r":["#ffd9e6","#ffc2d9","#ff9fc3","#fb7cab","#ee5a93","#d63b7c"],"t":"#fff7fb","s":"#ffdbe8","m":"#ee5a93"},{"r":["#d8fbf4","#aef0e6","#7fdfe2","#5cc4e4","#4a9fdb","#4a78c9"],"t":"#ffffff","s":"#d5ecfb","m":"#4a9fdb"},{"r":["#f6483f","#ff8a1f","#ffd21f","#3fbf5e","#2a8ff0","#8a4fe0"],"t":"#ffffff","s":"#dcebff","m":"#f6483f"}] },
+  { n: "ちょうちょの どれす", v: "ちょうちょのドレス", cols: [{"a":"#b48cf0","b":"#7a4cc7","l":"#ecdcff","w":"#fbf6ff","d":"#ffcf4a"},{"a":"#ffb040","b":"#d9641c","l":"#ffe6b0","w":"#fffaf0","d":"#fff3c4"},{"a":"#5cc7ea","b":"#1f74b8","l":"#c9f1ff","w":"#f3fcff","d":"#ffe36a"},{"a":"#ff86b2","b":"#c92f72","l":"#ffd3e3","w":"#fff5f9","d":"#ffe36a"}] },
+  { n: "おはなばたけの どれす", v: "おはなばたけのドレス", cols: [{"t":"#fffdf0","u":"#c9efb6","l":"#5fb964","f":["#ff7fa8","#ffb03a","#ffffff","#ff5a78"],"m":"#ffd34d","h":"#7fcf7a"},{"t":"#f2fbff","u":"#a9dcf7","l":"#4aa884","f":["#ffffff","#5a86ea","#ffe066","#a98af0"],"m":"#ffcf3d","h":"#6ab4e8"},{"t":"#fff6fa","u":"#ffc2d6","l":"#6dbb74","f":["#ffffff","#e84f86","#ffd34d","#b98af0"],"m":"#ffe06a","h":"#ff93b6"},{"t":"#fffbe6","u":"#ffe184","l":"#5fae5a","f":["#ff8a2a","#ffffff","#f2483f","#ffb7d0"],"m":"#8a4a22","h":"#ffc23d"}] },
+  { n: "ゆきの けっしょうの どれす", v: "ゆきのけっしょうのドレス", cols: [{"a":"#f4f1fc","l":"#dfe0f4","f":"#a7b0dd","w":"#ffffff","s":"#dcdff0","h":"#f0709a"},{"a":"#26346f","l":"#7d90dc","f":"#ffffff","w":"#ffffff","s":"#d5dbf2","h":"#c9d3f3"},{"a":"#cdb6f3","l":"#f3ecff","f":"#ffffff","w":"#ffffff","s":"#e2d6f6","h":"#8a63cf"},{"a":"#ff9fbf","l":"#ffe6ee","f":"#ffffff","w":"#ffffff","s":"#f8d3df","h":"#d6386f"}] },
+  { n: "ばらの どれす", v: "ばらのドレス", cols: [{"a":"#e2415f","b":"#a81c40","l":"#ff8c9f","g":"#4f9a55"},{"a":"#ff8fb0","b":"#dd5580","l":"#ffd0de","g":"#62a868"},{"a":"#ffffff","b":"#cdb4d6","l":"#f3eafa","g":"#7db07a"},{"a":"#8a3c86","b":"#5a1f5c","l":"#c987c8","g":"#4f8f6a"}] },
+  { n: "にんぎょひめの どれす", v: "にんぎょひめのドレス", cols: [{"a":"#ff9d8c","b":"#e8706f","l":"#ffd9cb","w":"#fff8f2","h":"#e8706f"},{"a":"#a9a0ee","b":"#7a6fd0","l":"#dedaff","w":"#fbf9ff","h":"#7a6fd0"},{"a":"#f6c56b","b":"#d9963a","l":"#fff0c8","w":"#fffdf5","h":"#d9963a"},{"a":"#4d86d6","b":"#2a56a4","l":"#c4dcff","w":"#f5faff","h":"#2a56a4"}] },
+  { n: "かぐやひめの きもの", v: "かぐやひめのきもの", cols: [{"a":"#e85a86","c":["#ffe9ef","#ffc24a","#7fc48a","#b98be0"],"u":"#d2314f","m":"#ffe08a","h":"#e85a86"},{"a":"#7b5cc0","c":["#f4ecff","#ff9dbd","#8fd0c8","#ffd76a"],"u":"#a82c5c","m":"#ffe08a","h":"#7b5cc0"},{"a":"#2f8f7a","c":["#effff6","#ffd76a","#ff9f8a","#fff"],"u":"#c43a4a","m":"#ffe9a6","h":"#2f8f7a"},{"a":"#fff4ec","c":["#ff9dbd","#ffd76a","#9fd6f2","#b9e0a4"],"u":"#e0476a","m":"#ffce4f","h":"#e0476a"}] },
+  { n: "かぼちゃの ばしゃの どれす", v: "かぼちゃのばしゃのドレス", cols: [{"a":"#ff9f3a","b":"#dd6f16","l":"#ffc77a","g":"#58a955","w":"#fff3d6","h":"#58a955"},{"a":"#ff9cb8","b":"#dd6288","l":"#ffd0dd","g":"#6db873","w":"#fff6f0","h":"#dd6288"},{"a":"#fffbe9","b":"#d8b04e","l":"#ffffff","g":"#7cb56b","w":"#ffce4f","h":"#c98d3a"},{"a":"#7d5ab8","b":"#533588","l":"#b295e2","g":"#62b57c","w":"#ffe08a","h":"#7d5ab8"}] },
+  { n: "ゆにこーんの どれす", v: "ユニコーンのドレス", cols: [{"a":"#ffffff","s":"#ece4f7","r":["#ffa6c4","#ffd28a","#fff09a","#a9e8b8","#9fd4fb","#c9aef7"],"h":"#ffa6c4"},{"a":"#fff4fa","s":"#f3d5e6","r":["#ff7fb0","#ff9fc6","#ffc0dc","#dcb0f5","#bd93ee","#9a78e0"],"h":"#bd93ee"},{"a":"#f5fdff","s":"#d6e8f3","r":["#7fe0d0","#8fe8e4","#a6e0fb","#8fc4f7","#8aa8f2","#a598ee"],"h":"#7fb8f2"},{"a":"#fffaf0","s":"#f1e0cb","r":["#ff8f7a","#ffab6e","#ffc96e","#ffe08a","#ffb0a0","#ff8fae"],"h":"#ff9f6e"}] }];
+const HAIR = [
+  { n: "ふわふわ ろんぐ", v: "ふわふわロング" },
+  { n: "ついんてーる", v: "ツインテール" },
+  { n: "おだんご", v: "おだんごヘア" },
+  { n: "まんまる ぼぶ", v: "まんまるボブ" },
+  { n: "みつあみ", v: "みつあみ" },
+  { n: "ぽにーてーる", v: "ポニーテール" },
+  { n: "くるくる たてろーる", v: "くるくるたてロール" },
+  { n: "はーふあっぷ", v: "ハーフアップ" },
+  { n: "ひめかっと", v: "ひめカット" },
+  { n: "かみの りぼん", v: "かみのリボン" },
+  { n: "あみこみの かんむり", v: "あみこみのかんむり" },
+  { n: "さいど ぽにー", v: "サイドポニー" },
+  { n: 'まえがみ ろんぐ', v: 'まえがみロング' }];
+const HEAD = [
+  { n: "きらきら てぃあら", v: "きらきらティアラ", cols: [{"g":"#ffce4f","d":"#e09a1f","j":"#ff5d8f","k":"#ffd9e6"},{"g":"#e9eef8","d":"#a9b7d2","j":"#4aa8ef","k":"#d8efff"},{"g":"#ffb7a6","d":"#e0826f","j":"#b06ff0","k":"#f0e0ff"},{"g":"#fff0b8","d":"#d8b14e","j":"#35c79c","k":"#d6fbee"}] },
+  { n: "おうかん", v: "おうかん", cols: [{"g":"#ffce4f","d":"#e09a1f","j":"#ff5d8f","k":"#ffd9e6"},{"g":"#e9eef8","d":"#a9b7d2","j":"#4aa8ef","k":"#d8efff"},{"g":"#ffb7a6","d":"#e0826f","j":"#b06ff0","k":"#f0e0ff"},{"g":"#fff0b8","d":"#d8b14e","j":"#35c79c","k":"#d6fbee"}] },
+  { n: "おおきな りぼん", v: "おおきなリボン", cols: [{"a":"#ff5d8f","b":"#cf2f66"},{"a":"#8fb8ff","b":"#5a86dd"},{"a":"#ffd25a","b":"#e59f24"},{"a":"#fff7fb","b":"#f2b9cd"}] },
+  { n: "はなかんむり", v: "はなかんむり", cols: [{"b":["#ff8fb4","#fff","#ffc24a"]},{"b":["#8f9cf5","#fff","#c9a6f7"]},{"b":["#ffd34d","#fff","#ff9d4a"]},{"b":["#fff","#ffe1ec","#f26a90"]}] },
+  { n: "ねこみみ", v: "ねこみみ", cols: [{"a":"#fff3ea","b":"#ff9db8","r":"#ff5d8f","s":"#cf2f66"},{"a":"#4a3f55","b":"#ff9db8","r":"#ffce4f","s":"#e09a1f"},{"a":"#f2b36b","b":"#ffe0d0","r":"#5cb8ea","s":"#2c86c4"},{"a":"#ffb3cd","b":"#fff0f5","r":"#b48cf0","s":"#7a4cc7"}] },
+  { n: "およめさんの べーる", v: "およめさんのベール", cols: [{"a":"#ffffff","f":"#ff9dbd","m":"#ffd34d","s":"#f3cfdd"},{"a":"#ffd9e8","f":"#fff","m":"#ffd34d","s":"#ff9dbd"},{"a":"#d6ecff","f":"#fff","m":"#ffd34d","s":"#8fc3ef"},{"a":"#eadcff","f":"#fff","m":"#ffd34d","s":"#b48cf0"}] }];
+const NECK = [
+  { n: "ぱーるの くびかざり", v: "パールのくびかざり", cols: [{"a":"#fff7f1","b":"#e7bfc0"},{"a":"#ffd0de","b":"#ec86a6"},{"a":"#d9e6ff","b":"#8fa8dc"},{"a":"#5a4a66","b":"#2f2538"}] },
+  { n: "はーとの くびかざり", v: "ハートのくびかざり", cols: [{"g":"#ffce4f","d":"#e09a1f","j":"#ff5d8f","k":"#ffd9e6"},{"g":"#e9eef8","d":"#a9b7d2","j":"#4aa8ef","k":"#d8efff"},{"g":"#ffb7a6","d":"#e0826f","j":"#b06ff0","k":"#f0e0ff"},{"g":"#fff0b8","d":"#d8b14e","j":"#35c79c","k":"#d6fbee"}] },
+  { n: "おはなの くびかざり", v: "おはなのくびかざり", cols: [{"b":["#ff8fb4","#fff","#ffc24a"]},{"b":["#8f9cf5","#fff","#c9a6f7"]},{"b":["#ffd34d","#fff","#ff9d4a"]},{"b":["#fff","#ffe1ec","#f26a90"]}] },
+  { n: "おほしさまの くびかざり", v: "おほしさまのくびかざり", cols: [{"g":"#ffce4f","d":"#e09a1f","j":"#ff5d8f","k":"#ffd9e6"},{"g":"#e9eef8","d":"#a9b7d2","j":"#4aa8ef","k":"#d8efff"},{"g":"#ffb7a6","d":"#e0826f","j":"#b06ff0","k":"#f0e0ff"},{"g":"#fff0b8","d":"#d8b14e","j":"#35c79c","k":"#d6fbee"}] },
+  { n: "しずくの ほうせき", v: "しずくのほうせき", cols: [{"g":"#ffce4f","d":"#e09a1f","j":"#ff5d8f","k":"#ffd9e6"},{"g":"#e9eef8","d":"#a9b7d2","j":"#4aa8ef","k":"#d8efff"},{"g":"#ffb7a6","d":"#e0826f","j":"#b06ff0","k":"#f0e0ff"},{"g":"#fff0b8","d":"#d8b14e","j":"#35c79c","k":"#d6fbee"}] },
+  { n: "りぼんの くびかざり", v: "リボンのくびかざり", cols: [{"a":"#ff5d8f","b":"#cf2f66"},{"a":"#8fb8ff","b":"#5a86dd"},{"a":"#ffd25a","b":"#e59f24"},{"a":"#fff7fb","b":"#f2b9cd"}] }];
+const SHOES = [
+  { n: "りぼんの くつ", v: "リボンのくつ", cols: [{"a":"#ff5d8f","b":"#cf2f66"},{"a":"#8fb8ff","b":"#5a86dd"},{"a":"#ffd25a","b":"#e59f24"},{"a":"#fff7fb","b":"#f2b9cd"}] },
+  { n: "がらすの くつ", v: "ガラスのくつ", cols: [{"a":"#cdefff","b":"#74bfe8"},{"a":"#ffdcea","b":"#f08cb2"},{"a":"#e6dcff","b":"#a98be8"},{"a":"#fff3bf","b":"#ecc04f"}] },
+  { n: "もこもこ ぶーつ", v: "もこもこブーツ", cols: [{"a":"#ff86b2","b":"#d44b82","w":"#fff8f3"},{"a":"#a8694a","b":"#7a452e","w":"#fff3e0"},{"a":"#8fb8ff","b":"#5a86dd","w":"#ffffff"},{"a":"#fffaf5","b":"#e7cfd2","w":"#ffc2d6"}] },
+  { n: "ばれえしゅーず", v: "バレエシューズ", cols: [{"a":"#ff5d8f","b":"#cf2f66"},{"a":"#8fb8ff","b":"#5a86dd"},{"a":"#ffd25a","b":"#e59f24"},{"a":"#fff7fb","b":"#f2b9cd"}] },
+  { n: "おはなの さんだる", v: "おはなのサンダル", cols: [{"b":["#ff8fb4","#fff","#ffc24a"]},{"b":["#8f9cf5","#fff","#c9a6f7"]},{"b":["#ffd34d","#fff","#ff9d4a"]},{"b":["#fff","#ffe1ec","#f26a90"]}] },
+  { n: "はーとの くつ", v: "ハートのくつ", cols: [{"a":"#ff5d8f","b":"#00000033","g":"#ffce4f"},{"a":"#4aa8ef","b":"#00000033","g":"#e9eef8"},{"a":"#b06ff0","b":"#00000033","g":"#ffb7a6"},{"a":"#35c79c","b":"#00000033","g":"#fff0b8"}] }];
+const HAND = [
+  { n: "まほうの すてっき", v: "まほうのステッキ", cols: [{"g":"#ffce4f","d":"#e09a1f","j":"#ff5d8f","k":"#ffd9e6"},{"g":"#e9eef8","d":"#a9b7d2","j":"#4aa8ef","k":"#d8efff"},{"g":"#ffb7a6","d":"#e0826f","j":"#b06ff0","k":"#f0e0ff"},{"g":"#fff0b8","d":"#d8b14e","j":"#35c79c","k":"#d6fbee"}] },
+  { n: "はなたば", v: "はなたば", cols: [{"b":["#ff8fb4","#fff","#ffc24a"],"w":"#fff","r":"#ff5d8f"},{"b":["#8f9cf5","#fff","#c9a6f7"],"w":"#fff6d8","r":"#5a86dd"},{"b":["#ffd34d","#fff","#ff9d4a"],"w":"#ffe3ee","r":"#ff9d4a"},{"b":["#fff","#ffe1ec","#f26a90"],"w":"#dff3ff","r":"#cf2f66"}] },
+  { n: "はーとの ふうせん", v: "ハートのふうせん", cols: [{"b":["#ff5d8f","#ffd25a","#8fd0ff"]},{"b":["#b48cf0","#ffa6c6","#7fe0cd"]},{"b":["#ffd25a","#ff8a4a","#ff6f91"]},{"b":["#5cb8ea","#fff","#a98be8"]}] },
+  { n: "くまの ぬいぐるみ", v: "くまのぬいぐるみ", cols: [{"a":"#c98a56","b":"#a56a3c","l":"#f6dcb8","r":"#ff5d8f","s":"#cf2f66"},{"a":"#fff1e2","b":"#e6c6ac","l":"#ffffff","r":"#5cb8ea","s":"#2c86c4"},{"a":"#ffb3cd","b":"#ec82a6","l":"#fff0f5","r":"#ffd25a","s":"#e59f24"},{"a":"#b9c9f2","b":"#8a9ed6","l":"#f3f6ff","r":"#b48cf0","s":"#7a4cc7"}] },
+  { n: "れーすの ひがさ", v: "レースのひがさ", cols: [{"a":"#ff9dbd","b":"#ffe3ec","d":"#d9527f","g":"#ffce4f"},{"a":"#9cc6ff","b":"#eaf4ff","d":"#4f86d6","g":"#ffce4f"},{"a":"#fff7ea","b":"#ffffff","d":"#e0a9a0","g":"#ffb7a6"},{"a":"#c3a6f5","b":"#f1e8ff","d":"#7a4cc7","g":"#ffce4f"}] },
+  { n: "はーとの ばっぐ", v: "ハートのバッグ", cols: [{"a":"#ff5d8f","g":"#ffce4f","d":"#e09a1f"},{"a":"#4aa8ef","g":"#e9eef8","d":"#a9b7d2"},{"a":"#b06ff0","g":"#ffb7a6","d":"#e0826f"},{"a":"#35c79c","g":"#fff0b8","d":"#d8b14e"}] },
+  { n: "りぼんの ばっぐ", v: "リボンのバッグ", cols: [{"a":"#ff9dbd","b":"#ff7fa8","r":"#ff4f86","g":"#ffce4f","j":"#ffd9e6"},{"a":"#a9d2ff","b":"#84b8f5","r":"#4a8fe6","g":"#e9eef8","j":"#d8efff"},{"a":"#cdb4f7","b":"#b394ee","r":"#8a5fd8","g":"#ffce4f","j":"#f0e0ff"},{"a":"#fff3ea","b":"#ffe3ec","r":"#ff8fb4","g":"#ffb7a6","j":"#ff5d8f"}] },
+  { n: "ねこちゃん ぽしぇっと", v: "ねこちゃんポシェット", cols: [{"a":"#fff6ee","b":"#ffffff","i":"#ff9dbd","r":"#ff5d8f","g":"#ffce4f"},{"a":"#eda35c","b":"#fff3e2","i":"#ff9d8f","r":"#4aa8ef","g":"#ffce4f"},{"a":"#b9a8e8","b":"#f6f1ff","i":"#ff9dbd","r":"#ffd25a","g":"#e9eef8"},{"a":"#5c4b4d","b":"#fff6ee","i":"#ff8fb0","r":"#ff5d8f","g":"#ffce4f"}] },
+  { n: "いちごの ばっぐ", v: "いちごのバッグ", cols: [{"a":"#f0364e","s":"#ffdf6b","l":"#57b84e","r":"#fff7fb"},{"a":"#ff8fb4","s":"#fff3bf","l":"#7fcf72","r":"#ff5d8f"},{"a":"#fff1ee","s":"#ff8a9c","l":"#7fcf72","r":"#ff7fa8"},{"a":"#8f86f0","s":"#ffe98a","l":"#5cc7a8","r":"#ffd9f2"}] },
+  { n: "おはなの かごばっぐ", v: "おはなのかごバッグ", cols: [{"a":"#e8b872","b":"#b67a3c","f":["#ff8fb4","#fff4f0","#ffc24a"],"r":"#ff5d8f","w":"#ffffff"},{"a":"#fff3e2","b":"#dcc2a6","f":["#8fb8ff","#ffffff","#c9a6f7"],"r":"#5a86dd","w":"#eaf4ff"},{"a":"#f3c98a","b":"#c98f4e","f":["#ffd34d","#ffffff","#ff9d4a"],"r":"#ff9d4a","w":"#fff6d8"},{"a":"#ffdce6","b":"#f0a8be","f":["#ffffff","#ffe1ec","#f26a90"],"r":"#cf2f66","w":"#ffffff"}] },
+  { n: "かいがらの ばっぐ", v: "かいがらのバッグ", cols: [{"a":"#ff8fb4","b":"#ffe9f0","g":"#ffce4f","r":"#ff7fa8","j":"#ff5d8f"},{"a":"#6fd0e0","b":"#e6fbff","g":"#e9eef8","r":"#4aa8ef","j":"#4aa8ef"},{"a":"#b79af2","b":"#f5eeff","g":"#ffce4f","r":"#a98be8","j":"#b06ff0"},{"a":"#ffcf9a","b":"#fffaf0","g":"#ffb7a6","r":"#ffa08a","j":"#ff8a7a"}] },
+  { n: "ぺろぺろ きゃんでぃ", v: "ペロペロキャンディ", cols: [{"a":"#ff6f9f","b":"#fff6fa","r":"#ff5d8f","s":"#ffd25a"},{"a":"#5cb8ea","b":"#ffffff","r":"#ffd25a","s":"#ff8fb4"},{"a":"#ffb03a","b":"#ffe9f1","r":"#ff6f91","s":"#8fd0ff"},{"a":"#a98be8","b":"#d3f7ea","r":"#7fe0cd","s":"#ffd25a"}] }];
