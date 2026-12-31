@@ -9,7 +9,7 @@ svg{display:block}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 [hidden]{display:none!important}
 .kana,.lab,#plate,h2.big{font-family:"Mochiy Pop One","Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;font-weight:400}
-#app{--vw:1vw;--vh:1vh;--b:clamp(62px,min(calc(19*var(--vw)),calc(11.4*var(--vh))),116px);--gap:clamp(8px,calc(1.9*var(--vh)),24px);--top:clamp(8px,calc(1.5*var(--vh)),20px);--edge:clamp(5px,calc(1.4*var(--vw)),16px);position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+#app{--vw:1vw;--vh:1vh;--b:clamp(54px,min(calc(16.6*var(--vw)),calc(8.9*var(--vh))),104px);--gap:clamp(6px,calc(1.35*var(--vh)),20px);--top:clamp(8px,calc(1.5*var(--vh)),20px);--edge:clamp(5px,calc(1.4*var(--vw)),16px);position:fixed;inset:0;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
 .view{position:absolute;inset:0}
 #gl{position:absolute;left:0;top:0;width:100%;height:100%;display:block;touch-action:none}
 /* ボタンの立体の絵 */
@@ -26,19 +26,22 @@ svg{display:block}
 .cat .ic{width:76%;height:68%;margin-top:-13%;pointer-events:none;display:grid;place-items:center;filter:drop-shadow(0 2px 3px rgba(120,30,70,.25))}
 .pic{display:block;height:100%;max-width:100%;aspect-ratio:1;background-repeat:no-repeat;pointer-events:none}
 .cat[data-s=hair] .ic{width:66%;height:58%;margin-top:-24%}
-.cat .lab{text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff,0 0 6px #fff;position:absolute;left:0;right:0;bottom:11%;text-align:center;font-size:clamp(10.5px,calc(var(--b)*.146),16px);line-height:1.1;letter-spacing:-.05em;white-space:nowrap;pointer-events:none;color:#7a2a50}
+.cat[data-s=eye] .ic{width:70%;height:62%;margin-top:-20%}.cat[data-s=eye] .pic,.card.me .pic{border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3px #ffc4d6}
+.cat .lab{text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff,0 0 6px #fff;position:absolute;left:0;right:0;bottom:11%;text-align:center;font-size:clamp(10px,calc(var(--b)*.158),16px);line-height:1.1;letter-spacing:-.06em;white-space:nowrap;pointer-events:none;color:#7a2a50}
 .cat[aria-pressed=true]{background:radial-gradient(circle at 34% 24%,#fffdf2 0,#fff1c2 60%,#ffd98a 100%);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--gold),0 8px 20px rgba(180,100,10,.38);transform:scale(1.07)}
 .corner{position:relative;width:var(--b);height:var(--b);display:grid;place-items:center;overflow:hidden}
 .corner .i3{width:78%}.last{width:100%;height:100%;object-fit:cover;object-position:50% 22%;pointer-events:none;border-radius:50%}
-#henshinBtn{position:absolute;right:var(--edge);top:calc(var(--top) + (var(--b) + var(--gap))*3);width:calc(var(--b)*1.3);height:calc(var(--b)*1.3);border-radius:50%;background:radial-gradient(circle at 34% 22%,#ffd0e0 0,#ff86ae 40%,#e23c7c 78%,#c02264 100%);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--gold),0 0 26px 6px rgba(255,214,120,.75),0 9px 20px rgba(150,20,80,.42),inset 0 -8px 16px rgba(140,10,70,.4);display:grid;place-items:center;animation:beat 2.2s ease-in-out infinite}
+#henshinBtn{position:absolute;right:var(--edge);top:calc(var(--top) + (var(--b) + var(--gap))*4);width:calc(var(--b)*1.42);height:calc(var(--b)*1.42);border-radius:50%;background:radial-gradient(circle at 34% 22%,#ffd0e0 0,#ff86ae 40%,#e23c7c 78%,#c02264 100%);box-shadow:0 0 0 3px #fff,0 0 0 6px var(--gold),0 0 26px 6px rgba(255,214,120,.75),0 9px 20px rgba(150,20,80,.42),inset 0 -8px 16px rgba(140,10,70,.4);display:grid;place-items:center;animation:beat 2.2s ease-in-out infinite}
 #henshinBtn .i3{width:70%;margin-top:-19%;filter:drop-shadow(0 3px 5px rgba(120,10,60,.45))}
 #henshinBtn .lab{position:absolute;left:-10px;right:-10px;bottom:14%;text-align:center;color:#fff;font-size:calc(var(--b)*.176);line-height:1;letter-spacing:-.06em;white-space:nowrap;pointer-events:none;text-shadow:0 1px 3px rgba(130,10,60,.7)}
 #plate{position:absolute;left:50%;bottom:calc(18px + clamp(6px,calc(1.2*var(--vh)),14px));transform:translateX(-50%);margin:0;padding:.3em 1.2em .36em;border-radius:99px;background:linear-gradient(#fff,#fff1f5);box-shadow:0 0 0 2px #f3c987,0 4px 12px rgba(120,30,70,.25);font-size:clamp(15px,calc(4.2*var(--vw)),23px);line-height:1.3;white-space:nowrap;color:var(--rose);pointer-events:none}
+#offBtn{position:absolute;left:calc(50% + 0px);bottom:calc(18px + clamp(6px,calc(1.2*var(--vh)),14px) + 52px);transform:translateX(-50%);display:flex;align-items:center;gap:5px;min-height:40px;padding:4px 15px 5px 9px;border-radius:99px;background:linear-gradient(#fff,#fff1f5);box-shadow:0 0 0 2px #f3c987,0 4px 12px rgba(120,30,70,.25);font-size:14px;line-height:1.2;color:var(--rose);white-space:nowrap}#offBtn svg{width:19px;height:19px}#offBtn *{pointer-events:none}#offBtn:active{filter:brightness(.95)}
 #tray{position:relative;display:flex;gap:9px;padding:16px 11px 14px;border-radius:26px 26px 0 0;margin-top:-18px;background:linear-gradient(#ff9dbd,#ef5f92 46%,#dd4680);box-shadow:0 -1px 0 1px #ffe0ea,0 -10px 26px rgba(150,30,80,.25),inset 0 2px 0 rgba(255,255,255,.55)}
 #cards{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 #flip{flex:none;width:44px;border-radius:22px;background:rgba(255,255,255,.26);display:grid;place-items:center;box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}#flip svg{width:17px;pointer-events:none}
 .card{position:relative;height:clamp(82px,calc(13.8*var(--vh)),130px);border-radius:20px;background:linear-gradient(#fff,#fff3f6 60%,#ffe2eb);box-shadow:0 4px 10px rgba(130,20,70,.28),inset 0 0 0 1.5px #fff;display:grid;place-items:center;overflow:hidden;transition:transform .12s}
 .card .pic{height:calc(100% - 17px);margin-top:-14px;filter:drop-shadow(0 3px 4px rgba(120,30,70,.22))}
+.card.me .pic{height:calc(100% - 20px);margin:0}
 .card[aria-pressed=true]{background:linear-gradient(#fffef8,#fff4d2);box-shadow:inset 0 0 0 4px var(--gold),0 5px 14px rgba(150,70,10,.36)}
 .card.on{animation:push .34s}.card.none{visibility:hidden}#cards.turn{animation:turn .32s}
 .dots{position:absolute;bottom:7px;left:0;right:0;display:flex;justify-content:center;gap:5px;pointer-events:none}
@@ -48,31 +51,34 @@ svg{display:block}
 .dots i.now{transform:scale(1.45);box-shadow:0 0 0 1.6px #fff,0 0 0 2.8px var(--rose)}
 .big #tray{gap:12px;padding:18px 16px}.big #cards{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.big #flip{width:56px}
 /* 横向き：部屋が画面いっぱいに広がり、ボタンは左に2列、衣装の棚は右に浮かぶ */
-#app.wide{--b:clamp(48px,min(calc(9.4*var(--vw)),calc(19.6*var(--vh))),104px);--gap:clamp(7px,calc(2.2*var(--vh)),16px);--top:clamp(8px,calc(2.4*var(--vh)),20px);--edge:clamp(8px,calc(1.3*var(--vw)),18px);--tray:clamp(204px,calc(29*var(--vw)),392px);--mid:50%}
+#app.wide{--b:clamp(44px,min(calc(8.6*var(--vw)),calc(17.7*var(--vh))),100px);--gap:clamp(7px,calc(2.2*var(--vh)),16px);--top:clamp(8px,calc(2.4*var(--vh)),20px);--edge:clamp(8px,calc(1.3*var(--vw)),18px);--tray:clamp(204px,calc(29*var(--vw)),392px);--mid:50%}
 .wide #room{display:block}.wide #scene{position:absolute;inset:0}
-.wide #albumBtn{width:calc(var(--b)*.86);height:calc(var(--b)*.86);margin-left:calc(var(--b)*.07)}
-.wide .side.r{right:auto;left:calc(var(--edge) + var(--b) + var(--gap));top:calc(var(--top) + var(--b)*.86 + var(--gap))}
+.wide #albumBtn{width:calc(var(--b)*.72);height:calc(var(--b)*.72);margin-left:calc(var(--b)*.14)}
+.wide .side.r{right:auto;left:calc(var(--edge) + var(--b) + var(--gap));top:calc(var(--top) + var(--b)*.72 + var(--gap))}
 .wide #henshinBtn{top:auto;bottom:calc(var(--top) + 6px);right:calc(var(--tray) + var(--edge)*1.6);width:calc(var(--b)*1.42);height:calc(var(--b)*1.42)}
 .wide #henshinBtn .lab{font-size:calc(var(--b)*.184)}
 .wide #tray{position:absolute;right:calc(var(--edge)*.8);top:calc(var(--edge)*.8);bottom:calc(var(--edge)*.8);width:calc(var(--tray) - var(--edge)*.8);margin:0;flex-direction:column;gap:clamp(7px,calc(2*var(--vh)),12px);padding:clamp(9px,calc(2.6*var(--vh)),16px);border-radius:26px;background:linear-gradient(rgba(255,157,189,.9),rgba(226,76,134,.92));box-shadow:0 0 0 2px #fff,0 8px 24px rgba(150,30,80,.35)}
 .wide #cards{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(7px,calc(2*var(--vh)),12px)}
 .wide .card{height:auto}.wide #flip{width:auto;height:clamp(40px,calc(11*var(--vh)),56px)}.wide #flip svg{width:15px}
+.wide #offBtn{left:var(--mid);bottom:calc(clamp(6px,calc(1.2*var(--vh)),14px) + 46px);min-height:36px;font-size:13px}
 .wide #plate{left:var(--mid);bottom:clamp(6px,calc(1.2*var(--vh)),14px);font-size:clamp(14px,calc(2.2*var(--vw)),24px)}
 /* 縦と横を切りかえる ボタン */
 #turnBtn{position:absolute;width:50px;height:50px;display:grid;place-items:center}
 #turnBtn .i3{width:74%}
-#turnBtn{right:calc(var(--edge) + 5px);top:calc(var(--top) + (var(--b) + var(--gap))*3 + var(--b)*1.3 + 18px)}
-#app[data-at=castle] #turnBtn{right:auto;left:50%;top:auto;bottom:20px;margin-left:-25px}
-.wide #turnBtn{right:auto;left:calc(var(--edge) + var(--b) + var(--gap) + var(--b)*.5 - 25px);top:calc(var(--top) + var(--b)*.43 - 25px)}
+#turnBtn{right:calc(var(--edge) + 6px);top:calc(var(--top) + (var(--b) + var(--gap))*4 + var(--b)*1.42 + 15px)}
+#app[data-at=castle] #turnBtn{right:auto;left:calc(12px + var(--r) + 11px);top:auto;bottom:24px;width:46px;height:46px}
+.wide #turnBtn{right:auto;left:calc(var(--edge) + var(--b) + var(--gap) + var(--b)*.5 - 25px);top:calc(var(--top) + var(--b)*.36 - 25px)}
 #app:not([data-at=room]):not([data-at=castle]) #turnBtn,#app.free #turnBtn{display:none}
 
 /* おしろ */
-.round{position:absolute;width:clamp(66px,min(calc(17.6*var(--vw)),calc(12*var(--vh))),108px);height:clamp(66px,min(calc(17.6*var(--vw)),calc(12*var(--vh))),108px);display:grid;place-items:center;transition:transform .16s,opacity .3s}
+#app{--r:clamp(66px,min(calc(17.6*var(--vw)),calc(12*var(--vh))),108px)}
+.round{position:absolute;width:var(--r);height:var(--r);display:grid;place-items:center;transition:transform .16s,opacity .3s}
 .round .i3{width:70%;margin-top:-16%;filter:drop-shadow(0 2px 3px rgba(120,30,70,.28))}
 .round .last{position:absolute;inset:0}
 .round .lab{position:absolute;left:0;right:0;bottom:10%;text-align:center;font-size:clamp(10.5px,min(calc(2.8*var(--vw)),calc(2.1*var(--vh))),16px);line-height:1.1;pointer-events:none;color:#7a2a50}
 .round .last+.lab{bottom:-3px;left:50%;right:auto;transform:translateX(-50%);padding:2px 8px;border-radius:9px;background:#fffffff0;white-space:nowrap}
 .round.tl{left:12px;top:12px}.round.tr{right:12px;top:12px}.round.bl{left:12px;bottom:18px}.round.br{right:12px;bottom:18px}
+.round.jump{left:50%;bottom:16px;width:calc(var(--r)*1.16);height:calc(var(--r)*1.16);margin-left:calc(var(--r)*-.58);background:radial-gradient(circle at 34% 22%,#fffbe0 0,#ffe28a 46%,#ffb84d 100%);box-shadow:0 0 0 3px #fff,0 0 0 5px var(--gold),0 7px 18px rgba(180,90,20,.36),inset 0 -6px 12px rgba(230,120,30,.28)}.round.jump.on{animation:push .3s}.acting .round.jump{opacity:.4}
 #shutter{background:radial-gradient(circle at 34% 24%,#fffdf2 0,#fff1c2 60%,#ffdc92 100%)}
 /* できることの ふきだし */
 #spots{position:absolute;inset:0;pointer-events:none;transition:opacity .25s}
@@ -196,7 +202,7 @@ svg{display:block}
 .wide .snap{width:min(calc(30*var(--vw)),calc(46*var(--vh)))}
 
 /* おひめさまの なまえ */
-#nameBtn{position:absolute;z-index:2;left:8px;top:calc(var(--top) + (var(--b) + var(--gap))*3 + var(--b)*1.02 + 4px);display:flex;align-items:center;gap:3px;max-width:46%;min-height:42px;padding:3px 14px 4px 5px;border-radius:99px;background:linear-gradient(#fff,#fff0f5);box-shadow:0 0 0 2px #f3c987,0 5px 14px rgba(120,30,70,.25);color:var(--rose);font:400 14px/1.2 "Mochiy Pop One","Zen Maru Gothic",sans-serif;white-space:nowrap}
+#nameBtn{position:absolute;z-index:2;left:8px;top:calc(var(--top) + (var(--b) + var(--gap))*5 + 2px);display:flex;align-items:center;gap:3px;max-width:46%;min-height:42px;padding:3px 14px 4px 5px;border-radius:99px;background:linear-gradient(#fff,#fff0f5);box-shadow:0 0 0 2px #f3c987,0 5px 14px rgba(120,30,70,.25);color:var(--rose);font:400 14px/1.2 "Mochiy Pop One","Zen Maru Gothic",sans-serif;white-space:nowrap}
 #nameBtn .i3{width:34px;flex:none}#nameBtn span{overflow:hidden;text-overflow:ellipsis}#nameBtn *{pointer-events:none}
 .wide #nameBtn{left:calc(var(--edge) + (var(--b) + var(--gap))*2 + 8px);top:calc(var(--top) + 4px);max-width:30%}
 #app[data-at=castle] #nameBtn{left:50%;top:14px;transform:translateX(-50%);max-width:44%}

@@ -5,11 +5,11 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const wait = ms => new Promise(r => setTimeout(r, ms)), rand = n => Math.floor(Math.random() * n), pick = a => a[rand(a.length)], frame = () => new Promise(r => requestAnimationFrame(r));
   const app = $('#app'), gl = $('#gl'), KEY = 'henshin-hime-v1', PICS = 'henshin-hime-p1', calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const ORDER = ['dress', 'hair', 'head', 'neck', 'shoes', 'hand'];
-  const KANA = { dress: 'どれす', hair: 'かみ', head: 'かんむり', neck: 'くびかざり', shoes: 'くつ', hand: 'もちもの' };
-  const NAME = { dress: 'ドレス', hair: '髪', head: 'かんむり', neck: '首飾り', shoes: 'くつ', hand: '持ち物' };
-  const FREE = ['head', 'neck', 'hand'];            // はずしてもよいもの
-  const SPOT = { dress: [0, 6, 3.4], hair: [0, 15.4, 3.4], head: [0, 18.6, 1.4], neck: [0, 11.6, 1.5], shoes: [0, .8, 1.6], hand: [HOLD.x, HOLD.y + .5, HOLD.z + .4] };
+  const ORDER = ['dress', 'hair', 'head', 'neck', 'shoes', 'hand', 'megane'], CATS = [...ORDER, 'eye'];
+  const KANA = { dress: 'どれす', hair: 'かみ', head: 'かんむり', neck: 'くびかざり', shoes: 'くつ', hand: 'もちもの', megane: 'めがね', eye: 'めの いろ' };
+  const NAME = { dress: 'ドレス', hair: '髪', head: 'かんむり', neck: '首飾り', shoes: 'くつ', hand: '持ち物', megane: 'めがね' };
+  const FREE = ['head', 'neck', 'hand', 'megane'];            // はずしてもよいもの
+  const SPOT = { dress: [0, 6, 3.4], hair: [0, 15.4, 3.4], head: [0, 18.6, 1.4], neck: [0, 11.6, 1.5], shoes: [0, .8, 1.6], hand: [HOLD.x, HOLD.y + .5, HOLD.z + .4], megane: [0, 14.4, 2.9], eye: [0, 14.4, 2.9] };
 
   /* ---- おぼえておくこと ---- */
   const int = (v, n) => Number.isInteger(v) && v >= 0 && v < n ? v : 0;
@@ -26,7 +26,7 @@
   let here = Array.isArray(mem.photos) ? mem.photos : [];   // 保存先につながるまで、この端末に置く写真
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ uchi: 1, set, look, used, last: Date.now(), counts, photos: here.slice(0, 60) })); } catch { /* 保存できなくても遊べる */ } };
   let cat_ = 'dress', scene = 'room', place = 6, moving = true, asleep = false, lastTouch = Date.now();
-  const shades = Object.fromEntries(ORDER.map(s => [s, SLOTS[s].map((_, i) => look[s] && look[s][0] === i ? look[s][1] : 0)])), shadeOf = (s, i) => s === 'hair' ? look.hair[1] : shades[s][i];
+  const shades = Object.fromEntries(ORDER.map(s => [s, SLOTS[s].map((_, i) => look[s] && look[s][0] === i ? look[s][1] : 0)])), shadeOf = (s, i) => s === 'hair' ? look.hair[1] : s === 'eye' ? 0 : shades[s][i], cur = s => s === 'eye' ? [look.eye, 0] : look[s];   // 目の色は 番号だけを おぼえる
 
   /* ---- こえ ---- */
   const NARROW = { 8: .16, 9: .24 };   // すその せまい ドレス（にんぎょひめ・きもの）は 小またで歩く
@@ -105,11 +105,11 @@
   const me = { yaw: 0, spin: 0, hop: 0, happy: 0, blink: 3, mood: 'open', mood_: null, x: 0, z: 0, tx: 0, tz: 0, v: 0, ph: 0, still: 0, stuck: 0, then: null, by: 0, hold: false, skip: false, look: null, way: null, head: [0, 0, 0], hn: [0, 0, 0] };
   const smile = (s = 1.5) => { me.happy = Math.max(me.happy, s); }, spin = () => { if (Math.abs(me.spin) < 2) { me.spin = TAU; hime.kick(2.4); } }, hop = () => { me.hop = 1; hime.kick(2); };
   const flashes = {};
-  const toneOf = s => { const v = look[s], c = v ? tint(colsOf(s, v[0])[v[1]]) : '#ffb3cd'; const h = {}; new T.Color(c).getHSL(h, T.SRGBColorSpace); return new T.Color().setHSL(h.s < .12 ? .93 : h.h, Math.max(.75, h.s), .84, T.SRGBColorSpace); };   // 暗い色の品でも、光は明るく
+  const toneOf = s => { const v = cur(s), c = v ? tint(colsOf(s, v[0])[v[1]]) : '#ffb3cd'; const h = {}; new T.Color(c).getHSL(h, T.SRGBColorSpace); return new T.Color().setHSL(h.s < .12 ? .93 : h.h, Math.max(.75, h.s), .84, T.SRGBColorSpace); };   // 暗い色の品でも、光は明るく
   const pops = dt => { for (const k of Object.keys(flashes)) { const a = flashes[k] += dt, u = hime.fx[k], p = cl01(a / .8), o = hime.part[k]; u.uGlow.value = 1 - step(.12, .9, p); const b = 1 + 2.4 * (p - 1) ** 3 + 1.4 * (p - 1) ** 2; if (k === 'dress') u.uBloom.value = mix(.6, 1, b); if (k === 'hand' && o) o.scale.setScalar(Math.max(.05, b)); if (p >= 1) { delete flashes[k]; u.uGlow.value = 0; u.uBloom.value = 1; } } };
   const flashSlot = s => { flashes[s] = 0; hime.fx[s].uTone.value.copy(toneOf(s)); hime.fx[s].uGlow.value = 1; };
   let pend = 0; const dress3 = () => { pend = 0; hime.set(look); if (world && world.kagami) world.kagami.userData.pop.value = 1; neko.userData.ribbon(ribbonOf(DRESS[look.dress[0]].cols[look.dress[1]])); }, flush = () => { if (pend) { clearTimeout(pend); dress3(); } };
-  const Y = { dress: [1, 11, 6.2, 2.4], hair: [19, 10, 4.4, 5], head: [17, 20, 3.4, 2.2], neck: [10.6, 12.8, 2.4, 1.7], shoes: [0, 3, 2.4, 2], hand: [8.6, 12.4, 5, 4] };
+  const Y = { dress: [1, 11, 6.2, 2.4], hair: [19, 10, 4.4, 5], head: [17, 20, 3.4, 2.2], neck: [10.6, 12.8, 2.4, 1.7], shoes: [0, 3, 2.4, 2], hand: [8.6, 12.4, 5, 4], megane: [12.6, 16, 3.6, 3.2] };
   /* 選んだものを 光といっしょに 着せる */
   const change = slot => {
     hime.fx[slot].uTone.value.copy(toneOf(slot)); hime.fx[slot].uGlow.value = 1; const t = '#' + toneOf(slot).getHexString(), [a, b, c, d] = Y[slot], y = hime.g.position.y; kira.ribbons.colors(t, '#ffe08a'); kira.ribbons.u.uOrg.value.copy(hime.g.position); kira.ribbons.run({ y: [a, b], r: [c, d, .3], d: .75, turn: 1.7, w: slot === 'dress' ? .9 : .42 });
@@ -125,6 +125,20 @@
   const until = async (max, min) => { const a = act; let t = 0; me.skip = false; while (t < max && !(me.skip && t >= min)) { await zzz(.1); live(a); t += .1; } };
   const arm = (side, p, o = {}) => hime.arms.reach(side, p, o), nod = (x, y, z) => { me.head = [x, y, z]; };
   const rest = () => { arm('r', null); arm('l', null); };
+  /* ジャンプ：ぐっと しゃがんで、ぴょーん。空中で もう一度おすと、くるっと回って もっと高く */
+  const jump = () => {
+    if (moving || scene !== 'castle' || !world || act) return; if (me.sit) { if (!me.rise) getUp(() => jump()); return; } if (me.hold) return; lastTouch = Date.now(); poseEnd(); const g = hime.g;
+    if (!me.j) { me.j = { y: 0, v: 0, n: 0, w: .10, up: 0 }; hime.kick(1.4); if (!busy.has(neko)) setTimeout(() => hop3(neko, 2.6, 1), 130); }
+    else if (me.j.n === 1 && me.j.y > .8) { const j = me.j; j.n = 2; j.v = 24; me.spin = TAU; hime.kick(3.4); sound(() => { Snd.fly(); Snd.chime(); }); spark(g.position.clone().add(V(0, 5, 0)), 34, { kinds: [6, 0, 2], cols: STAR_, v: 9, up: 1, size: [.4, 1.1], life: [.7, 1.4] }); kira.rings.add(g.position.clone().add(V(0, 1, 0)), { r: 6, d: .6 }); }
+  };
+  const STAR_ = ['#fff3b0', '#ffffff', '#ff9ec4', '#a9d8ff', '#cdb0ff'];
+  const jumpTick = dt => {   // 高さを かえす
+    const j = me.j; if (!j) return 0; if (j.w > 0) { j.w -= dt; me.dip = .75 * Math.min(1, (.10 - j.w) / .07); if (j.w > 0) return 0; j.v = 27; j.n = 1; me.dip = 0; sound(() => { Snd.boing(); if (Math.random() < .5) say('ぴょーん！'); }); smile(1.3); spark(hime.g.position.clone().add(V(0, .4, 0)), 12, { v: 5, up: 1.5, flat: .4, cols: ['#ffffff', '#ffe9f1', '#fff3b0'], size: [.4, .9], life: [.4, .8] }); }
+    j.v -= 66 * dt; j.y += j.v * dt; const h = look.hand ? ['l'] : ['r', 'l'], k = cl01(.5 + j.v / 40); h.forEach(s => { const e = s === 'r' ? 1 : -1; arm(s, [e * mix(3.7, 3.3, k), mix(10.6, 14.6, k), 1.3], { pole: [e * 1.2, -.7, -.3] }); }); nod(-.10 * k + .06, 0, 0);
+    if (j.y > 0 || j.v > 0) return j.y;
+    me.j = null; me.swing = false; rest(); nod(0, 0, 0); hime.kick(4.4); me.land = .22; const p = hime.g.position; kira.rings.add(V(p.x, me.by + .15, p.z), { r: j.n > 1 ? 8 : 5, d: .55 }); spark(V(p.x, me.by + .5, p.z), j.n > 1 ? 30 : 14, { kinds: j.n > 1 ? [6, 3, 0] : [0, 6], cols: STAR_, v: 7, up: 3, flat: .4, size: [.4, 1], life: [.6, 1.2] }); sound(() => { Snd.pon(); if (j.n > 1) Snd.tone(rand(8)); });
+    (world.pets || []).forEach((q, i) => { if (q.o.visible && !q.y0 && !q.go && !q.held && !busy.has(q.o) && Math.hypot(q.o.position.x - p.x, q.o.position.z - p.z) < 60) setTimeout(() => { if (!busy.has(q.o)) { hop3(q.o, q.kind === 'uma' ? 1 : 2.2, 1); if (q.o.userData.glad) q.o.userData.glad(.8); } }, 60 + i * 70); }); return 0;
+  };
   /* じっとしているときの、かわいいしぐさ（手をふる・ほっぺに手・おじぎ・なげキッス・くるん） */
   let quiet = 0, pose = null, poseT = 3.5, last_ = -1; const both = f => { if (!look.hand) f('r', 1); f('l', -1); }, bell = (t, d, a = .28) => step(0, a, t) * (1 - step(d - a, d, t));
   const POSE = [
@@ -135,7 +149,7 @@
     { d: 1.9, f: (t, d) => { nod(0, 0, 0); }, on: () => { smile(1.8); if (!calm) spin(); } },
   ];
   const poseEnd = () => { if (!pose) return; pose = null; me.dip = 0; rest(); nod(0, 0, 0); poseT = 4.5 + Math.random() * 4; };
-  const tickPose = dt => { quiet += dt; const k = world && world.kind, ok = !act && !moving && !anims.size && !me.hold && !drag && (k === 'room' ? !(zoom.s && zoom.t > 0) && quiet > 1.6 : k === 'castle' && me.still > 2.4); if (!ok) { if (pose) poseEnd(); return; } if (!pose) { if ((poseT -= dt) > 0) return; let i; do { i = Math.floor(Math.random() * POSE.length); } while (i === last_ || (POSE[i].two && look.hand) || (me.sit && (i === 2 || i === 4))); last_ = i; pose = { p: POSE[i], t: 0 }; pose.p.on(); } pose.t += dt; if (pose.t > pose.p.d) poseEnd(); else pose.p.f(pose.t, pose.p.d); };
+  const tickPose = dt => { quiet += dt; const k = world && world.kind, ok = !act && !moving && !anims.size && !me.hold && !me.j && !drag && (k === 'room' ? !(zoom.s && zoom.t > 0) && quiet > 1.6 : k === 'castle' && me.still > 2.4); if (!ok) { if (pose) poseEnd(); return; } if (!pose) { if ((poseT -= dt) > 0) return; let i; do { i = Math.floor(Math.random() * POSE.length); } while (i === last_ || (POSE[i].two && look.hand) || (me.sit && (i === 2 || i === 4))); last_ = i; pose = { p: POSE[i], t: 0 }; pose.p.on(); } pose.t += dt; if (pose.t > pose.p.d) poseEnd(); else pose.p.f(pose.t, pose.p.d); };
   const grip = on => hime.part.body.userData.hold(on || !!look.hand);
   /* 部品を持つ：いまの場所から手もとへ飛んでくる。p=手からのずれ（お姫さまの中の向き）, e=傾き */
   const goHome = n => { const o = N(n), h = o && o.userData.home; if (!h) return; h.parent.add(o); o.position.copy(h.p); o.quaternion.copy(h.q); o.scale.copy(h.s); for (const s of ['r', 'l']) if (kept[s] && kept[s].o === o) delete kept[s]; };
@@ -165,10 +179,10 @@
   /* 片づけ：途中でやめても、持ち物・腕・頭・カメラを元に戻す */
   const tidy = () => { shot = null; me.cap = 0; me.hold = false; me.bob = 0; me.dip = 0; if (!me.sit) hime.sitTo = hime.strTo = 0; me.mood_ = null; me.look = null; me.happy = Math.min(me.happy, 1.5); if (hime) { rest(); nod(0, 0, 0); hime.legs.forEach(l => { l.rotation.set(0, 0, 0); }); if (hime.part.hand) hime.part.hand.visible = true; grip(false); hime.g.rotation.set(0, me.yaw, 0); } for (const s of ['r', 'l']) { const k = kept[s]; if (k) { delete kept[s]; Object.entries(world.u.nodes).forEach(([n, o]) => { if (o === k.o) goHome(n); }); } } extras.off(); world.u.ride = 0; };
   const runSpot = async (q, o) => {
-    if (act) { me.skip = true; return; } const a = act = { q }; me.skip = false; app.classList.add('acting'); lastTouch = Date.now();
+    if (act) { me.skip = true; return; } if (me.j) { me.j = null; me.dip = 0; rest(); } const a = act = { q }; me.skip = false; app.classList.add('acting'); lastTouch = Date.now();
     try { await q.go(world.u, o); } catch (e) { if (e !== STOP) console.error(e); } finally { if (act === a) { if (!bye) tidy(); act = null; app.classList.remove('acting'); dirty = true; lastTouch = Date.now(); if (bye) { const f = bye; bye = false; tidy(); f(); } } }
   };
-  const drop = () => { if (act) { act = null; tidy(); app.classList.remove('acting'); } };
+  const drop = () => { me.j = null; if (act) { act = null; tidy(); app.classList.remove('acting'); } };
 
   /* ---- 台本から使う 小物 ---- */
   const extras = (() => {
@@ -208,7 +222,7 @@
   const wearIt = (s, i, k) => { shades[s][i] = k; look[s] = [i, k]; change(s); sound(() => Snd.wear(s, k)); save(); };
 
   /* ---- おしたくべやの カメラ ---- */
-  const turn = { a: 0, v: 0, hold: 0 }, zoom = { s: null, t: 0 }, SHOT = { hair: [11.4, 13.2, 13.3, .08], head: [9.6, 10.8, 15.4, .1], neck: [9, 10.2, 12.0, .08], shoes: [10.4, 10, 3.2, .16], hand: [15.5, 17.2, 11.8, .06, 2.3] };
+  const turn = { a: 0, v: 0, hold: 0 }, zoom = { s: null, t: 0 }, SHOT = { hair: [11.4, 13.2, 13.3, .08], head: [9.6, 10.8, 15.4, .1], neck: [9, 10.2, 12.0, .08], shoes: [10.4, 10, 3.2, .16], hand: [15.5, 17.2, 11.8, .06, 2.3], megane: [8.4, 9.4, 14.2, .05], eye: [8.6, 9.6, 14.0, .04] };
   const closeUp = s => { zoom.s = SHOT[s] ? s : null; zoom.t = 4.2; };
   const tickRoom = (dt, t) => {
     zoom.t -= dt; const s = zoom.t > 0 && zoom.s && SHOT[zoom.s]; const sw = calm ? 0 : .10 * Math.sin(t * .42), f = (world.u.info.floorY || 0); look3(s ? see(s[0], s[1], s[4] || 0, s[2] + f, 0, .1 + sw, s[3] + .05) : roomShot(.05 + sw), 4.6, dt);
@@ -245,8 +259,8 @@
       if (go) { const m = Math.min(d, me.v * dt), [x, z] = clear(me.x + dx / d * m, me.z + dz / d * m), got = Math.hypot(x - me.x, z - me.z); if (got < m * .3) { me.stuck += dt; const s = Math.sin(t * 2) > 0 ? 1 : -1, c = clear(me.x - dz / d * m * s, me.z + dx / d * m * s); me.x = c[0]; me.z = c[1]; } else { me.x = x; me.z = z; me.stuck = Math.max(0, me.stuck - dt * .5); } if (me.stuck > 1.3) { me.tx = me.x; me.tz = me.z; me.path = []; } me.still = 0; const st = Math.floor(me.ph / PI); me.ph += Math.min(me.v, 24) * dt * .62; if (Math.floor(me.ph / PI) !== st) sound(() => Snd.foot(u.info.outdoor || u.info.snow)); }
       else if (me.goal) { [me.tx, me.tz] = me.goal; me.goal = null; const w = u.P.way && u.P.way(me.tx, me.tz); if (w) me.goal = [me.tx, me.tz]; me.path = route(me.x, me.z, ...(w || [me.tx, me.tz])); [me.tx, me.tz] = me.path.shift(); }
       else { me.still += dt; if (me.then) { const f = me.then; me.then = null; f(); if (!world || world.kind !== 'castle') return; } }
-      const face_ = go ? Math.atan2(dx, dz) : me.look !== null ? me.look : me.still > .3 ? 0 : me.yaw, e = (((face_ - me.yaw + PI) % TAU) + TAU) % TAU - PI; me.yaw += e * Math.min(1, dt * (go ? 9 : 6)); const y = u.h(me.x, me.z, me.by); me.by += (y - me.by) * Math.min(1, dt * 12); const w = cl01(me.v / 9); g.position.set(me.x, me.by + Math.abs(Math.sin(me.ph)) * .32 * w, me.z); hime.legs.forEach((l, i) => { l.rotation.x = Math.sin(me.ph + i * PI) * (NARROW[look.dress[0]] || .42) * w; }); hime.arms.sw = Math.sin(me.ph) * 1.15 * w;
-      if (!act) { if (go && me.v > 6) { const s = Math.sin(me.ph); arm('r', [2.9, 8.7 + .2 * s, .9 + 1.5 * s], { pole: [1, -.6, -.6] }); arm('l', [-2.9, 8.7 - .2 * s, .9 - 1.5 * s], { pole: [-1, -.6, -.6] }); me.swing = true; } else if (me.swing) { me.swing = false; rest(); } }
+      const face_ = go ? Math.atan2(dx, dz) : me.look !== null ? me.look : me.still > .3 ? 0 : me.yaw, e = (((face_ - me.yaw + PI) % TAU) + TAU) % TAU - PI; me.yaw += e * Math.min(1, dt * (go ? 9 : 6)); const y = u.h(me.x, me.z, me.by); me.by += (y - me.by) * Math.min(1, dt * 12); const w = cl01(me.v / 9); g.position.set(me.x, me.by + Math.abs(Math.sin(me.ph)) * .32 * w, me.z); hime.legs.forEach((l, i) => { l.rotation.x = Math.sin(me.ph + i * PI) * (NARROW[look.dress[0]] || .42) * w; }); hime.arms.sw = Math.sin(me.ph) * 1.15 * w; { const y = jumpTick(dt); if (y > 0) { g.position.y = me.by + y; hime.legs.forEach((l, i) => { l.rotation.x = (i ? -.42 : .34) * Math.min(1, y / 1.5); }); } }   // ジャンプ中は 足を ひらく
+      if (!act && !me.j) { if (go && me.v > 6) { const s = Math.sin(me.ph); arm('r', [2.9, 8.7 + .2 * s, .9 + 1.5 * s], { pole: [1, -.6, -.6] }); arm('l', [-2.9, 8.7 - .2 * s, .9 - 1.5 * s], { pole: [-1, -.6, -.6] }); me.swing = true; } else if (me.swing) { me.swing = false; rest(); } }
     } else me.v = 0;
     /* ねこ */
     const cx = me.x - (go ? Math.cos(me.yaw) * 5.2 + Math.sin(me.yaw) * 3.4 : 7.4), cz = me.z + (go ? Math.sin(me.yaw) * 5.2 - Math.cos(me.yaw) * 3.4 : 2.4), [px, pz] = clear(cx, cz), qx = px - pet.x, qz = pz - pet.z, q = Math.hypot(qx, qz), run = q > .5; if (run) { const m = Math.min(q, Math.min(27, q * 3.2) * dt); pet.x += qx / q * m; pet.z += qz / q * m; pet.ph += dt * 13; } const pf = run && q > 1.4 ? Math.atan2(qx, qz) : .25, pe = (((pf - pet.f + PI) % TAU) + TAU) % TAU - PI; pet.f += pe * Math.min(1, dt * 8); if (!busy.has(neko)) neko.position.set(pet.x, u.h(pet.x, pet.z, me.by) + (run ? Math.abs(Math.sin(pet.ph)) * .7 : 0), pet.z); neko.rotation.y = pet.f;
@@ -259,7 +273,7 @@
   let dirty = true, tags = []; const spots = $('#spots');
   const drawSpots = () => { dirty = false; if (!world || world.kind !== 'castle') { spots.innerHTML = ''; tags = []; return; } const u = world.u, L = (world.list || []).filter(q => !q.hide); spots.innerHTML = L.map((q, k) => `<button class="spot" data-do="spot" data-arg="${q.i}"><i></i>${UI.ic(q.icon ? q.icon(u) : q.k)}</button>`).join(''); tags = $$('.spot', spots).map((b, k) => ({ b, q: L[k], v: V(...(typeof L[k].at === 'function' ? L[k].at() : L[k].at)) })); };
   const placeSpots = () => {
-    if (dirty) drawSpots(); const W = size.W, H = size.H, B = Math.min(W, H) >= 600 ? 1.35 : 1, pad = (W >= H ? 44 : 38) * B, tp = W >= H ? 92 : 128, bt = H - (W >= H ? 104 : 150), edge = [[], []], p = V();
+    if (dirty) drawSpots(); const W = size.W, H = size.H, B = Math.min(W, H) >= 600 ? 1.35 : 1, pad = (W >= H ? 44 : 38) * B, tp = W >= H ? 92 : 128, bt = H - (W >= H ? 108 : 154), edge = [[], []], p = V();
     for (const t of tags) { if (t.q.live) t.v.set(...t.q.at()); p.copy(t.v).project(cam); const back = p.z > 1, x = (p.x * .5 + .5) * W, y = (.5 - p.y * .5) * H, d = t.v.distanceTo(cam.position); t.d = Math.hypot(t.v.x - me.x, t.v.z - me.z); if (!back && x > pad && x < W - pad) { t.x = x; t.y = Math.max(tp, Math.min(bt, y)); t.s = Math.max(.72, Math.min(1.05, 84 / d)) * B; t.e = 0; } else { const s = back ? (t.v.x > me.x ? 1 : 0) : x > W / 2 ? 1 : 0; t.y = Math.max(tp, Math.min(bt, y)); edge[s].push(t); t.e = s ? 1 : -1; } }
     edge.forEach((L, s) => { L.sort((a, b) => a.d - b.d); const K = L.filter((t, i) => !L.slice(0, i).some(o => o.q.k === t.q.k)).slice(0, W >= H || world.u.info.p ? 2 : 3).sort((a, b) => a.y - b.y); L.forEach(t => { t.off = !K.includes(t); t.s = .8 * B; t.x = s ? W + 60 : -60; }); let y0 = -99; const n = K.length, mid = H * (W >= H ? .5 : .46), gap = (W >= H ? 74 : 72) * B; K.forEach((t, i) => { t.y = mid + (i - (n - 1) / 2) * gap; t.x = s ? W - pad + 4 : pad - 4; }); });
     { const L = tags.filter(t => !t.e).sort((a, b) => a.d - b.d), n = W >= H ? 7 : 5; L.forEach((t, i) => { t.off = i >= n || L.slice(0, i).some(o => o.q.k === t.q.k && o.q.k === 'can'); if (t.off) t.e = 2; }); }   // 見えている物は、近い順に
@@ -279,24 +293,31 @@
 
   /* ==== えと ぼたん ==== */
   const tray = $('#cards'); tray.innerHTML = '<button class="card" data-do="wear"></button>'.repeat(6);
-  const page = Object.fromEntries(ORDER.map(s => [s, 0])), pages = s => Math.ceil(SLOTS[s].length / 6), cards = $$('.card'), again = (e, c) => { e.classList.remove(c); void e.getBoundingClientRect(); e.classList.add(c); };
+  const page = Object.fromEntries(CATS.map(s => [s, 0])), pages = s => Math.ceil(SLOTS[s].length / 6), cards = $$('.card'), again = (e, c) => { e.classList.remove(c); void e.getBoundingClientRect(); e.classList.add(c); };
   const drawCards = () => { $('#flip').hidden = pages(cat_) < 2; cards.forEach((b, n) => {
     const i = Math.min(page[cat_] * 6, Math.max(0, SLOTS[cat_].length - 6)) + n, it = SLOTS[cat_][i];   // さいごのページも 6つ そろえる
     b.classList.toggle('none', !it); if (!it) { b.dataset.key = ''; return; }
-    const k = shadeOf(cat_, i), on = !!look[cat_] && look[cat_][0] === i, key = [cat_, i, k].join(); b.dataset.arg = i; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', it.n);
-    if (b.dataset.key !== key) { b.dataset.key = key; b.innerHTML = UI.pic(cat_, i, k) + `<span class="dots${colsOf(cat_, i).length > 6 ? ' many' : ''}">${colsOf(cat_, i).map((q, j) => `<i style="background:${tint(q)}"${j === k ? ' class="now"' : ''}></i>`).join('')}</span>`; }
+    const k = shadeOf(cat_, i), on = !!cur(cat_) && cur(cat_)[0] === i, key = [cat_, i, k].join(); b.dataset.arg = i; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', it.n);
+    if (b.dataset.key !== key) { b.dataset.key = key; b.innerHTML = UI.pic(cat_, i, k) + (cat_ === 'eye' ? '' : `<span class="dots${colsOf(cat_, i).length > 6 ? ' many' : ''}">${colsOf(cat_, i).map((q, j) => `<i style="background:${tint(q)}"${j === k ? ' class="now"' : ''}></i>`).join('')}</span>`); b.classList.toggle('me', cat_ === 'eye'); }
   }); };
   const bubbles = Object.fromEntries($$('.cat').map(b => { b.setAttribute('aria-label', KANA[b.dataset.arg]); return [b.dataset.arg, b]; }));
-  const drawCats = () => ORDER.forEach(s => { const v = look[s], key = String(v), b = bubbles[s]; b.setAttribute('aria-pressed', s === cat_); b.dataset.s = s; if (b.dataset.key !== key) { b.dataset.key = key; b.innerHTML = `<span class="ic"${v ? '' : ' style="opacity:.32"'}>${UI.pic(s, ...(v || [0, 0]))}</span><span class="lab">${KANA[s]}</span>`; } });
+  const drawCats = () => { $('#offBtn').hidden = !(FREE.includes(cat_) && look[cat_]); CATS.forEach(s => { const v = cur(s), key = String(v), b = bubbles[s]; b.setAttribute('aria-pressed', s === cat_); b.dataset.s = s; if (b.dataset.key !== key) { b.dataset.key = key; b.innerHTML = `<span class="ic"${v ? '' : ' style="opacity:.32"'}>${UI.pic(s, ...(v || [0, 0]))}</span><span class="lab">${KANA[s]}</span>`; } }); };
   const plate = t => { $('#plate').textContent = t; };
 
   /* ---- きがえ ---- */
+  const eyeTo = (i, b) => {   // 目の色をかえる：ぱちっと まばたきして、きらきらの 新しい目に
+    look.eye = i; drawCards(); drawCats(); if (b) again(b, 'on'); plate(SLOTS.eye[i].n); closeUp('eye'); me.happy = 0; me.blink = 0; const c = toneOf('eye'), t = '#' + c.getHexString();
+    clearTimeout(pend); pend = setTimeout(() => { dress3(); me.blink = 3; [1, -1].forEach(e => spark(V(e * .95, 14.4, 2.9).applyAxisAngle(V(0, 1, 0), hime.g.rotation.y).add(hime.g.position), 12, { v: 3.4, kinds: [6, 0], cols: [t, '#ffffff', '#ffe9a8'], size: [.2, .55], life: [.6, 1.2] })); }, 90); sound(() => { Snd.wear('head', i % 4); say(SLOTS.eye[i].v); }); save();
+  };
+  const takeOff = s => { if (!FREE.includes(s) || !look[s]) return; lastOn[s] = look[s]; look[s] = null; sound(Snd.off); spark(at3(s), 14, { v: 5, size: [.3, .8] }); flush(); dress3(); drawCards(); drawCats(); plate(KANA[s]); save(); };
   const wear = (slot, i, b) => {
+    if (slot === 'eye') return eyeTo(i, b);
     const same = look[slot] && look[slot][0] === i; let k = shadeOf(slot, i); if (same) k = (k + 1) % colsOf(slot, i).length; if (slot !== 'hair') shades[slot][i] = k; look[slot] = [i, k];
     drawCards(); drawCats(); if (b) again(b, 'on'); const it = SLOTS[slot][i]; plate(it.n); closeUp(slot); change(slot); sound(() => { Snd.wear(slot, k); if (!same) say(it.v); }); save();
   };
-  const openCat = s => { cat_ = s; page[s] = look[s] ? Math.floor(look[s][0] / 6) : 0; drawCards(); drawCats(); plate(look[s] ? SLOTS[s][look[s][0]].n : KANA[s]); }, lastOn = {};
+  const openCat = s => { cat_ = s; page[s] = cur(s) ? Math.floor(cur(s)[0] / 6) : 0; drawCards(); drawCats(); plate(cur(s) ? SLOTS[s][cur(s)[0]].n : KANA[s]); }, lastOn = {};
   const touchBody = s => {
+    if (s === 'face' && cat_ === 'megane') s = 'megane';   // めがねを えらんでいるときは、顔をさわると かけたり はずしたり
     if (s === 'face') { smile(2); hop(); sound(() => { Snd.pop(); praise(); }); spark(at3('hair'), 14, { kinds: [3], cols: ['#ff7fa8', '#ff5d8f'], v: 5, up: 3, size: [.4, .9] }); return; }
     if (cat_ !== s) { openCat(s); closeUp(s); again(bubbles[s], 'on'); spark(at3(s), 14, { v: 5, size: [.3, .8] }); sound(() => { Snd.pop(); say(KANA[s]); }); return; }
     if (FREE.includes(s) && look[s]) { lastOn[s] = look[s]; look[s] = null; sound(Snd.off); spark(at3(s), 14, { v: 5, size: [.3, .8] }); flush(); dress3(); } else if (FREE.includes(s) && lastOn[s]) { look[s] = lastOn[s]; sound(Snd.pop); change(s); } else { spin(); smile(); sound(() => { Snd.pop(); praise(); }); }
@@ -316,14 +337,14 @@
     if (!calm || next === 'castle') await go(next);
   };
   const ready = async s => { try { if (R.compileAsync) await Promise.race([R.compileAsync(s, cam), wait(4000)]); } catch { /* その場で用意される */ } await frame(); };
-  const magic = () => { if (moving) return; sound(() => { Snd.meow(); }); hop3(neko, 1.6, 2); for (const s of ORDER) { const N = SLOTS[s].length; let i = rand(N); if (look[s] && i === look[s][0]) i = (i + 1 + rand(N - 1)) % N; const k = rand(colsOf(s, i).length); if (s !== 'hair') shades[s][i] = k; look[s] = [i, k]; } save(); henshin('room'); };
+  const magic = () => { if (moving) return; sound(() => { Snd.meow(); }); hop3(neko, 1.6, 2); for (const s of ORDER) { const N = SLOTS[s].length; let i = rand(N); if (look[s] && i === look[s][0]) i = (i + 1 + rand(N - 1)) % N; const k = rand(colsOf(s, i).length); if (s !== 'hair') shades[s][i] = k; look[s] = s === 'megane' && Math.random() < .6 ? null : [i, k]; } save(); henshin('room'); };
 
   /* ==== ばめんの きりかえ ==== */
   const VIEWS = ['room', 'castle', 'show', 'album', 'sleep'], show = n => { scene = n; app.dataset.at = n; VIEWS.forEach(v => { $('#' + v).hidden = v !== n; }); gl.hidden = n === 'album'; $('#map').hidden = true; fit(); };
-  const calmDown = () => { me.sit = null; me.rise = false; me.next = null; if (hime) { hime.sitTo = hime.strTo = 0; hime.move.uSit.value = 0; } drop(); if (hen && hen.on) hen.stop(); me.spin = me.hop = 0; me.happy = Math.min(me.happy, 1.5); hime.legs.forEach(l => { l.rotation.set(0, 0, 0); }); hime.g.rotation.set(0, 0, 0); rest(); nod(0, 0, 0); ORDER.concat('body').forEach(k => { hime.fx[k].uGlow.value = 0; hime.fx[k].uCut.value = 999; hime.fx[k].uBloom.value = 1; }); };
+  const calmDown = () => { me.sit = null; me.rise = false; me.next = null; if (hime) { hime.sitTo = hime.strTo = 0; hime.move.uSit.value = 0; } drop(); if (hen && hen.on) hen.stop(); me.spin = me.hop = 0; me.j = null; me.land = me.dip = 0; me.happy = Math.min(me.happy, 1.5); hime.legs.forEach(l => { l.rotation.set(0, 0, 0); }); hime.g.rotation.set(0, 0, 0); rest(); nod(0, 0, 0); ORDER.concat('body').forEach(k => { hime.fx[k].uGlow.value = 0; hime.fx[k].uCut.value = 999; hime.fx[k].uBloom.value = 1; }); };
   /* ベッドで ねむる お姫さま */
   let bed = null; const wake = () => { if (bed) { bed.h.g.removeFromParent(); bed.h.dispose(); bed.c.removeFromParent(); bed = null; } };
-  const layDown = w => { const h = new Hime({ ...look, head: null, neck: null, hand: null }); h.part.dress.visible = false; h.part.body.children.forEach((x, i) => { x.visible = i === 0; }); h.mood('blink', 1); h.g.rotation.x = -PI / 2; h.g.scale.multiplyScalar(1.14); h.g.position.set(0, 6.1, 8.7); const c = cat3(ribbonOf(DRESS[look.dress[0]].cols[look.dress[1]])); c.userData.nap(true); c.scale.setScalar(1.25); c.position.set(3.6, 8.9, 6.4); c.rotation.y = -.5; w.s.add(h.g, c); bed = { h, c }; };
+  const layDown = w => { const h = new Hime({ ...look, head: null, neck: null, hand: null, megane: null }); h.part.dress.visible = false; h.part.body.children.forEach((x, i) => { x.visible = i === 0; }); h.mood('blink', 1); h.g.rotation.x = -PI / 2; h.g.scale.multiplyScalar(1.14); h.g.position.set(0, 6.1, 8.7); const c = cat3(ribbonOf(DRESS[look.dress[0]].cols[look.dress[1]])); c.userData.nap(true); c.scale.setScalar(1.25); c.position.set(3.6, 8.9, 6.4); c.rotation.y = -.5; w.s.add(h.g, c); bed = { h, c }; };
   const noRoof = w => {   // 寝室は上から見るので、天井をはずす
     if (w.open) return; w.open = true; const v = new T.Vector3(); w.s.updateMatrixWorld(true);
     w.s.traverse(o => { if (!o.isMesh || !o.parent || o.parent.name !== 'room' || !o.geometry.index) return; const g = o.geometry, p = g.attributes.position, ix = g.index.array, up = new Uint8Array(p.count), keep = []; for (let i = 0; i < p.count; i++) up[i] = v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).y > 48.6 ? 1 : 0; for (let i = 0; i < ix.length; i += 3) if (!(up[ix[i]] && up[ix[i + 1]] && up[ix[i + 2]])) keep.push(ix[i], ix[i + 1], ix[i + 2]); if (keep.length < ix.length) { if (keep.length) g.setIndex(new T.BufferAttribute(new ix.constructor(keep), 1)); else o.visible = false; } });
@@ -431,7 +452,7 @@
     else {
       if (world.kind === 'room') tickRoom(dt, now); else tickCastle(dt, now); const g = hime.g; if (me.spin) { const s = Math.min(me.spin, Math.max(1.4, me.spin * 3.4) * dt); me.spin = me.spin - s < .01 ? 0 : me.spin - s; } if (me.hop > 0) { me.hop = Math.max(0, me.hop - dt * 1.9); if (!me.hold) g.position.y += Math.sin((1 - me.hop) * PI) * 1.2; } if (!me.hold) g.rotation.set(0, me.yaw + me.spin, 0); aim();
     }
-    if (world.kind !== 'sleep') { tickPose(dt); const q = me.hold ? 0 : me.dip || 0; if (q) hime.g.position.y -= q; hime.legs.forEach(l => { l.position.y = 8 + q; }); }
+    if (world.kind !== 'sleep') { tickPose(dt); if (me.land > 0) { me.land = Math.max(0, me.land - dt); me.dip = me.j ? me.dip : .7 * Math.sin(me.land / .22 * PI); } const q = me.hold ? 0 : me.dip || 0; if (q) hime.g.position.y -= q; hime.legs.forEach(l => { l.position.y = 8 + q; }); }
     const e = 1 - Math.exp(-8 * dt); me.hn = me.hn.map((v, i) => v + (me.head[i] - v) * e); headPose(hime, me.hn[0], me.hn[1], me.hn[2] + .022 * Math.sin(now * .8)); const n = neko.userData; n.head.rotation.z = .07 * Math.sin(now * 1.1); n.tail.rotation.y = .3 * Math.sin(now * 1.7); if (n.sim) n.sim(dt);
     pops(dt); if (world.kind !== 'sleep') { hime.sim(dt, now); carry(dt); } if (world.u && world.dir) extras.tick(dt); kira.sparks.tick(dt); kira.ribbons.tick(dt); kira.rings.tick(dt); R.shadowMap.needsUpdate = true; if (scene === 'castle') placeSpots();
   };
@@ -440,10 +461,10 @@
   /* ==== さわったとき ==== */
   const DO = {
     wear: (a, b) => wear(cat_, +a, b), cat: a => { openCat(a); closeUp(a); again(bubbles[a], 'on'); sound(() => { Snd.pop(); say(KANA[a]); }); },
-    name: () => openName(), flip: () => { page[cat_] = (page[cat_] + 1) % pages(cat_); drawCards(); again(tray, 'turn'); sound(Snd.pop); }, henshin: () => { tally(); henshin('castle'); }, album: () => go('album'), room: () => go('room'), castle: () => go('castle'), photo,
+    off: () => takeOff(cat_), name: () => openName(), flip: () => { page[cat_] = (page[cat_] + 1) % pages(cat_); drawCards(); again(tray, 'turn'); sound(Snd.pop); }, henshin: () => { tally(); henshin('castle'); }, album: () => go('album'), room: () => go('room'), castle: () => go('castle'), photo,
     spot: (a, b) => { const q = world.list && world.list[+a]; if (!q) return; again(b, 'on'); sound(Snd.pop); runSpot(q); },
     map: () => { const m = $('#map'); m.hidden = !m.hidden; app.dataset.at = m.hidden ? 'castle' : 'map'; sound(Snd.pop); if (!m.hidden) { drawMap(); say('どこにいく？'); } }, visit: a => { $('#map').hidden = true; app.dataset.at = 'castle'; if (+a === place) { sound(Snd.pop); return; } say(ROOM[+a].v); toRoom(+a); },
-    turn: async () => { const f = $('#flash'); moving = true; sound(Snd.pop); f.classList.add('full'); await wait(230); set.wide = !size.rot; save(); layout(); reframe(); await frame(); f.classList.remove('full'); moving = false; }
+    jump: (a, b) => { again(b, 'on'); jump(); }, turn: async () => { const f = $('#flash'); moving = true; sound(Snd.pop); f.classList.add('full'); await wait(230); set.wide = !size.rot; save(); layout(); reframe(); await frame(); f.classList.remove('full'); moving = false; }
   };
   const reframe = () => { if (!world) return; if (scene === 'castle') snapTo(castleShot()); else if (scene === 'room') { zoom.s = null; snapTo(roomShot()); } aim(); };
   let turning = 0; const turned = () => { cancelAnimationFrame(turning); turning = requestAnimationFrame(() => { layout(); reframe(); }); };
@@ -535,10 +556,10 @@
   };
   let booted = false;
   const start = async d => {
-    if (booted) return; booted = true; if (d && d.look) { look = cleanLook(d.look); if (ORDER.includes(d.cat)) cat_ = d.cat; place = int(d.place, ROOM.length); }
+    if (booted) return; booted = true; if (d && d.look) { look = cleanLook(d.look); if (CATS.includes(d.cat)) cat_ = d.cat; place = int(d.place, ROOM.length); }
     try { await ohStart(p => { $('#loadBar').style.width = 60 + 22 * p + '%'; }, look.hair[0]); } catch (e) { console.error(e); $('#loadText').textContent = '読み込めませんでした。通信を確かめて、もう一度開いてください。'; return; }
     try { setup(); } catch (e) { console.error(e); location.replace('ehon.html'); return; }   // 3Dが使えない端末では、絵本版で遊ぶ
-    Snd.set(set.sound); Snd.setBgm(set.music); drawName(); setTimeout(async () => { await extra('voice'); await extra('music'); if (unlocked) tune(); if (set.name) names(); }, 300); $('#henshinBtn').innerHTML = UI.ic('wand') + '<span class="lab">へんしん！</span>'; $('#toRoom').innerHTML = UI.ic('room') + '<span class="lab">おへや</span>'; $('#shutter').innerHTML = UI.ic('camera') + '<span class="lab">しゃしん</span>'; $('#mapBtn').innerHTML = UI.ic('castle') + '<span class="lab">おしろ</span>'; $('#album .back').innerHTML = UI.ic('room'); $('#map .back').innerHTML = UI.arrow; $('#turnBtn').innerHTML = UI.ic('turn');
+    Snd.set(set.sound); Snd.setBgm(set.music); drawName(); setTimeout(async () => { await extra('voice'); await extra('music'); if (unlocked) tune(); if (set.name) names(); }, 300); $('#henshinBtn').innerHTML = UI.ic('wand') + '<span class="lab">へんしん！</span>'; $('#jumpBtn').innerHTML = UI.ic('usagi') + '<span class="lab">じゃんぷ</span>'; $('#toRoom').innerHTML = UI.ic('room') + '<span class="lab">おへや</span>'; $('#shutter').innerHTML = UI.ic('camera') + '<span class="lab">しゃしん</span>'; $('#mapBtn').innerHTML = UI.ic('castle') + '<span class="lab">おしろ</span>'; $('#album .back').innerHTML = UI.ic('room'); $('#map .back').innerHTML = UI.arrow; $('#turnBtn').innerHTML = UI.ic('turn');
     layout(); if (window.ResizeObserver) new ResizeObserver(turned).observe(document.documentElement); ['resize', 'orientationchange'].forEach(n => window.addEventListener(n, turned));
     quality(); drawFrame(); drawCards(); drawCats(); const s = left() <= 0 ? 'sleep' : d && ['castle', 'album', 'room'].includes(d.scene) ? d.scene : 'room'; asleep = s === 'sleep';
     const bar = $('#loadBar'); let pc = 82; const creep = setInterval(() => { bar.style.width = (pc += (97 - pc) * .06) + '%'; }, 120);

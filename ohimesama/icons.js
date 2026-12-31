@@ -8,6 +8,6 @@ const UI = (() => {
     ic: k => { if (at4[k]) { const [x, y] = at4[k]; return `<b class="i3" style="background-image:url(icons2.webp);background-position:${x / (C - 1) * 100}% ${y / (R4 - 1) * 100}%"></b>`; } const [x, y] = at[k] || at.heart; return `<b class="i3" style="background-position:${x / (C - 1) * 100}% ${y / (R - 1) * 100}%"></b>`; },
     arrow: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M40,24L66,50L40,76" fill="none" stroke="#e0326f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     /* えらぶ絵：1枚の絵から、i番めの品・k番めの色を切り出す */
-    pic: (slot, i, k) => { const n = SLOTS[slot].length, m = colsOf(slot, i).length; return `<i class="pic" style="background-image:url(tray-${slot}.webp);background-size:${m * 100}% ${n * 100}%;background-position:${k / (m - 1) * 100}% ${i / (n - 1) * 100}%"></i>`; }
+    pic: (slot, i, k) => { const n = SLOTS[slot].length, m = colsOf(slot, i).length; return `<i class="pic" style="background-image:url(tray-${slot}.webp);background-size:${m * 100}% ${n * 100}%;background-position:${m > 1 ? k / (m - 1) * 100 : 0}% ${i / (n - 1) * 100}%"></i>`; }
   };
 })();
