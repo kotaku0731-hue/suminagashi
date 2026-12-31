@@ -54,4 +54,4 @@ class Hime {
 }
 
 /* 頭の向き：うなずき・かしげ・横（首のつけ根を中心に、首がなめらかに曲がる） */
-const PIVOT = V(0, 11.785, -.268), headPose = (h, x = 0, y = 0, z = 0) => { const o = h.headG, e = new T.Euler(x, y, z, 'YXZ'); h.headM.value.makeRotationFromEuler(e).setPosition(PIVOT.clone().sub(PIVOT.clone().applyEuler(e))); o.rotation.copy(e); const base = V(0, -12.55 * (HEADS - 1) - HEAD_DOWN, 0); o.position.copy(base.sub(PIVOT).applyEuler(e).add(PIVOT)); };
+const PIVOT = V(0, 11.785, -.268), HEADK = .94, headPose = (h, x = 0, y = 0, z = 0) => { const o = h.headG, e = new T.Euler(x, y, z, 'YXZ'); h.headM.value.makeRotationFromEuler(e).scale(V(HEADK, HEADK, HEADK)).setPosition(PIVOT.clone().sub(PIVOT.clone().multiplyScalar(HEADK).applyEuler(e))); o.rotation.copy(e); o.scale.setScalar(HEADS * HEADK); const base = V(0, -12.55 * (HEADS - 1) - HEAD_DOWN, 0); o.position.copy(base.sub(PIVOT).multiplyScalar(HEADK).applyEuler(e).add(PIVOT)); };   /* HEADK＝頭の大きさ（少女らしい体つきに すこし小さく） */

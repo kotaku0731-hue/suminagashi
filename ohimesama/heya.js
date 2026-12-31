@@ -89,7 +89,8 @@ const ROOMF = `#include <common>
   vec3 dec( vec3 c ) { return c * c * 3.; }
   vec3 envS( vec3 d, float r ) { vec3 c = textureLod( tEnv, vec2( .5 + atan( d.x, - d.z ) * .1591549, .5 + asin( clamp( d.y, -1., 1. ) ) * .3183099 ), r * 6.5 ).rgb; return c * c * 12.; }
   float shade( vec3 N ) { vec3 p = vSh; if ( uShK <= 0. || p.x < .01 || p.x > .99 || p.y < .01 || p.y > .99 || p.z > 1. ) return 0.; float f = smoothstep( .02, .3, dot( N, uShD ) ); if ( f <= 0. ) return 0.; float s = 0.;   // ざらざらを使わず、きまった16か所で なめらかに（歩いても ちらつかない）
-    for ( int i = 0; i < 16; i ++ ) { float a = float( i ) * 2.39996, r = sqrt( ( float( i ) + .5 ) / 16. ) * .0115; s += 1. - texture( tSh, vec3( p.xy + vec2( cos( a ), sin( a ) ) * r, p.z - .004 ) ); }
+    for ( int i = 0; i < 5; i ++ ) { float a = float( i ) * 1.5708 + .4; s += 1. - texture( tSh, vec3( p.xy + ( i == 4 ? vec2( 0. ) : vec2( cos( a ), sin( a ) ) * .0108 ), p.z - .004 ) ); } if ( s < .002 ) return 0.; if ( s > 4.998 ) s = 16.; else { s = 0.;   // まわりが ぜんぶ 日なたか日かげなら、5か所だけで決める（軽い）
+    for ( int i = 0; i < 16; i ++ ) { float a = float( i ) * 2.39996, r = sqrt( ( float( i ) + .5 ) / 16. ) * .0115; s += 1. - texture( tSh, vec3( p.xy + vec2( cos( a ), sin( a ) ) * r, p.z - .004 ) ); } }
     vec2 e = min( p.xy, 1. - p.xy ); return s * .0625 * f * uShK * smoothstep( 0., .08, min( e.x, e.y ) ); }
   void main() {
     /* お姫さまの手前にかぶさる物は、すける（vS がマイナスの物＝街灯は、根もとから） */
@@ -155,7 +156,8 @@ const ROOMF = `#include <common>
     { vec3 gc = vec3( .98, .66, .28 ) * max( dot( irr * uTint, vec3( .3, .55, .15 ) ) * k * rl, .12 + ( uGd - .30 ) * .9 ), ge = envS( R, .30 ) * uTint; o = mix( o, gc * ( uGd + ge * 1.15 ), gm ); }
   #endif
   #ifdef HAS_REF
-    { vec2 rp = vRef.xy / vRef.w;
+    if ( uRefK < 0. ) o = c * 1.04;   // 姿見の中の床：明るい外が うつりこんで 白くとばないように
+    else { vec2 rp = vRef.xy / vRef.w;
       #ifdef WATER
         rp += nami( vW.xz * 1.6 ) * vec2( .0030, .0055 );
       #endif
