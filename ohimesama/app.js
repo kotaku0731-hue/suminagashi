@@ -252,7 +252,7 @@
     const cx = me.x - (go ? Math.cos(me.yaw) * 5.2 + Math.sin(me.yaw) * 3.4 : 7.4), cz = me.z + (go ? Math.sin(me.yaw) * 5.2 - Math.cos(me.yaw) * 3.4 : 2.4), [px, pz] = clear(cx, cz), qx = px - pet.x, qz = pz - pet.z, q = Math.hypot(qx, qz), run = q > .5; if (run) { const m = Math.min(q, Math.min(27, q * 3.2) * dt); pet.x += qx / q * m; pet.z += qz / q * m; pet.ph += dt * 13; } const pf = run && q > 1.4 ? Math.atan2(qx, qz) : .25, pe = (((pf - pet.f + PI) % TAU) + TAU) % TAU - PI; pet.f += pe * Math.min(1, dt * 8); if (!busy.has(neko)) neko.position.set(pet.x, u.h(pet.x, pet.z, me.by) + (run ? Math.abs(Math.sin(pet.ph)) * .7 : 0), pet.z); neko.rotation.y = pet.f;
     if (u.P.tick) u.P.tick(u, dt, t); if (world.pets) play.petTick(dt, t); if (act && act.ev) { const e = act.ev; e.T += dt; e.a += dt; if (e.k < .03) e.f(dt, e.T); else if (e.a > e.k) { e.a = 0; e.f(dt, e.T); } } look3(castleShot(), shot ? 3.0 : 3.6, dt);
   };
-  const SUMU = { hana: [[[-9, 17.5, 14], [12, 14.5, 10], [-60, 12, 52], [22, 9, 68], [0, 18, -52], [-88, 11, 0], [88, 12, 2], [70, 15, 44], [-46, 11, -50], [50, 11, -52]], 10], machi: [[[-9, 17.5, 30], [10, 14, 27], [-26, 12, -14], [28, 11, -2], [-18, 10, 47], [-40, 11, 52]], 6] };   // ちょうちょの すみか
+  const SUMU = { hana: [[[-9, 17.5, 14], [12, 14.5, 10], [-60, 12, 52], [22, 9, 68], [0, 18, -52], [-88, 11, 0], [88, 12, 2], [70, 15, 44], [-46, 11, -50], [50, 11, -52]], 10], machi: [[[-9, 17.5, 46], [12, 14, 42], [-34, 12, -18], [40, 11, 2], [-50, 13, 62], [-66, 11, 72], [64, 12, 30], [-16, 11, 70], [96, 10, 18]], 9] };   // ちょうちょの すみか
   const enterCastle = i => { place = i; use(worlds.get(PLACE[i]), 'castle'); const u = world.u, [sx, sz] = u.info.seat; me.then = me.goal = null; me.path = []; me.v = me.stuck = 0; me.ph = 0; me.hold = false; me.sit = null; me.rise = false; me.next = null; hime.sitTo = hime.strTo = 0; hime.move.uSit.value = 0; shot = null; [me.x, me.z] = [sx, sz]; me.tx = sx; me.tz = sz; me.yaw = 0; me.look = null; me.by = u.h(me.x, me.z, 0); [pet.x, pet.z] = clear(me.x - 7.4, me.z + 2.4); pet.f = .25; hime.g.rotation.set(0, 0, 0); hime.g.position.set(me.x, me.by, me.z); extras.leave(); if (SUMU[PLACE[i]]) extras.sumu(...SUMU[PLACE[i]]); fruits.length = 0; bagShow(0); u.bag = 0; dirty = true; snapTo(castleShot()); };
 
   /* ---- できることの ふきだし ---- */
@@ -408,12 +408,13 @@
     if (still === true && post.ok) { post.render(R, world.s, cam, 90, .12, 40, { ...g, deep: 60 }); return; }
     if (post && post.ok) post.render(R, world.s, cam, cam.position.distanceTo(tmpF.copy(hime.g.position).setY(hime.g.position.y + 10)), level >= 3 ? 0 : k === 'sleep' ? 0 : k === 'show' ? .5 : k === 'castle' ? .36 : .62, k === 'castle' ? 16 : 6, { ...g, deep: k === 'castle' ? 40 : 6, lite: level >= 2 }); else R.render(world.s, cam);
   };
-  let tick = 0, level = 0, sum = 0, cnt = 0;
+  let tick = 0, level = 0, sum = 0, cnt = 0, slow = 0, fast = 0, backed = false, worst = -1;
   const easeOff = () => { level++; const max = Math.min(devicePixelRatio || 1, 2); dpr = [max, Math.min(max, 1.6), Math.min(max, 1.3), 1, .8][Math.min(level, 4)]; if (level >= 2) mirror.k.value = 0; fit(); };   // 重いときは、細かさとうつりこみを減らす
   let frozen = false; const skip = async (s, on = true) => { frozen = true; for (let t = 0; t < s; t += 1 / 30) { step_(1 / 30); for (let i = 0; i < 8; i++) await null; } if (on) render3(); };   // 動作確認用：絵を描かずに 時間だけ進める
   const loop = ms => {
     requestAnimationFrame(loop); const raw = (ms - last) / 1000; if (frozen || document.hidden || lost || !world || scene === 'album') { last = ms; return; } if (idleNow() && raw < .03) return; last = ms;
-    if (!moving && raw < .3 && !idleNow()) { sum += raw; if (++cnt >= 50) { if (sum / cnt > .031 && level < 4) easeOff(); sum = cnt = 0; } }
+    if (!moving && raw < .12 && !idleNow()) { sum += raw; if (++cnt >= 50) { const m = sum / cnt; sum = cnt = 0; slow = m > .0385 ? slow + 1 : 0; fast = m < .036 ? fast + 1 : 0;   // 低電力モードの iPhone は いつも 1秒30コマ（.0333）なので、それより おそいときだけ 絵を軽くする
+      if (slow >= 2 && level < 4) { easeOff(); slow = 0; if (backed) worst = Math.max(worst, level); }   /* 細かさを戻して また遅くなったら、そこより上へは もどさない */ else if (fast >= 8 && level > (set.light ? 2 : 0) && level > worst) { level -= 2; backed = true; mirror.k.value = 1; easeOff(); fast = 0; } } }
     step_(Math.min(.05, Math.max(.001, raw))); render3();
   };
   const step_ = dt => {
@@ -513,7 +514,7 @@
   const closePanel = () => { panel.hidden = true; lastTouch = Date.now(); layout(); reframe(); sky(); if (before && before.isConnected) before.focus(); if (scene === 'sleep' && left() > 0) { asleep = false; go('room'); } };
   $('#pClose').onclick = closePanel; $('#pReset').onclick = () => { used = 0; save(); sky(); drawPanel(); }; $('#pSleep').onclick = () => { panel.hidden = true; layout(); asleep = true; go('sleep'); };
   $('#sMusic').onchange = e => { set.music = e.target.checked; Snd.setBgm(set.music); save(); }; $('#sSound').onchange = e => { set.sound = e.target.checked; Snd.set(set.sound); save(); }; $('#sVoice').onchange = e => { set.voice = e.target.checked; if (!set.voice) { Snd.hush_(); if (window.speechSynthesis) speechSynthesis.cancel(); } save(); }; $('#sName').oninput = e => { set.name = e.target.value.trim().slice(0, 10); drawName(); save(); if (set.name) names(); };
-  const quality = () => { level = set.light ? 1 : -1; mirror.k.value = 1; easeOff(); sum = cnt = 0; }; $('#sLight').onchange = e => { set.light = e.target.checked; save(); quality(); }; $('#sWide').onchange = e => { set.wide = e.target.checked; save(); };
+  const quality = () => { level = set.light ? 1 : -1; mirror.k.value = 1; easeOff(); sum = cnt = slow = fast = 0; backed = false; worst = -1; }; $('#sLight').onchange = e => { set.light = e.target.checked; save(); quality(); }; $('#sWide').onchange = e => { set.wide = e.target.checked; save(); };
   panel.addEventListener('keydown', e => { if (e.key === 'Escape') { closePanel(); return; } if (e.key !== 'Tab') return; const F = $$('button,input', panel).filter(x => x.offsetParent), a = F[0], z = F[F.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } });
   $$('.lock').forEach(b => { let t = 0; const stop = () => { clearTimeout(t); b.classList.remove('hold'); }; b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('hold'); t = setTimeout(() => { stop(); openPanel(); }, 2000); }); ['pointerup', 'pointercancel', 'pointerleave'].forEach(n => b.addEventListener(n, stop)); b.addEventListener('click', e => { if (e.detail === 0) openPanel(); }); });
 
