@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=24">
+<link rel="stylesheet" href="style.css?v=25">
 </head>
 <body>
 <div id="app" data-sky="0">
@@ -48,6 +48,8 @@
   <section id="castle" class="view" aria-label="おしろ" hidden>
     <button class="round tl" data-do="album" id="castleAlbum" aria-label="あるばむ"></button>
     <button class="round tr" data-do="map" id="mapBtn" aria-label="おしろの ちず"></button>
+    <button class="round hk" data-do="hako" id="hakoBtn" aria-label="ほうせきばこ"></button>
+    <div id="hsGet" hidden aria-live="polite"></div>
     <div id="spots"></div>
     <div id="bag" hidden aria-hidden="true"></div>
     <div id="get" hidden aria-live="polite"></div>
@@ -78,11 +80,17 @@
     <button class="lock" type="button"><i></i><b>おうちの人</b><span>2秒長押し</span></button>
   </section>
 
+  <section id="maker" aria-label="ほうせきで つくろう" hidden>
+    <div id="mkTabs"><button data-do="mkSlot" data-arg="neck" aria-label="くびかざりを つくる"></button><button data-do="mkSlot" data-arg="head" aria-label="てぃあらを つくる"></button></div>
+    <div id="mkAna"><button data-do="mkAna" data-arg="0" aria-label="まんなかの わく"></button><button data-do="mkAna" data-arg="1" aria-label="ひだりの わく"></button><button data-do="mkAna" data-arg="2" aria-label="みぎの わく"></button><button data-do="mkAna" data-arg="3" aria-label="ひだりはしの わく"></button><button data-do="mkAna" data-arg="4" aria-label="みぎはしの わく"></button></div>
+    <div id="mkTray"><div id="mkGems" role="group" aria-label="ほうせき"></div><div id="mkRow"><button id="mkRand" data-do="mkRand" aria-label="おまかせ"></button><button id="mkOk" data-do="mkOk" class="kana">できた！</button></div></div>
+  </section>
+
   <button id="nameBtn" data-do="name"></button>
   <button id="turnBtn" data-do="turn" aria-label="よこむきに する"></button>
   <div id="flash" aria-hidden="true"></div>
   <div id="curtain" class="shut" aria-hidden="true"><i></i><i></i><b></b></div>
-  <div id="load" role="status"><picture class="art" aria-hidden="true"><source media="(orientation:landscape)" srcset="title-l.webp"><img src="title-p.webp" alt=""></picture><span class="kira" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><strong class="title" aria-hidden="true"><span>へんしん</span><span>おひめさま</span></strong><div class="foot"><p class="kana" id="loadText">おしろの じゅんびを しているよ</p><i class="bar"><b id="loadBar"></b></i><button id="startBtn" type="button" hidden>あそぶ</button><small id="ver">バージョン 24<span>12月31日 22:46 更新</span></small></div></div>
+  <div id="load" role="status"><picture class="art" aria-hidden="true"><source media="(orientation:landscape)" srcset="title-l.webp"><img src="title-p.webp" alt=""></picture><span class="kira" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span><strong class="title" aria-hidden="true"><span>へんしん</span><span>おひめさま</span></strong><div class="foot"><p class="kana" id="loadText">おしろの じゅんびを しているよ</p><i class="bar"><b id="loadBar"></b></i><button id="startBtn" type="button" hidden>あそぶ</button><small id="ver">バージョン 25<span>1月1日 1:20 更新</span></small></div></div>
 
   <div id="naming" role="dialog" aria-modal="true" aria-labelledby="nTitle" hidden>
     <div class="sheet">
@@ -123,15 +131,15 @@
       <h3>お姫さまの目の色</h3><div class="sw" id="pEye"></div>
       <h3>よく選んだもの</h3><ul class="fav" id="pFav"></ul><p id="pFavNote"></p><p id="pTk"></p>
       <h3>写真の整理</h3><div class="del" id="pDel"></div><p id="pDelNote"></p>
-      <h3>バージョン</h3><p id="pVer">バージョン 24（12月31日 22:46 更新）</p><p id="pGra"></p>
+      <h3>バージョン</h3><p id="pVer">バージョン 25（1月1日 1:20 更新）</p><p id="pGra"></p>
       <h3>声について</h3><p>声の録音：VOICEVOX:春日部つむぎ、VOICEVOX:四国めたん、VOICEVOX:ずんだもん、VOICEVOX:雨晴はう、VOICEVOX:白上虎太郎</p>
     </div>
   </div>
 </div>
-<script>self.VER = '?v=24'; {
-  const files = ['three.min', 'core3', 'fx', 'list', 'kao', 'hime', 'ude', 'real', 'chibi', 'dress3', 'kazari3', 'deluxe', 'hito', 'komono', 'kira', 'henshin', 'heya', 'post', 'asobi', 'icons', 'sound', 'ohime', 'megane', 'takara', 'ouji', 'basha', 'atari', 'dobutsu', 'app'], bar = document.getElementById('loadBar'); let n = 0;
+<script>self.VER = '?v=25'; {
+  const files = ['three.min', 'core3', 'fx', 'list', 'kao', 'hime', 'ude', 'real', 'chibi', 'dress3', 'kazari3', 'deluxe', 'hito', 'komono', 'kira', 'henshin', 'heya', 'post', 'asobi', 'icons', 'sound', 'ohime', 'megane', 'takara', 'hoseki', 'ouji', 'basha', 'atari', 'dobutsu', 'app'], bar = document.getElementById('loadBar'); let n = 0;
   files.forEach(f => { const s = document.createElement('script'); s.src = f + '.js' + VER; s.async = false; s.onload = () => { bar.style.width = ++n / files.length * 60 + '%'; }; s.onerror = () => { document.getElementById('loadText').textContent = '読み込めませんでした。通信を確かめて、もう一度開いてください。'; }; document.body.append(s); });
-  ['dress', 'hair', 'head', 'neck', 'shoes', 'hand', 'megane', 'eye'].forEach(k => { new Image().src = `tray-${k}.webp`; }); new Image().src = 'icons.webp'; new Image().src = 'icons2.webp';
+  ['dress', 'hair', 'head', 'neck', 'shoes', 'hand', 'megane', 'eye'].forEach(k => { new Image().src = `tray-${k}.webp`; }); new Image().src = 'icons.webp'; new Image().src = 'icons2.webp'; new Image().src = 'hoseki.webp';
 }</script>
 </body>
 </html>
