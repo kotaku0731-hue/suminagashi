@@ -38,7 +38,11 @@ svg{display:block}
 #offBtn{position:absolute;left:calc(50% + 0px);bottom:calc(18px + clamp(6px,calc(1.2*var(--vh)),14px) + 52px);transform:translateX(-50%);display:flex;align-items:center;gap:5px;min-height:40px;padding:4px 15px 5px 9px;border-radius:99px;background:linear-gradient(#fff,#fff1f5);box-shadow:0 0 0 2px #f3c987,0 4px 12px rgba(120,30,70,.25);font-size:14px;line-height:1.2;color:var(--rose);white-space:nowrap}#offBtn svg{width:19px;height:19px}#offBtn *{pointer-events:none}#offBtn:active{filter:brightness(.95)}
 #tray{position:relative;display:flex;gap:9px;padding:16px 11px 14px;border-radius:26px 26px 0 0;margin-top:-18px;background:linear-gradient(#ff9dbd,#ef5f92 46%,#dd4680);box-shadow:0 -1px 0 1px #ffe0ea,0 -10px 26px rgba(150,30,80,.25),inset 0 2px 0 rgba(255,255,255,.55)}
 #cards{flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
-#flip{flex:none;width:44px;border-radius:22px;background:rgba(255,255,255,.26);display:grid;place-items:center;box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}#flip svg{width:17px;pointer-events:none}
+#flip{flex:none;width:44px;border-radius:22px;background:rgba(255,255,255,.26);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:5px 0 13px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.75)}#flip svg{width:17px;pointer-events:none}
+/* いま 何ページめか（数字と 点） */
+#pgN{min-width:36px;padding:5px 3px 6px;border-radius:18px;background:linear-gradient(#fff,#fff1f5);box-shadow:0 2px 6px rgba(130,20,70,.25);color:var(--rose);font-size:14px;line-height:1;text-align:center;white-space:nowrap;pointer-events:none}#pgN b{font-size:21px}#pgN.pop{animation:push .3s}
+#pgD{display:flex;flex-direction:column;align-items:center;gap:7px;pointer-events:none}#pgD i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.5);box-shadow:0 0 0 1px rgba(150,20,80,.18)}#pgD i.now{width:13px;height:13px;background:#fff;box-shadow:0 0 0 2.5px var(--gold)}
+@media (max-height:620px) and (orientation:portrait){#flip{padding:26px 0 11px}#flip svg{order:-1}#pgN{font-size:12px}#pgN b{font-size:18px}#pgD{gap:5px}}
 .card{position:relative;height:clamp(82px,calc(13.8*var(--vh)),130px);border-radius:20px;background:linear-gradient(#fff,#fff3f6 60%,#ffe2eb);box-shadow:0 4px 10px rgba(130,20,70,.28),inset 0 0 0 1.5px #fff;display:grid;place-items:center;overflow:hidden;transition:transform .12s}
 .card .pic{height:calc(100% - 17px);margin-top:-14px;filter:drop-shadow(0 3px 4px rgba(120,30,70,.22))}
 .card.me .pic{height:calc(100% - 20px);margin:0}
@@ -50,9 +54,9 @@ svg{display:block}
 .dots{position:absolute;bottom:7px;left:0;right:0;display:flex;justify-content:center;gap:5px;pointer-events:none}
 .dots i{width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px rgba(94,20,52,.22)}
 .dots.many{flex-wrap:wrap;gap:4px;width:74px;left:50%;margin-left:-37px;bottom:5px}
-.dots.many i{width:8px;height:8px}
-.dots i.now{transform:scale(1.45);box-shadow:0 0 0 1.6px #fff,0 0 0 2.8px var(--rose)}
-.big #tray{gap:12px;padding:18px 16px}.big #cards{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.big #flip{width:56px}
+.dots.many i{width:8px;height:8px}.dots.many i.now{margin:0}
+.dots i.now{margin:0 4px;transform:scale(1.45);box-shadow:0 0 0 1.6px #fff,0 0 0 2.8px var(--rose)}
+.big #tray{gap:12px;padding:18px 16px}.big #cards{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}.big #flip{width:56px;padding:6px 0 11px}.big #pgD{gap:5px}
 /* 横向き：部屋が画面いっぱいに広がり、ボタンは左に2列、衣装の棚は右に浮かぶ */
 #app.wide{--b:clamp(44px,min(calc(8.6*var(--vw)),calc(17.7*var(--vh))),100px);--gap:clamp(7px,calc(2.2*var(--vh)),16px);--top:clamp(8px,calc(2.4*var(--vh)),20px);--edge:clamp(8px,calc(1.3*var(--vw)),18px);--tray:clamp(204px,calc(29*var(--vw)),392px);--mid:50%}
 .wide #room{display:block}.wide #scene{position:absolute;inset:0}
@@ -62,7 +66,7 @@ svg{display:block}
 .wide #henshinBtn .lab{font-size:calc(var(--b)*.184)}
 .wide #tray{position:absolute;right:calc(var(--edge)*.8);top:calc(var(--edge)*.8);bottom:calc(var(--edge)*.8);width:calc(var(--tray) - var(--edge)*.8);margin:0;flex-direction:column;gap:clamp(7px,calc(2*var(--vh)),12px);padding:clamp(9px,calc(2.6*var(--vh)),16px);border-radius:26px;background:linear-gradient(rgba(255,157,189,.9),rgba(226,76,134,.92));box-shadow:0 0 0 2px #fff,0 8px 24px rgba(150,30,80,.35)}
 .wide #cards{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:clamp(7px,calc(2*var(--vh)),12px)}
-.wide .card{height:auto}.wide #flip{width:auto;height:clamp(40px,calc(11*var(--vh)),56px)}.wide #flip svg{width:15px}
+.wide .card{height:auto}.wide #flip{width:auto;height:clamp(40px,calc(11*var(--vh)),56px);flex-direction:row;padding:0 18px 0 5px}.wide #pgD{flex-direction:row}.wide #flip svg{width:15px}
 .wide #offBtn{left:var(--mid);bottom:calc(clamp(6px,calc(1.2*var(--vh)),14px) + 46px);min-height:36px;font-size:13px}
 .wide #plate{left:var(--mid);bottom:clamp(6px,calc(1.2*var(--vh)),14px);font-size:clamp(14px,calc(2.2*var(--vw)),24px)}
 /* 縦と横を切りかえる ボタン */
@@ -206,6 +210,9 @@ svg{display:block}
 /* おひめさまの なまえ */
 #nameBtn{position:absolute;z-index:2;left:8px;top:calc(var(--top) + (var(--b) + var(--gap))*5 + 2px);display:flex;align-items:center;gap:3px;max-width:46%;min-height:42px;padding:3px 14px 4px 5px;border-radius:99px;background:linear-gradient(#fff,#fff0f5);box-shadow:0 0 0 2px #f3c987,0 5px 14px rgba(120,30,70,.25);color:var(--rose);font:400 14px/1.2 "Mochiy Pop One","Zen Maru Gothic",sans-serif;white-space:nowrap}
 #nameBtn .i3{width:34px;flex:none}#nameBtn span{overflow:hidden;text-overflow:ellipsis}#nameBtn *{pointer-events:none}
+/* きがえの部屋から、変身しないで お城へもどる */
+#toShiro{position:absolute;z-index:2;left:50%;top:calc(var(--top) + 2px);transform:translateX(-50%);display:flex;align-items:center;gap:4px;min-height:46px;padding:3px 16px 4px 7px;border-radius:99px;background:linear-gradient(#fff,#fff0f5);box-shadow:0 0 0 2px #f3c987,0 5px 14px rgba(120,30,70,.25);color:var(--rose);font:400 15px/1.2 "Mochiy Pop One","Zen Maru Gothic",sans-serif;white-space:nowrap}#toShiro .i3{width:36px;flex:none}#toShiro *{pointer-events:none}#toShiro:active{transform:translateX(-50%) scale(.95)}
+.wide #toShiro{left:auto;right:calc(var(--tray) + var(--edge)*1.6);transform:none;min-height:42px}.wide #toShiro:active{transform:scale(.95)}.big:not(.wide) #toShiro{min-height:58px;font-size:19px;padding:4px 22px 5px 10px}.big:not(.wide) #toShiro .i3{width:46px}
 .wide #nameBtn{left:calc(var(--edge) + (var(--b) + var(--gap))*2 + 8px);top:calc(var(--top) + 4px);max-width:30%}
 #app[data-at=castle] #nameBtn{left:50%;top:14px;transform:translateX(-50%);max-width:44%}
 #app:not([data-at=room]):not([data-at=castle]) #nameBtn{display:none}

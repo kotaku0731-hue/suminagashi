@@ -374,11 +374,19 @@
   /* ==== えと ぼたん ==== */
   const tray = $('#cards'); tray.innerHTML = '<button class="card" data-do="wear"></button>'.repeat(6);
   const page = Object.fromEntries(CATS.map(s => [s, 0])), pages = s => Math.ceil(SLOTS[s].length / 6), cards = $$('.card'), again = (e, c) => { e.classList.remove(c); void e.getBoundingClientRect(); e.classList.add(c); };
-  const drawCards = () => { $('#flip').hidden = pages(cat_) < 2; cards.forEach((b, n) => {
+  /* 色えらびの 丸：地の色が どれも白っぽい品は、見わけがつくように 目だつ所の色を出す */
+  const han = (a, b) => `linear-gradient(135deg,${a} 47%,${b} 53%)`, MARU = {
+    'ゆにこーんの どれす': ['conic-gradient(#ff9dbd,#ffd27a,#fff07a,#9be8ae,#8fcdfb,#c3a2f7,#ff9dbd)', han('#ff7fb0', '#9f7be6'), han('#6fe0cb', '#7f9ff2'), han('#ff7f6a', '#ffc252')],
+    'ようせいの どれす': ['#b48cf0', '#ff86ab', '#84e2ab', '#ffb857'], 'しんじゅの どれす': ['#f9bda3', '#9cc8f6', '#b496ee', '#ff8fa6'],
+    'おはなの かごばっぐ': [han('#e8b872', '#ff5d8f'), han('#fff3e2', '#5a86dd'), han('#e8b872', '#ff9d4a'), han('#ffc9d8', '#cf2f66')],
+    'およめさんの べーる': ['#ffffff', '#ffaecb', '#a3cdfa', '#c4a8f5'], 'ゆきの さんぐらす': ['#9fd0fb', '#ffa9c8', '#bfa6f3', '#ffffff'], 'ゆきの けっしょうの くつ': ['#9fd0fb', '#ffa9c8', '#bfa6f3', '#a0e6c6']
+  }, maru = (it, j, q) => (MARU[it.n] || [])[j] || tint(q);
+  const drawPage = () => { const n = pages(cat_), k = page[cat_]; $('#flip').hidden = n < 2; if (n < 2) return; $('#pgN').innerHTML = `<b>${k + 1}</b>/${n}`; $('#pgD').innerHTML = Array.from({ length: n }, (_, i) => `<i${i === k ? ' class="now"' : ''}></i>`).join(''); $('#flip').setAttribute('aria-label', `つぎの ページ（${n}ページの うち ${k + 1}ページめ）`); };   // いま 何ページめか
+  const drawCards = () => { drawPage(); cards.forEach((b, n) => {
     const i = Math.min(page[cat_] * 6, Math.max(0, SLOTS[cat_].length - 6)) + n, it = SLOTS[cat_][i];   // さいごのページも 6つ そろえる
     b.classList.toggle('none', !it); if (!it) { b.dataset.key = ''; return; }
     const k = shadeOf(cat_, i), on = !!cur(cat_) && cur(cat_)[0] === i, no = shut_(cat_, i), key = [cat_, i, k, no].join(); b.dataset.arg = i; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', no ? 'まだ みつけていない たからもの' : it.n); b.classList.toggle('shut', no); b.classList.toggle('lim', !!it.heya && !no);
-    if (b.dataset.key !== key) { b.dataset.key = key; b.innerHTML = UI.pic(cat_, i, no ? 0 : k) + (no ? '<b class="q kana">？</b>' : cat_ === 'eye' ? '' : `<span class="dots${colsOf(cat_, i).length > 6 ? ' many' : ''}">${colsOf(cat_, i).map((q, j) => `<i style="background:${tint(q)}"${j === k ? ' class="now"' : ''}></i>`).join('')}</span>`); b.classList.toggle('me', cat_ === 'eye'); }
+    if (b.dataset.key !== key) { b.dataset.key = key; b.innerHTML = UI.pic(cat_, i, no ? 0 : k) + (no ? '<b class="q kana">？</b>' : cat_ === 'eye' ? '' : `<span class="dots${colsOf(cat_, i).length > 6 ? ' many' : ''}">${colsOf(cat_, i).map((q, j) => `<i style="background:${maru(it, j, q)}"${j === k ? ' class="now"' : ''}></i>`).join('')}</span>`); b.classList.toggle('me', cat_ === 'eye'); }
   }); };
   const bubbles = Object.fromEntries($$('.cat').map(b => { b.setAttribute('aria-label', KANA[b.dataset.arg]); return [b.dataset.arg, b]; }));
   const drawCats = () => { $('#offBtn').hidden = !(FREE.includes(cat_) && look[cat_]); CATS.forEach(s => { const v = cur(s), key = String(v), b = bubbles[s]; b.setAttribute('aria-pressed', s === cat_); b.dataset.s = s; if (b.dataset.key !== key) { b.dataset.key = key; b.innerHTML = `<span class="ic"${v ? '' : ' style="opacity:.32"'}>${UI.pic(s, ...(v || [0, 0]))}</span><span class="lab">${KANA[s]}</span>`; } }); };
@@ -544,7 +552,7 @@
   /* ==== さわったとき ==== */
   const DO = {
     wear: (a, b) => wear(cat_, +a, b), cat: a => { openCat(a); closeUp(a); again(bubbles[a], 'on'); sound(() => { Snd.pop(); say(KANA[a]); }); },
-    off: () => takeOff(cat_), name: () => openName(), flip: () => { page[cat_] = (page[cat_] + 1) % pages(cat_); drawCards(); again(tray, 'turn'); sound(Snd.pop); }, henshin: () => { tally(); henshin('castle'); }, album: () => go('album'), room: () => go('room'), castle: () => go('castle'), photo,
+    off: () => takeOff(cat_), name: () => openName(), flip: () => { page[cat_] = (page[cat_] + 1) % pages(cat_); drawCards(); again(tray, 'turn'); again($('#pgN'), 'pop'); sound(Snd.pop); }, henshin: () => { tally(); henshin('castle'); }, album: () => go('album'), room: () => go('room'), castle: () => go('castle'), photo,
     erabu: (a, b) => { if (ans !== null) return; ans = +a; again(b, 'on'); sound(Snd.pop); },
     spot: (a, b) => { const q = world.list && world.list[+a]; if (!q) return; again(b, 'on'); sound(Snd.pop); runSpot(q); },
     map: () => { const m = $('#map'); m.hidden = !m.hidden; app.dataset.at = m.hidden ? 'castle' : 'map'; sound(Snd.pop); if (!m.hidden) { drawMap(); say('どこにいく？'); } }, visit: a => { $('#map').hidden = true; app.dataset.at = 'castle'; if (+a === place) { sound(Snd.pop); return; } say(ROOM[+a].v); toRoom(+a); }, oriru: (a, b) => { if (!me.drive || me.oriru) return; me.oriru = true; again(b, 'on'); sound(Snd.pop); },
@@ -645,7 +653,7 @@
     if (booted) return; booted = true; if (d && d.look) { look = cleanLook(d.look); if (CATS.includes(d.cat)) cat_ = d.cat; place = int(d.place, ROOM.length); }
     try { await ohStart(p => { $('#loadBar').style.width = 60 + 22 * p + '%'; }, look.hair[0]); } catch (e) { console.error(e); $('#loadText').textContent = '読み込めませんでした。通信を確かめて、もう一度開いてください。'; return; }
     try { setup(); } catch (e) { console.error(e); location.replace('ehon.html'); return; }   // 3Dが使えない端末では、絵本版で遊ぶ
-    Snd.set(set.sound); Snd.setBgm(set.music); drawName(); setTimeout(async () => { await extra('voice'); await extra('music'); if (unlocked) tune(); if (set.name) names(); }, 300); $('#henshinBtn').innerHTML = UI.ic('wand') + '<span class="lab">へんしん！</span>'; $('#jumpBtn').innerHTML = UI.ic('usagi') + '<span class="lab">じゃんぷ</span>'; $('#oriruBtn').innerHTML = UI.ic('basha') + '<span class="lab">おりる</span>'; $('#toRoom').innerHTML = UI.ic('room') + '<span class="lab">おへや</span>'; $('#shutter').innerHTML = UI.ic('camera') + '<span class="lab">しゃしん</span>'; $('#mapBtn').innerHTML = UI.ic('castle') + '<span class="lab">おしろ</span>'; $('#album .back').innerHTML = UI.ic('room'); $('#map .back').innerHTML = UI.arrow; $('#turnBtn').innerHTML = UI.ic('turn');
+    Snd.set(set.sound); Snd.setBgm(set.music); drawName(); setTimeout(async () => { await extra('voice'); await extra('music'); if (unlocked) tune(); if (set.name) names(); }, 300); $('#henshinBtn').innerHTML = UI.ic('wand') + '<span class="lab">へんしん！</span>'; $('#jumpBtn').innerHTML = UI.ic('usagi') + '<span class="lab">じゃんぷ</span>'; $('#oriruBtn').innerHTML = UI.ic('basha') + '<span class="lab">おりる</span>'; $('#toRoom').innerHTML = UI.ic('room') + '<span class="lab">おへや</span>'; $('#shutter').innerHTML = UI.ic('camera') + '<span class="lab">しゃしん</span>'; $('#mapBtn').innerHTML = UI.ic('castle') + '<span class="lab">おしろ</span>'; $('#toShiro').innerHTML = UI.ic('castle') + '<span>おしろへ</span>'; $('#album .back').innerHTML = UI.ic('room'); $('#map .back').innerHTML = UI.arrow; $('#turnBtn').innerHTML = UI.ic('turn');
     layout(); if (window.ResizeObserver) new ResizeObserver(turned).observe(document.documentElement); ['resize', 'orientationchange'].forEach(n => window.addEventListener(n, turned));
     quality(); drawFrame(); drawCards(); drawCats(); const s = left() <= 0 ? 'sleep' : d && ['castle', 'album', 'room'].includes(d.scene) ? d.scene : 'room'; asleep = s === 'sleep';
     const bar = $('#loadBar'); let pc = 82; const creep = setInterval(() => { bar.style.width = (pc += (97 - pc) * .06) + '%'; }, 120);
