@@ -236,3 +236,5 @@ svg{display:block}
 .choosing .round.bl,.choosing .round.jump,.choosing .round.br,.choosing #turnBtn{opacity:0;pointer-events:none}
 .wide #erabu{left:54%;right:2%;bottom:auto;top:50%;margin-top:clamp(-92px,calc(-17*var(--vh)),-60px)}.wide #erabu button>i{width:clamp(96px,calc(30*var(--vh)),150px)}.wide #erabu span{font-size:clamp(15px,calc(2.3*var(--vw)),22px)}
 .acting #roomName{display:none}
+/* 馬車 */
+.round.jump.oriru{display:none}.noru .round.jump{display:none}.noru .round.jump.oriru{display:grid;opacity:1;background:radial-gradient(circle at 34% 22%,#fff 0,#ffd9e6 46%,#ff9dbd 100%)}.noru .round.tl,.noru .round.tr,.noru .round.bl{opacity:1}.tabi #spots,.tabi #nameBtn,.tabi .round,.tabi #turnBtn,.tabi #roomName,.tabi #bag{opacity:0!important;pointer-events:none}
