@@ -108,7 +108,7 @@
   const smile = (s = 1.5) => { me.happy = Math.max(me.happy, s); }, spin = () => { if (Math.abs(me.spin) < 2) { me.spin = TAU; hime.kick(2.4); } }, hop = () => { me.hop = 1; hime.kick(2); };
   const flashes = {};
   const toneOf = s => { const v = cur(s), c = v ? tint(colsOf(s, v[0])[v[1]]) : '#ffb3cd'; const h = {}; new T.Color(c).getHSL(h, T.SRGBColorSpace); return new T.Color().setHSL(h.s < .12 ? .93 : h.h, Math.max(.75, h.s), .84, T.SRGBColorSpace); };   // 暗い色の品でも、光は明るく
-  const pops = dt => { for (const k of Object.keys(flashes)) { const a = flashes[k] += dt, u = hime.fx[k], p = cl01(a / .8), o = hime.part[k]; u.uGlow.value = 1 - step(.12, .9, p); const b = 1 + 2.4 * (p - 1) ** 3 + 1.4 * (p - 1) ** 2; if (k === 'dress') u.uBloom.value = mix(.6, 1, b); if (k === 'hand' && o) o.scale.setScalar(Math.max(.05, b)); if (p >= 1) { delete flashes[k]; u.uGlow.value = 0; u.uBloom.value = 1; } } };
+  const pops = dt => { goTick(dt); for (const k of Object.keys(flashes)) { const a = flashes[k] += dt, u = hime.fx[k], p = cl01(a / .8), o = hime.part[k]; u.uGlow.value = 1 - step(.12, .9, p); const b = 1 + 2.4 * (p - 1) ** 3 + 1.4 * (p - 1) ** 2; if (k === 'dress') u.uBloom.value = mix(.6, 1, b); if (k === 'hand' && o) o.scale.setScalar(Math.max(.05, b)); if (p >= 1) { delete flashes[k]; u.uGlow.value = 0; u.uBloom.value = 1; } } };
   const flashSlot = s => { flashes[s] = 0; hime.fx[s].uTone.value.copy(toneOf(s)); hime.fx[s].uGlow.value = 1; };
   let pend = 0; const dress3 = () => { pend = 0; hime.set(look); if (world && world.kagami) world.kagami.userData.pop.value = 1; neko.userData.ribbon(ribbonOf(DRESS[look.dress[0]].cols[look.dress[1]])); }, flush = () => { if (pend) { clearTimeout(pend); dress3(); } };
   const Y = { dress: [1, 11, 6.2, 2.4], hair: [19, 10, 4.4, 5], head: [17, 20, 3.4, 2.2], neck: [10.6, 12.8, 2.4, 1.7], shoes: [0, 3, 2.4, 2], hand: [8.6, 12.4, 5, 4], megane: [12.6, 16, 3.6, 3.2] };
@@ -380,6 +380,7 @@
   const han = (a, b) => `linear-gradient(135deg,${a} 47%,${b} 53%)`, MARU = {
     'ゆにこーんの どれす': ['conic-gradient(#ff9dbd,#ffd27a,#fff07a,#9be8ae,#8fcdfb,#c3a2f7,#ff9dbd)', han('#ff7fb0', '#9f7be6'), han('#6fe0cb', '#7f9ff2'), han('#ff7f6a', '#ffc252')],
     'ようせいの どれす': ['#b48cf0', '#ff86ab', '#84e2ab', '#ffb857'], 'しんじゅの どれす': ['#f9bda3', '#9cc8f6', '#b496ee', '#ff8fa6'],
+    ...Object.fromEntries(['きらきら ひろいん', 'ひろいんの ぶーつ', 'ひろいんの りぼん'].map(n => [n, [, , , , , , han('#ffffff', '#ffd25a'), han('#2b2236', '#ffce4f')]])),   // 白と黒は 金をそえて、特別な色だと わかるように
     'おはなの かごばっぐ': [han('#e8b872', '#ff5d8f'), han('#fff3e2', '#5a86dd'), han('#e8b872', '#ff9d4a'), han('#ffc9d8', '#cf2f66')],
     'およめさんの べーる': ['#ffffff', '#ffaecb', '#a3cdfa', '#c4a8f5'], 'ゆきの さんぐらす': ['#9fd0fb', '#ffa9c8', '#bfa6f3', '#ffffff'], 'ゆきの けっしょうの くつ': ['#9fd0fb', '#ffa9c8', '#bfa6f3', '#a0e6c6']
   }, maru = (it, j, q) => (MARU[it.n] || [])[j] || tint(q);
@@ -402,11 +403,14 @@
   const takeOff = s => { if (!FREE.includes(s) || !look[s]) return; lastOn[s] = look[s]; look[s] = null; sound(Snd.off); spark(at3(s), 14, { v: 5, size: [.3, .8] }); flush(); dress3(); drawCards(); drawCats(); plate(KANA[s]); save(); };
   /* ヒロインの衣装：えらぶと、ブーツと かみかざりも 同じ色で そろう。ほかの服にすると、前の くつと かみかざりに もどる */
   const maeno = {}, soroe = (i, k, same) => ['shoes', 'head'].filter(s => { const on = look[s] && look[s][0] === HIRO[s]; if (i === HIRO.dress) { if (same && !on) return false; if (!on) maeno[s] = look[s] ? [...look[s]] : null; look[s] = [HIRO[s], k]; shades[s][HIRO[s]] = k; return true; } if (!on || maeno[s] === undefined) return false; look[s] = maeno[s]; return true; });
+  /* 白と黒の特別な衣装：着たときに 光の輪と 羽ばたき、着ているあいだは 金の粒が ただよう */
+  const GOC = ['#ffe9a8', '#ffffff', '#ffd0ee'], tokubetsu = () => { hime.haneV = 1; const p = hime.g.position; kira.ribbons.u.uOrg.value.copy(p); kira.ribbons.run({ y: [0, 17], r: [7, 4, 2], d: 1.1, turn: 2.4, w: 1.0 }); spark(V(0, 9, 0).add(p), 70, { v: 10, up: 4, wide: [4, 6, 4], kinds: [6, 0, 2], cols: GOC, size: [.4, 1.2], life: [.9, 1.9] }); smile(2.4); };
+  const goTick = dt => { const c = DRESS[look.dress[0]].cols[look.dress[1]]; if (!c || !c.go || !hime.part.dress || moving || Math.random() > dt * 5) return; const a = Math.random() * TAU, r = 2.5 + Math.random() * 4; spark(V(Math.sin(a) * r, 2 + Math.random() * 11, Math.cos(a) * r).add(hime.g.position), 1, { kinds: [6, 0, 2], cols: GOC, v: .8, up: 1.0, g: -.4, size: [.25, .7], life: [1, 2] }); };
   const wear = (slot, i, b) => {
     if (slot === 'eye') return eyeTo(i, b);
     if (shut_(slot, i)) { if (b) again(b, 'on'); plate('おしろで さがしてね'); sound(() => { Snd.soft(.3); say('おしろで、さがしてね！'); }); return; }
     const same = look[slot] && look[slot][0] === i; let k = shadeOf(slot, i); if (same) k = (k + 1) % colsOf(slot, i).length; if (slot !== 'hair') shades[slot][i] = k; look[slot] = [i, k]; const mo = slot === 'dress' ? soroe(i, k, same) : [];
-    drawCards(); drawCats(); if (b) again(b, 'on'); const it = SLOTS[slot][i]; plate(it.n); closeUp(slot); change(slot); mo.forEach(s => { flashSlot(s); spark(at3(s), 12, { v: 5, size: [.3, .8] }); }); sound(() => { Snd.wear(slot, k); if (!same) say(it.v); }); save();
+    drawCards(); drawCats(); if (b) again(b, 'on'); const it = SLOTS[slot][i]; plate(it.n); closeUp(slot); change(slot); mo.forEach(s => { flashSlot(s); spark(at3(s), 12, { v: 5, size: [.3, .8] }); }); sound(() => { Snd.wear(slot, k); if (it.cols && it.cols[k] && it.cols[k].go && (slot === 'dress' || !same)) { Snd.fan(); say(slot === 'dress' ? 'とくべつな、ドレスだよ！' : it.v); } else if (!same) say(it.v); }); if (slot === 'dress' && it.cols[k].go) tokubetsu(); save();
   };
   const openCat = s => { cat_ = s; page[s] = cur(s) ? Math.floor(LINE[s].indexOf(cur(s)[0]) / 6) : 0; drawCards(); drawCats(); plate(cur(s) ? SLOTS[s][cur(s)[0]].n : KANA[s]); }, lastOn = {};
   const touchBody = s => {

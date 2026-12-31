@@ -43,9 +43,10 @@ class Hime {
     this.look = JSON.parse(JSON.stringify(L));
   }
   /* 布と髪のゆれ：からだの動きに、ばねのように遅れてついてくる */
-  kick(v) { this.fv = (this.fv || 0) + v * .2; }
+  kick(v) { this.haneV = Math.max(this.haneV || 0, Math.min(1, v * .3)); this.fv = (this.fv || 0) + v * .2; }
   sim(dt, t) {
     this.face.sim(dt); this.arms.tick(dt, this.g);
+    { const h = this.part.dress && this.part.dress.userData.hane; if (h) { const o = this.haneK === undefined ? 1 : this.haneK, w = this.sitTo > .1 || this.haneOff ? .42 : 1; this.haneK = o + (w - o) * Math.min(1, dt * 5); this.haneT = (this.haneT || 0) + dt * (2.1 + 9 * (this.haneV || 0)); this.haneV = (this.haneV || 0) * Math.exp(-1.3 * dt); h.forEach(q => { const e = q.userData.hane, k = this.haneK; q.scale.set(k, k, k); q.rotation.set(0, e * (.10 + (.09 + .34 * Math.min(1, this.haneV)) * Math.sin(this.haneT) + .75 * (1 - k)), e * .05 * Math.sin(this.haneT * .5)); }); } }   /* 羽：ゆっくり はばたく。すわると たたむ */
     { const m = this.move, a = m.uSit.value, d = this.sitTo - a; m.uYaw.value = this.g.rotation.y; if (Math.abs(d) > .001) m.uSit.value = a + d * Math.min(1, dt * 7); else m.uSit.value = this.sitTo; m.uStr.value += (this.strTo - m.uStr.value) * Math.min(1, dt * 8); const on = m.uSit.value < .4; if (on !== this.shade) { this.shade = on; ['dress', 'body', 'shoes'].forEach(k => { const o = this.part[k]; if (o) o.traverse(x => { if (x.userData.cs === undefined) x.userData.cs = x.castShadow; x.castShadow = on && x.userData.cs; }); }); } }
     const g = this.g, m = this.move; if (!this.was) this.was = { y: g.rotation.y, p: g.position.clone() }; if (this.tv === undefined) Object.assign(this, { tv: 0, fv: this.fv || 0, sx: 0, sz: 0 });
     let w = g.rotation.y - this.was.y; w = (((w + PI) % TAU + TAU) % TAU - PI) / dt; const v = g.position.clone().sub(this.was.p).divideScalar(dt), jump = v.length() > 70; if (jump) v.set(0, 0, 0); this.was.y = g.rotation.y; this.was.p.copy(g.position);
