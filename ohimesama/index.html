@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700&display=swap">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <div id="app" data-sky="0">
@@ -116,10 +116,10 @@
     </div>
   </div>
 </div>
-<script>self.VER = '?v=1'; {
-  const files = ['three.min', 'core3', 'fx', 'list', 'kao', 'hime', 'ude', 'real', 'chibi', 'dress3', 'kazari3', 'deluxe', 'hito', 'komono', 'kira', 'henshin', 'heya', 'post', 'asobi', 'icons', 'sound', 'ohime', 'app'], bar = document.getElementById('loadBar'); let n = 0;
+<script>self.VER = '?v=2'; {
+  const files = ['three.min', 'core3', 'fx', 'list', 'kao', 'hime', 'ude', 'real', 'chibi', 'dress3', 'kazari3', 'deluxe', 'hito', 'komono', 'kira', 'henshin', 'heya', 'post', 'asobi', 'icons', 'sound', 'ohime', 'dobutsu', 'app'], bar = document.getElementById('loadBar'); let n = 0;
   files.forEach(f => { const s = document.createElement('script'); s.src = f + '.js' + VER; s.async = false; s.onload = () => { bar.style.width = ++n / files.length * 60 + '%'; }; s.onerror = () => { document.getElementById('loadText').textContent = '読み込めませんでした。通信を確かめて、もう一度開いてください。'; }; document.body.append(s); });
-  ['dress', 'hair', 'head', 'neck', 'shoes', 'hand'].forEach(k => { new Image().src = `tray-${k}.webp`; }); new Image().src = 'icons.webp';
+  ['dress', 'hair', 'head', 'neck', 'shoes', 'hand'].forEach(k => { new Image().src = `tray-${k}.webp`; }); new Image().src = 'icons.webp'; new Image().src = 'icons2.webp';
 }</script>
 </body>
 </html>
