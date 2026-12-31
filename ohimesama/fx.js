@@ -5,7 +5,7 @@
    uGlow=光になる強さ / uWave=境目をらせんに傾ける高さ / uOrg=足もとの位置
    布と髪の動き：uHang=[ゆれ始める高さ, 1/長さ, ゆれやすさ] / uSway=流れる向き / uTwirl=回ったときの遅れ / uFlare=すその広がり / uBloom=花がひらくような開き具合
    ========================================================== */
-const swing = () => ({ uSway: { value: new T.Vector2() }, uTwirl: { value: 0 }, uFlare: { value: 0 }, uSit: { value: 0 }, uStr: { value: 0 }, uYaw: { value: 0 } });
+const swing = () => ({ uSway: { value: new T.Vector2() }, uTwirl: { value: 0 }, uFlare: { value: 0 }, uSit: { value: 0 }, uStr: { value: 0 }, uYaw: { value: 0 }, uLim: { value: new Float32Array(16).fill(99) } });   /* uLim＝まわり16方向の、物までの近さ。ドレスのすそが 家具や動物に めりこまないように、布をおさえる */
 /* すわる：腰から下を、もも（前へ）→ ひざ → すね（下へ）と まげる。uSit=0〜1、uSitK=まげる部品だけ1 */
 const SITGLSL = `float sitT( float s ) { return 1.36 * smoothstep( 0., 1.7, s ) * ( 1. - mix( .90, .04, uStr ) * smoothstep( 3.3, 5.1, s ) ); }`;   // uStr=1：ひざを のばして すわる（そり・すべり台・敷物）
 const fxSet = (org = { value: V() }, clay = '#ead9d1', move = null, hang = null) => ({ ...(move ? { ...move, uHang: { value: hang || V(0, 0, 0) }, uBloom: { value: 1 }, uSitK: { value: 0 }, uArm: move.uArm || (swing.arm = swing.arm || { value: Array.from({ length: 6 }, () => new T.Matrix4()) }) } : {}), uCut: { value: 999 }, uFrom: { value: -999 }, uInk: { value: 999 }, uGlow: { value: 0 }, uWave: { value: 0 }, uTone: { value: new T.Color('#ffc4dc') }, uClay: { value: new T.Color(clay) }, uOrg: org });
@@ -16,7 +16,7 @@ function fxOn(m, u, { ink = false, front = 0 } = {}) {
     const v = (a, b) => { s.vertexShader = s.vertexShader.replace(a, a + '\n' + b); }, f = (a, b) => { s.fragmentShader = s.fragmentShader.replace(a, a + '\n' + b); };
     v('#include <common>', 'varying vec3 vFx;');
     if (u.uHang) {
-      v('#include <common>', `uniform vec3 uHang; uniform vec2 uSway; uniform float uTwirl, uFlare, uBloom, uSit, uSitK, uStr, uYaw; uniform vec3 uOrg; ${SITGLSL} attribute vec4 aArm; uniform mat4 uArm[ 6 ];
+      v('#include <common>', `uniform vec3 uHang; uniform vec2 uSway; uniform float uTwirl, uFlare, uBloom, uSit, uSitK, uStr, uYaw, uLim[ 16 ]; uniform vec3 uOrg; ${SITGLSL} attribute vec4 aArm; uniform mat4 uArm[ 6 ];
       mat4 armM( vec4 a ) { int i = a.x > 0. ? 0 : 3; return ( ( uArm[ i + 2 ] * a.w + uArm[ i + 1 ] * ( 1. - a.w ) ) * a.z + uArm[ i ] * ( 1. - a.z ) ) * a.y + mat4( 1. ) * ( 1. - a.y ); }`);
       v('#include <normal_vertex>', `
       #ifndef FLAT_SHADED
@@ -35,7 +35,9 @@ function fxOn(m, u, { ink = false, front = 0 } = {}) {
       else if ( uSit * uSitK > .001 ) { vec3 d = wq.xyz - uOrg; float c = cos( uYaw ), s_ = sin( uYaw ); vec3 p = vec3( d.x * c - d.z * s_, d.y, d.x * s_ + d.z * c ); float s = max( 0., 8.7 - p.y ), y = 0., z = 0.; if ( s > 0. ) { for ( int i = 0; i < 10; i ++ ) { float t = uSit * sitT( ( float( i ) + .5 ) * s * .1 ); y -= cos( t ) * s * .1; z += sin( t ) * s * .1; }
         float th = uSit * sitT( s ), w = min( 1., th / 1.15 ), f = p.z * ( p.z > 0. ? mix( 1., .42, w ) : mix( 1., .26, w ) ) * mix( 1., .60, uSit * smoothstep( 3.4, 5.2, s ) ); p = vec3( p.x * mix( 1., .90, w ), 8.7 + y + f * sin( th ), z + f * cos( th ) ); wq.xyz = uOrg + vec3( p.x * c + p.z * s_, p.y, p.z * c - p.x * s_ ); } }
       if ( uHang.y > 0. ) { vec3 d = wq.xyz - uOrg; float h = clamp( ( uHang.x - d.y ) * uHang.y, 0., 1.3 ), k = h * h * uHang.z, a = uTwirl * h * uHang.z;
-        d.xz = mat2( cos( a ), sin( a ), - sin( a ), cos( a ) ) * d.xz * ( 1. + uFlare * k ) * mix( 1., uBloom, min( 1., h * 1.8 ) ) + uSway * k; d.y += uFlare * k * 1.5; wq.xyz = uOrg + d; }
+        d.xz = mat2( cos( a ), sin( a ), - sin( a ), cos( a ) ) * d.xz * ( 1. + uFlare * k ) * mix( 1., uBloom, min( 1., h * 1.8 ) ) + uSway * k; d.y += uFlare * k * 1.5;
+        if ( uHang.z > .9 ) { float r = length( d.xz ), hh = smoothstep( 11., 8., d.y ); if ( r > 1.4 && hh > 0. ) { float g_ = mod( atan( d.x, d.z ) * 2.5464791 + 16., 16. ); int i0 = int( g_ ), i1 = ( i0 + 1 ) % 16; float L = max( 1.75, mix( uLim[ i0 ], uLim[ i1 ], fract( g_ ) ) ), s0 = L * .74; if ( r > s0 ) { float q = s0 + ( L - s0 ) * ( 1. - exp( - ( r - s0 ) / ( L - s0 ) ) ); d.xz *= mix( 1., q / r, hh ); d.y += ( r - q ) * .10 * hh; } } }
+        wq.xyz = uOrg + d; }
       vFx = wq.xyz; mvPosition = viewMatrix * wq; gl_Position = projectionMatrix * mvPosition;`);
     } else v('#include <project_vertex>', `{ vec4 q = vec4( transformed, 1. );
       #ifdef USE_INSTANCING
