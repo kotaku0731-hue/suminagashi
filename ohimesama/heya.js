@@ -95,7 +95,7 @@ const ROOMF = `#include <common>
     /* お姫さまの手前にかぶさる物は、すける（vS がマイナスの物＝街灯は、根もとから） */
     if ( uSee.w > 0. ) { vec2 sa = cameraPosition.xz, ab = uSee.xz - sa; float L = length( ab ), t = dot( vW.xz - sa, ab ) / ( L * L ), left = ( 1. - t ) * L, d = length( vW.xz - sa - ab * t ), kn = 0.;
       #ifndef GLITTER   // カメラのすぐ前を よこぎる柱や木は、はじめから すかす（歩くたびに 画面が さえぎられて ちらつかないように）
-        kn = smoothstep( .62, .46, t ) * smoothstep( 27., 20., d ) * smoothstep( 3.2, 4.6, vW.y - uSee.y );
+        kn = smoothstep( .57, .49, t ) * smoothstep( 27., 20., d ) * smoothstep( 6.4, 8.0, vW.y - uSee.y );
       #endif
       if ( t > .02 && left > ( vS < -.2 ? 2.4 : 14. ) ) {
       float r = 4.7 * t + .7, hi = mix( cameraPosition.y, uSee.y + 20., t ), lo = vS < -.2 ? uSee.y + .2 : max( uSee.y + .6, mix( cameraPosition.y, uSee.y + 1.5, t ) );

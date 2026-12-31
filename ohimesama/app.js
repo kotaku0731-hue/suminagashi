@@ -234,6 +234,7 @@
   const pet = { x: 0, z: 0, f: 0, ph: 0 };
   const castleShot = () => {
     if (shot) { const b = shot.base || hime.g.position; return see(shot.w, shot.h, b.x + shot.x, (shot.base ? shot.base.y : me.hold ? b.y : me.by) + shot.y, b.z + shot.z, shot.yaw, shot.pit); }
+    if (me.sit && me.sit.view && !me.rise) { const [w, h, y, yaw, pit] = me.sit.view, b = hime.g.position; return see(cam.aspect > 1 ? w * 1.4 : w, h, b.x, b.y + y, b.z, yaw, pit); }   // すわる場所に合わせた 見る向き
     const wide = cam.aspect > 1, u = world.u, far = me.far = (me.far || 0) + ((me.v > 30 ? 1 : 0) - (me.far || 0)) * .03, big = u.info.p ? 1.1 + .20 * far : 1, w = (wide ? 50 : 26) * big, h = (wide ? 32 : 43) * big, lim = Math.max(6, (u.info.R ? u.info.R[0] : u.X) - (wide ? 20 : 8)); return see(w, h, Math.max(-lim, Math.min(lim, me.x)), me.by + (wide ? 11.2 : 11.6), me.z - 2, 0, u.info.outdoor ? .25 : .2);
   };
   const tickCastle = (dt, t) => {
@@ -400,7 +401,7 @@
   const render3 = still => {
     if (world.dir) { const g = hime.g.position; HEYA.see.value.set(g.x, g.y, g.z, world.kind === 'castle' && !me.sit ? 1 : 0); }
     const k = world.kind, u = world.u, F = u && u.floor, wide = cam.aspect > 1; if (world.dir) { lamp(); HEYA.sh.value = keyL.shadow.map.depthTexture; HEYA.shK.value = k === 'sleep' ? 0 : 1; world.flash = Math.max(0, (world.flash || 0) - .03); }
-    if (F && mirror.k.value && k !== 'sleep') { HEYA.refK.value = 0; if (still !== undefined || ugoita() || tick & 1 || refOf !== world) { refOf = world; HEYA.low = mirror.cam;   /* 動いているあいだは、床のうつりこみを 毎コマ描く（とばすと、歩くときに 光と影がチカチカする） */ const q = hime.part, hide = [...F, kira.sparks.o, q.neck, q.ear, q.hand, world.shaft].filter(x => x && x.visible); mirror.update(R, world.s, cam, hide); } HEYA.ref.value = mirror.rt.texture; HEYA.refM.value.copy(mirror.mat.value); HEYA.refK.value = u.info.refK ?? .8; } else HEYA.refK.value = 0;
+    if (F && mirror.k.value && k !== 'sleep') { HEYA.refK.value = 0; if (still !== undefined || ugoita() || tick & 1 || refOf !== world) { refOf = world; HEYA.low = mirror.cam;   /* 動いているあいだは、床のうつりこみを 毎コマ描く（とばすと、歩くときに 光と影がチカチカする） */ const q = hime.part; let hide = [...F, kira.sparks.o, q.neck, q.ear, q.hand, world.shaft]; ['dress', 'body', 'face'].forEach(k => q[k] && q[k].traverse(x => { if (x.isMesh && (x.userData.fine || x.material.metalness > .5)) hide.push(x); })); hide = hide.filter(x => x && x.visible);   /* ぼんやり うつるだけなので、真珠や まつげは はぶいて軽く */ mirror.update(R, world.s, cam, hide); } HEYA.ref.value = mirror.rt.texture; HEYA.refM.value.copy(mirror.mat.value); HEYA.refK.value = u.info.refK ?? .8; } else HEYA.refK.value = 0;
     if (world.sugatami && k === 'castle') { const q = world.sugatami, d = q.position.distanceTo(hime.g.position); q.userData.draw(world.s, world.env2, level < 3 && d < 60); }
     const g = { ...(k === 'castle' ? RG[world.key] : GRADE[k]) }; if (world.flash) { g.ex *= 1 + .12 * Math.min(1, world.flash); g.bloom += .5 * Math.min(1, world.flash); }
     if (world.dim) { g.bloom *= 1 - .5 * world.dim; g.ex *= 1 - .09 * world.dim; }   // ショーのあいだ：まわりは暗く、白いドレスは とばさない
