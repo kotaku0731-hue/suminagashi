@@ -436,5 +436,5 @@ function asobi(A) {
   const extra_ = { tea: [{ k: 'ninjin', at: () => { const p = at('ninjin'); return [p.x, 10, p.z]; }, n: ['ninjin'], go: () => feed('ninjin', 0) }, { k: 'ball', at: () => { const o = N('ani1').position; return [o.x + 6, 12, o.z + 3]; }, live: 1, go: () => fetch_(1) }, treasure('futa', 'chest')] }; extra_.hana = extra_.tea; extra_.hiroma = [extra_.tea[1], treasure('futa', 'chest')]; extra_.ongaku = extra_.hiroma; extra_.machi = extra_.hiroma; extra_.hoshi = extra_.hiroma; extra_.yuki = [extra_.tea[1]];
   const ALL = { tea, hana, hiroma, hoshi, ongaku, yuki, machi };
   for (const [k, P] of Object.entries(ALL)) { P.spots.push(...(extra_[k] || []), ...(P.pets || []).map(([kind, , a_], n) => ({ k: a_ && a_[2] && a_[2].wing ? 'pega' : ICON[kind], live: 1, at: () => { const o = N('ani' + n).position; return [o.x, o.y + TALL[kind], o.z + .5]; }, n: ['ani' + n], go: () => pat(n) }))); }
-  return { ...ALL, petsIn, petTick };
+  return { ...ALL, petsIn, petTick, BUBM, BUBG };
 }

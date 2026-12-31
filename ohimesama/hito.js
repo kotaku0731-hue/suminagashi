@@ -12,8 +12,9 @@ const HEADS = KAO.heads, HEAD_DOWN = KAO.down;   // 頭の大きさと、首へ�
 const HEM = .70, up = y => y < WAIST ? WAIST - (WAIST - y) * HEM : y;
 function hemUp(g) {
   if (g.userData.fin) return g;
+  g.traverse(x => { if (x.userData.unit) x.traverse(c => { if (c !== x) c.userData.inU = true; }); });   // ひとかたまりの飾りは、形をくずさずに 場所だけ動かす
   g.traverse(x => {
-    if (x === g || x.userData.furIn) return; const own = x.position.lengthSq() > 0;
+    if (x === g || x.userData.furIn || x.userData.inU) return; const own = x.position.lengthSq() > 0;
     if (x.isInstancedMesh) { const a = x.instanceMatrix.array; for (let i = 13; i < a.length; i += 16) a[i] = up(a[i]); } else if (own) x.position.y = up(x.position.y);
     else if ((x.isMesh || x.isPoints) && !x.parent.userData.moved) { const p = x.geometry.attributes.position, a = p.array; for (let i = 1; i < a.length; i += 3) a[i] = up(a[i]); p.needsUpdate = true; if (x.isMesh) x.geometry.computeBoundingSphere(); }
     if (own) x.userData.moved = true;
@@ -32,7 +33,7 @@ class Hime {
     if (ch('skin', 'eye', 'hair')) { const f = buildFace(L, this.headM); if (this.face) this.face.dispose(); this.face = f.userData; this.put('face', f); if (this.part.hair) this.face.lit = this.part.hair.userData.lit; }
     if (ch('hair')) { this.put('hair', buildHair(L, ribbonOf(col('dress')), this.headM)); this.face.lit = this.part.hair.userData.lit; } else if (ch('dress')) this.part.hair.userData.ribbon(ribbonOf(col('dress')));
     if (ch('hair', 'skin')) this.part.body.userData.lit(this.part.hair.userData.torso);
-    if (ch('head')) { const h = L.head && ohDress(HEAD3[L.head[0]](col('head')), 'head' + L.head[0]), [k, y] = L.head ? [[.76, 14.95], [.78, 15.06], [.74, 15.08], [1.03, 14.55], [.86, 2.24], [.95, .99]][L.head[0]] : [1, 0]; if (h && y && !h.userData.fin) { h.scale.multiplyScalar(k); h.position.y = y - .41; } this.put('head', h || null, true); }
+    if (ch('head')) { const h = L.head && ohDress(HEAD3[L.head[0]](col('head')), 'head' + L.head[0]), [k, y] = L.head ? [[.76, 14.95], [.78, 15.06], [.74, 15.08], [1.03, 14.55], [.86, 2.24], [.95, .99]][L.head[0]] || [1, 0] : [1, 0]; if (h && y && !h.userData.fin) { h.scale.multiplyScalar(k); h.position.y = y - .41; } this.put('head', h || null, true); }
     if (ch('neck', 'dress')) { neckFit(this.part.dress); const n = L.neck && NECK3[L.neck[0]](col('neck')); if (n) { n.n.add(wristlet(col('neck'), L.neck[0])); ohDress(n.n, 'neck' + L.neck[0]); } this.put('neck', n ? n.n : null); if (n) { const e = [1, -1].map(s => { const x = s > 0 ? n.e : n.e.clone(); x.position.set(s * .815, HEAD_Y - .60, .05); x.scale.multiplyScalar(.42); x.traverse(q => { if (q.geometry && !q.geometry.attributes.k_lit) { if (KEEP.has(q.geometry)) q.geometry = q.geometry.clone(); litConst(q.geometry, 232); } }); return x; }); this.put('ear', G(e), true); this.part.ear.traverse(x => { x.userData.hit = 'neck'; }); } else this.put('ear', null); }
     if (ch('shoes', 'skin')) { (this.shoes || []).forEach(x => { x.removeFromParent(); sweep(x); }); this.shoes = [1, -1].map((s, i) => { const x = ohDress(SHOES3[L.shoes[0]](col('shoes'), SKIN[L.skin]), 'shoes' + L.shoes[0]); x.position.set(0, -8, -.05); x.rotation.y = s * .2; x.scale.setScalar(1.4); x.traverse(y => { y.userData.hit = 'shoes'; }); this.paint(x, 'shoes'); this.legs[i].children[1].visible = false; this.legs[i].add(x); return x; }); }
     if (ch('megane')) this.put('megane', L.megane ? ohDress(MEGANE3[L.megane[0]](col('megane')), 'megane' + L.megane[0]) : null, true);

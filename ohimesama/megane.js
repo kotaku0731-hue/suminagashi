@@ -27,7 +27,7 @@ const MEGANE3 = (() => {
   const hoka = (f, r, mat, { hx = 0, hy = .20, by = .12, pad = true, tip = mat } = {}) => { const L = [], [x0] = f(0), H = x0 + hx; [1, -1].forEach(e => { const p = MEG.at(e * (MEG.cx + H), MEG.cy + hy); L.push(strand([p, V(e * 2.10, MEG.cy + hy + .04, 1.42), V(e * 2.40, MEG.cy + hy + .02, .72), V(e * 2.66, MEG.cy + hy - .05, -.05), V(e * 2.74, MEG.cy + hy - .38, -.62)], t => r * (1.05 - .15 * t), t => r * (1.05 - .15 * t), { seg: 30, rad: 8 }), at(ball(r * 1.7, 10, 8), ...p.toArray())); }); const [xi] = f(.5), s = MEG.cx + xi; L.push(strand([MEG.at(-s, MEG.cy + by), MEG.at(-s * .45, MEG.cy + by + .10, .05), MEG.at(s * .45, MEG.cy + by + .10, .05), MEG.at(s, MEG.cy + by)], () => r, () => r, { seg: 16, rad: 8 })); return M(merge(L), mat); };
   const two = f => merge([1, -1].map(f)), kin = c => ohMetal(c), iro = (c, o) => shine(c, { rough: .22, ...o }), out = (...L) => { const g = G(...L); g.traverse(x => { if (x.geometry && !x.isInstancedMesh) litConst(x.geometry, 236); x.castShadow = false; if (x.material && x.material.transparent) x.renderOrder = 4;   /* 顔に線のような影が 落ちないように */ }); return onHead3(g); };
   const len_ = (f, m) => M(two(e => lens(f, e)), m, { cast: false }), rim = (f, r, m, k = 1, n = 72) => M(two(e => tube(line(f, e, n, k), r)), m), dots = (f, L, m, k = 1.0, up = .05) => many(ball(1, 12, 10), m, [1, -1].flatMap(e => L.map(([t, s]) => { const [x, y] = f(t); return [MEG.at(e * (MEG.cx + x * k), MEG.cy + y * k, up), V(0, 0, 1), s]; })));
-  return [
+  const LIST = [
     k => { const f = maru(.80, .80), m = kin(k.g), w = k.p ? iro(k.p) : m; return out(rim(f, k.p ? .062 : .046, w), len_(f, glass([k.l], .05, .02)), hoka(f, .042, m, { hx: .02 }), dots(f, [[.055, .062]], ohPearl(), 1.06)); },
     k => { const f = heart(.86), m = iro(k.a); return out(rim(f, .078, m, 1, 96), len_(f, glass([k.l], .34, .16)), hoka(maru(.84, .8), .05, m, { hy: .30, by: .26 }), dots(f, [[.13, .055], [.87, .055]], kin(k.g), 1.0, .08)); },
     k => { const f = star(.86), m = kin(k.g); return out(rim(f, .062, m, 1, 100), len_(f, glass([k.l, k.m], .56, .26)), hoka(maru(.78, .8), .045, m, { hy: .28, by: .24 }), dots(f, [0, .2, .4, .6, .8].map(t => [t, .062]), ohPearl(), 1.02)); },
@@ -38,7 +38,7 @@ const MEGANE3 = (() => {
       return out(rim(f, .088, m), M(mimi(1, .13), m), M(mimi(.60, .21), p), len_(f, glass([k.l], .05, .02)), hoka(f, .056, m, { hx: .02 }), dots(f, [[.045, .05]], kin(k.g), 1.04, .08)); },
     k => { const f = maru(.84, .74, 3.4), m = iro(k.a, { rough: .24 }), b = bowOf(k.b); return out(rim(f, .080, m), len_(f, glass([k.l], .05, .02)), hoka(f, .054, m, { hx: .02 }), G([1, -1].map(e => { const o = MEG.at(e * (MEG.cx + .80), MEG.cy + .62, .10), x = M(bowGeo(.52, 0), b); x.position.copy(o); x.rotation.set(-.05, e * .32, -e * .42); return x; })), many(ball(1, 12, 10), ohPearl(), [1, -1].map(e => [MEG.at(e * (MEG.cx + .80), MEG.cy + .62, .26), V(0, 0, 1), .06]))); },
     k => { const f = maru(.90, .82, 2.2), m = iro(k.a, { rough: .16 }); return out(rim(f, .092, m), len_(f, glass(k.r, .58, .30)), hoka(f, .060, m, { hx: .02, hy: .22 }), dots(f, [[.05, .052], [.45, .04]], kin(k.g), 1.04, .09)); }
-  ];
+  ]; LIST.kit = { maru, rim, len_, glass, hoka, dots, out }; return LIST;
 })();
 SLOTS.megane = MEGANE; MEGANE.forEach((_, i) => { OH.d['kmegane' + i] = []; });
 /* 目のいろ：選ぶ絵の ならび（番号は EYES と同じ） */
