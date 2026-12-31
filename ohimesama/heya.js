@@ -198,7 +198,7 @@ async function loadHeya(R, name) {
     b.computeBoundingBox(); b.computeBoundingSphere(); const x = new T.Mesh(b, m); x.position.set(...p.lo); x.scale.setScalar(p.sc); if (p.kind === 'lm') x.userData.lm = true; node(p.node).add(x); if (p.kind === 'vc' && !p.mat) [false, true].forEach(ha => { const f = fluff(x, p, base, ha); if (f) node(p.node).add(f); }); if (m.defines.HAS_REF !== undefined) (g.userData.floor = g.userData.floor || []).push(x);
   }
   if (name === 'hana' && nodes.water) [[13.4, 3.77, 12, 10.1], [6.95, 10.57, 8, 5.7], [3.8, 16.42, 1, 0]].forEach(a => nodes.water.add(minamo(...a, wait)));   // ふんすいの水面
-  await Promise.all(wait); Object.assign(g.userData, { nodes, meta: d.nodes, info: d.info, env: envLight(R, ei, d.info.envK || 1), mats: Object.values(mats), free() { g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); en.dispose(); if (lm) lm.dispose(); this.env.dispose(); } }); return g;
+  await Promise.all(wait); Object.assign(g.userData, { nodes, meta: d.nodes, info: d.info, env: envLight(R, ei, d.info.envK || 1), envTex: en, mats: Object.values(mats), free() { g.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); en.dispose(); if (lm) lm.dispose(); this.env.dispose(); } }); return g;
 }
 
 /* ゆれる水面：光の網と、水が落ちたところの 輪と あわ */
