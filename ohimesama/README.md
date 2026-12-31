@@ -8,7 +8,7 @@
 
 ## クレジット
 
-- 声：VOICEVOX:春日部つむぎ、VOICEVOX:四国めたん、VOICEVOX:ずんだもん、VOICEVOX:雨晴はう
+- 声：VOICEVOX:春日部つむぎ、VOICEVOX:四国めたん、VOICEVOX:ずんだもん、VOICEVOX:雨晴はう、VOICEVOX:白上虎太郎
 - 3D表示：[three.js](https://threejs.org/)（MIT License）
 - 文字：Mochiy Pop One、Zen Maru Gothic（SIL Open Font License）
 - 曲・絵・3Dの形：このページのために作ったもの
