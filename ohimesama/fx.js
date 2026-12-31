@@ -5,9 +5,9 @@
    uGlow=光になる強さ / uWave=境目をらせんに傾ける高さ / uOrg=足もとの位置
    布と髪の動き：uHang=[ゆれ始める高さ, 1/長さ, ゆれやすさ] / uSway=流れる向き / uTwirl=回ったときの遅れ / uFlare=すその広がり / uBloom=花がひらくような開き具合
    ========================================================== */
-const swing = () => ({ uSway: { value: new T.Vector2() }, uTwirl: { value: 0 }, uFlare: { value: 0 }, uSit: { value: 0 }, uYaw: { value: 0 } });
+const swing = () => ({ uSway: { value: new T.Vector2() }, uTwirl: { value: 0 }, uFlare: { value: 0 }, uSit: { value: 0 }, uStr: { value: 0 }, uYaw: { value: 0 } });
 /* すわる：腰から下を、もも（前へ）→ ひざ → すね（下へ）と まげる。uSit=0〜1、uSitK=まげる部品だけ1 */
-const SITGLSL = `float sitT( float s ) { return 1.36 * smoothstep( 0., 1.7, s ) * ( 1. - .90 * smoothstep( 3.3, 5.1, s ) ); }`;
+const SITGLSL = `float sitT( float s ) { return 1.36 * smoothstep( 0., 1.7, s ) * ( 1. - mix( .90, .04, uStr ) * smoothstep( 3.3, 5.1, s ) ); }`;   // uStr=1：ひざを のばして すわる（そり・すべり台・敷物）
 const fxSet = (org = { value: V() }, clay = '#ead9d1', move = null, hang = null) => ({ ...(move ? { ...move, uHang: { value: hang || V(0, 0, 0) }, uBloom: { value: 1 }, uSitK: { value: 0 }, uArm: move.uArm || (swing.arm = swing.arm || { value: Array.from({ length: 6 }, () => new T.Matrix4()) }) } : {}), uCut: { value: 999 }, uFrom: { value: -999 }, uInk: { value: 999 }, uGlow: { value: 0 }, uWave: { value: 0 }, uTone: { value: new T.Color('#ffc4dc') }, uClay: { value: new T.Color(clay) }, uOrg: org });
 function fxOn(m, u, { ink = false, front = 0 } = {}) {
   if (m.fx) return m; const look = m.userData.look || ''; const had = m.onBeforeCompile, key = m.customProgramCacheKey(); m.fx = u;
@@ -16,7 +16,7 @@ function fxOn(m, u, { ink = false, front = 0 } = {}) {
     const v = (a, b) => { s.vertexShader = s.vertexShader.replace(a, a + '\n' + b); }, f = (a, b) => { s.fragmentShader = s.fragmentShader.replace(a, a + '\n' + b); };
     v('#include <common>', 'varying vec3 vFx;');
     if (u.uHang) {
-      v('#include <common>', `uniform vec3 uHang; uniform vec2 uSway; uniform float uTwirl, uFlare, uBloom, uSit, uSitK, uYaw; uniform vec3 uOrg; ${SITGLSL} attribute vec4 aArm; uniform mat4 uArm[ 6 ];
+      v('#include <common>', `uniform vec3 uHang; uniform vec2 uSway; uniform float uTwirl, uFlare, uBloom, uSit, uSitK, uStr, uYaw; uniform vec3 uOrg; ${SITGLSL} attribute vec4 aArm; uniform mat4 uArm[ 6 ];
       mat4 armM( vec4 a ) { int i = a.x > 0. ? 0 : 3; return ( ( uArm[ i + 2 ] * a.w + uArm[ i + 1 ] * ( 1. - a.w ) ) * a.z + uArm[ i ] * ( 1. - a.z ) ) * a.y + mat4( 1. ) * ( 1. - a.y ); }`);
       v('#include <normal_vertex>', `
       #ifndef FLAT_SHADED
