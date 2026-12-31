@@ -2,7 +2,7 @@
    へや：光を計算して焼き付けた部屋を読みこんで出す
    r-名前.js（形と点ごとの光）、r-名前-l.webp（床や壁の光）、r-名前-e.webp（うつりこみ）は、Blender（Cycles）で作ったもの
    ========================================================== */
-const HEYA = { data: {}, tex: new Map(), blob: { value: [0, 1, 2, 3].map(() => new T.Vector4(0, -99, 0, 1)) }, sh: { value: null }, shM: { value: new T.Matrix4() }, shK: { value: 0 }, shD: { value: V(0, 1, 0) }, tint: { value: new T.Color(1, 1, 1) }, see: { value: new T.Vector4() }, ref: { value: null }, refM: { value: new T.Matrix4() }, refK: { value: 0 }, time: { value: 0 }, relD: { value: V(-.36, .76, .54) }, px: { value: 900 } };
+const HEYA = { data: {}, tex: new Map(), blob: { value: [0, 1, 2, 3, 4, 5, 6, 7].map(() => new T.Vector4(0, -99, 0, 1)) }, sh: { value: null }, shM: { value: new T.Matrix4() }, shK: { value: 0 }, shD: { value: V(0, 1, 0) }, tint: { value: new T.Color(1, 1, 1) }, see: { value: new T.Vector4() }, ref: { value: null }, refM: { value: new T.Matrix4() }, refK: { value: 0 }, time: { value: 0 }, relD: { value: V(-.36, .76, .54) }, px: { value: 900 } };
 const un8 = (u, o, n, st, K) => { const a = new K(n * st); for (let s = 0; s < st; s++) { let v = 0, k = o + s * n; for (let i = s; i < a.length; i += st) { v = v + u[k++] & 255; a[i] = v; } } return a; };
 const un16 = (u, o, n, st) => { const N = n * st, a = new Uint16Array(N); for (let s = 0; s < st; s++) { let v = 0, k = o + s * n; for (let i = s; i < N; i += st) { const z = u[k] | u[k + N] << 8; k++; v = v + (z >>> 1 ^ -(z & 1)) & 65535; a[i] = v; } } return a; };
 /* 圧縮をほどく。新しい端末は組みこみの機能で、古い端末は自前で */
@@ -64,7 +64,7 @@ const ROOMV = `#include <common>
     vec4 mv = viewMatrix * w; if ( uBnd.x > 0. ) { float b = - mv.z - uBnd.y; w.y -= uBnd.x * b * b; mv = viewMatrix * w; } gl_Position = projectionMatrix * mv; }`;
 const ROOMF = `#include <common>
   #include <packing>
-  varying vec3 vW, vN, vSh; varying vec4 vC; varying float vS; uniform sampler2D tEnv, tSh; uniform float uShK, uGlow, uAlpha, uGd; uniform vec3 uShD, uTint; uniform vec4 uBlob[ 4 ], uSee;
+  varying vec3 vW, vN, vSh; varying vec4 vC; varying float vS; uniform sampler2D tEnv; uniform highp sampler2DShadow tSh; uniform float uShK, uGlow, uAlpha, uGd; uniform vec3 uShD, uTint; uniform vec4 uBlob[ 8 ], uSee;
   #if defined( GLITTER ) || defined( WATER ) || defined( FALL )
     uniform float uTime;
   #endif
@@ -88,15 +88,19 @@ const ROOMF = `#include <common>
   #endif
   vec3 dec( vec3 c ) { return c * c * 3.; }
   vec3 envS( vec3 d, float r ) { vec3 c = textureLod( tEnv, vec2( .5 + atan( d.x, - d.z ) * .1591549, .5 + asin( clamp( d.y, -1., 1. ) ) * .3183099 ), r * 6.5 ).rgb; return c * c * 12.; }
-  float shade( vec3 N ) { vec3 p = vSh; if ( uShK <= 0. || p.x < .01 || p.x > .99 || p.y < .01 || p.y > .99 || p.z > 1. ) return 0.; float f = smoothstep( .02, .3, dot( N, uShD ) ); if ( f <= 0. ) return 0.; float s = 0., a0 = 6.2832 * fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) );
-    for ( int i = 0; i < 10; i ++ ) { float a = a0 + float( i ) * 2.39996, r = sqrt( ( float( i ) + .5 ) / 10. ) * .011; s += step( unpackRGBAToDepth( texture2D( tSh, p.xy + vec2( cos( a ), sin( a ) ) * r ) ), p.z - .004 ); }
-    vec2 e = min( p.xy, 1. - p.xy ); return s * .1 * f * uShK * smoothstep( 0., .08, min( e.x, e.y ) ); }
+  float shade( vec3 N ) { vec3 p = vSh; if ( uShK <= 0. || p.x < .01 || p.x > .99 || p.y < .01 || p.y > .99 || p.z > 1. ) return 0.; float f = smoothstep( .02, .3, dot( N, uShD ) ); if ( f <= 0. ) return 0.; float s = 0.;   // ざらざらを使わず、きまった16か所で なめらかに（歩いても ちらつかない）
+    for ( int i = 0; i < 16; i ++ ) { float a = float( i ) * 2.39996, r = sqrt( ( float( i ) + .5 ) / 16. ) * .0115; s += 1. - texture( tSh, vec3( p.xy + vec2( cos( a ), sin( a ) ) * r, p.z - .004 ) ); }
+    vec2 e = min( p.xy, 1. - p.xy ); return s * .0625 * f * uShK * smoothstep( 0., .08, min( e.x, e.y ) ); }
   void main() {
     /* お姫さまの手前にかぶさる物は、すける（vS がマイナスの物＝街灯は、根もとから） */
-    if ( uSee.w > 0. ) { vec2 sa = cameraPosition.xz, ab = uSee.xz - sa; float L = length( ab ), t = dot( vW.xz - sa, ab ) / ( L * L ), left = ( 1. - t ) * L; if ( t > .02 && left > ( vS < -.2 ? 2.4 : 14. ) ) {
-      float d = length( vW.xz - sa - ab * t ), r = 4.7 * t + .7, hi = mix( cameraPosition.y, uSee.y + 20., t ), lo = vS < -.2 ? uSee.y + .2 : max( uSee.y + .6, mix( cameraPosition.y, uSee.y + 1.5, t ) );
-      float k = ( 1. - smoothstep( r * .85, r * 1.2, d ) ) * smoothstep( 14., 17., left ) * smoothstep( lo, lo + 1.2, vW.y ) * smoothstep( hi + 6., hi + 2., vW.y ); if ( vS < -.2 ) k = ( 1. - smoothstep( r * 1.3, r * 1.7, length( vW.xz - sa - ab * t ) ) ) * smoothstep( 2.4, 4.4, left ) * smoothstep( .9, 1.3, vW.y - uSee.y );
-      if ( k > fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( .06711056, .00583715 ) ) ) ) * .98 + .01 ) discard; } }
+    if ( uSee.w > 0. ) { vec2 sa = cameraPosition.xz, ab = uSee.xz - sa; float L = length( ab ), t = dot( vW.xz - sa, ab ) / ( L * L ), left = ( 1. - t ) * L, d = length( vW.xz - sa - ab * t ), kn = 0.;
+      #ifndef GLITTER   // カメラのすぐ前を よこぎる柱や木は、はじめから すかす（歩くたびに 画面が さえぎられて ちらつかないように）
+        kn = smoothstep( .62, .46, t ) * smoothstep( 27., 20., d ) * smoothstep( 3.2, 4.6, vW.y - uSee.y );
+      #endif
+      if ( t > .02 && left > ( vS < -.2 ? 2.4 : 14. ) ) {
+      float r = 4.7 * t + .7, hi = mix( cameraPosition.y, uSee.y + 20., t ), lo = vS < -.2 ? uSee.y + .2 : max( uSee.y + .6, mix( cameraPosition.y, uSee.y + 1.5, t ) );
+      float k = ( 1. - smoothstep( r * .85, r * 1.2, d ) ) * smoothstep( 14., 17., left ) * smoothstep( lo, lo + 1.2, vW.y ) * smoothstep( hi + 6., hi + 2., vW.y ); if ( vS < -.2 ) k = ( 1. - smoothstep( r * 1.3, r * 1.7, length( vW.xz - sa - ab * t ) ) ) * smoothstep( 2.4, 4.4, left ) * smoothstep( .9, 1.3, vW.y - uSee.y ); kn = max( kn, k ); }
+      if ( kn > fract( 52.9829189 * fract( dot( floor( gl_FragCoord.xy ), vec2( .06711056, .00583715 ) ) ) ) * .98 + .01 ) discard; }
     if ( vS < -.2 && ! gl_FrontFacing ) { gl_FragColor = vec4( vec3( .62, .44, .20 ) * uTint, .4 ); return; }   // 切り口の中は、金色でうめる
     float sh_ = vS < -.9 ? 1. : max( vS, 0. );
     vec3 N = normalize( vN ), E = normalize( cameraPosition - vW ); if ( dot( N, E ) < 0. && ! gl_FrontFacing ) N = - N;
@@ -141,7 +145,7 @@ const ROOMF = `#include <common>
     c *= mix( .74, 1.10, vH ) * ( .92 + .16 * fs_.g ); ro = .95;
   #endif
   #endif
-    c *= uTint * rl; float up = smoothstep( .3, .8, N.y ), k = 1.; for ( int i = 0; i < 4; i ++ ) { vec3 d = vW - uBlob[ i ].xyz; float q = length( d.xz ) / uBlob[ i ].w; k *= 1. - .62 * up * exp( - q * q * 2.2 ) * smoothstep( 1.6, 0., abs( d.y ) ); }
+    c *= uTint * rl; float up = smoothstep( .3, .8, N.y ), k = 1.; if ( up > 0. ) for ( int i = 0; i < 8; i ++ ) { vec3 d = vW - uBlob[ i ].xyz; float q = length( d.xz ) / uBlob[ i ].w; k *= 1. - .62 * up * exp( - q * q * 2.2 ) * smoothstep( 1.6, 0., abs( d.y ) ); }
     float L = dot( irr, vec3( .3, .55, .15 ) ), sh = shade( N ); c *= k * mix( vec3( 1. ), vec3( .50, .42, .50 ), sh * smoothstep( .05, .5, L ) );
     float nv = saturate( dot( N, E ) ), fr = pow( 1. - nv, 5. ); vec3 R = reflect( - E, N ), en = envS( R, ro ) * uTint, o; float occ = smoothstep( .0, .55, L ) * k;
     if ( metal ) { float mx = max( c.r, max( c.g, c.b ) ); float gd = mx < .004 ? 1. : uGd >= .5 ? smoothstep( 1.4, 1., c.b / max( c.g, .001 ) ) : smoothstep( 1., .7, c.b / max( c.g, .001 ) ); c = mix( c / max( mx, .001 ), vec3( 1., .74, .36 ), gd * mix( uGd >= .5 ? .82 : .4, 1., smoothstep( .03, .004, mx ) ) ) * max( mx, .17 ); }   // 影の中の金も まっ黒にしない
@@ -158,7 +162,7 @@ const ROOMF = `#include <common>
       vec3 rf = textureLod( tRef, rp, ro * 9. + .6 ).rgb * .7 + textureLod( tRef, rp, ro * 9. + 2.2 ).rgb * .3; o = mix( o, rf, uRefK * ( .10 + .62 * pow( 1. - nv, 3. ) ) * ( 1. - .5 * sh ) ); }
   #endif
   #ifdef GLITTER
-    { vec2 g0 = vW.xz * 5.5, gi = floor( g0 ); float gh = fract( sin( dot( gi, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ), gt = step( .965, gh ) * pow( .5 + .5 * sin( gh * 913. + uTime * 1.6 + dot( E, vec3( 31., 17., 23. ) ) ), 10. ); o += vec3( 1.5, 1.45, 1.7 ) * gt * smoothstep( .30, .0, length( fract( g0 ) - .5 ) ) * smoothstep( 130., 40., length( cameraPosition - vW ) ) * ( 1. - sh * .7 ); }   // 雪のきらめき
+    { vec2 g0 = vW.xz * 5.5, gi = floor( g0 ); float gh = fract( sin( dot( gi, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ), gt = step( .965, gh ) * pow( .5 + .5 * sin( gh * 913. + uTime * 1.1 + dot( E, vec3( 6., 3., 4. ) ) ), 10. ); o += vec3( 1.5, 1.45, 1.7 ) * gt * smoothstep( .30, .0, length( fract( g0 ) - .5 ) ) * smoothstep( 130., 40., length( cameraPosition - vW ) ) * ( 1. - sh * .7 ); }   // 雪のきらめき
   #endif
   #ifdef FUR
     gl_FragColor = vec4( o + c * .30 * pow( 1. - nv, 2.2 ), fa_ );
