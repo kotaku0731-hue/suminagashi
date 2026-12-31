@@ -9,6 +9,8 @@ const UI = (() => {
     arrow: '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M40,24L66,50L40,76" fill="none" stroke="#e0326f" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     /* 宝石の絵（hoseki.webp：1段め 石と宝石ばこ、2段め わくに はめた石、3段め てづくりの土台） */
     hs: (x, y) => `background-image:url(hoseki.webp);background-size:900% 300%;background-position:${x * 12.5}% ${y * 50}%`, gem: k => `<b class="i3" style="${UI.hs(k, 0)}"></b>`, hako: () => `<b class="i3" style="${UI.hs(8, 0)}"></b>`,
+    /* はる物・つめ・指輪の絵（deco.webp：12列×3段） */
+    dc: (x, y) => `<b class="i3" style="background-image:url(deco.webp);background-size:1200% 300%;background-position:${x / 11 * 100}% ${y * 50}%"></b>`,
     te: (slot, k) => `<i class="pic te" style="${UI.hs(slot === 'neck' ? 0 : 1, 2)}">${UI.TEP[slot].map(([x, y, w, r], i) => [x, y, w, r, HOSE.dec(k)[i]]).reverse().map(([x, y, w, r, q]) => `<b style="left:${x - w / 2}%;top:${y - w / 2}%;width:${w}%;transform:rotate(${r}deg);${UI.hs(q, 1)}"></b>`).join('')}</i>`,
     TEP: { neck: [[50, 78.5, 36.2, 0], [25.1, 63.4, 27.4, 5], [75.7, 63.8, 27.5, -5], [16, 44, 21.1, 7], [82.6, 43.8, 21, -8]], head: [[50, 30.9, 26.8, 0], [28.4, 38.6, 21.5, -18], [71.6, 38.6, 21.5, 18], [12.4, 49.6, 17.6, -34], [87.6, 49.6, 17.6, 34]] },
     /* えらぶ絵：1枚の絵から、i番めの品・k番めの色を切り出す */

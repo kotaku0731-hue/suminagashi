@@ -95,5 +95,5 @@ const HOSE = (() => {
       d.v.y -= 30 * dt; d.p.addScaledVector(d.v, dt); const lo = d.f + d.s * .62; if (d.p.y < lo) { d.p.y = lo; if (d.v.y < -3) { if (!d.b++ && this.ton) this.ton(d.k); d.v.y *= -.52; d.v.x *= .8; d.v.z *= .8; d.q.multiplyScalar(.7); } else { d.v.set(0, 0, 0); d.q.multiplyScalar(.9); } }
       d.r.x += d.q.x * dt; d.r.y += d.q.y * dt; const k = d.s * (1 - step(4.4, 5.0, t)); if (t < 5) live++; A.compose(d.p, q.setFromEuler(d.r), S.setScalar(Math.max(1e-4, k))); this.m[d.k].setMatrixAt(d.i, A); }); this.m.forEach(x => { x.instanceMatrix.needsUpdate = true; }); if (!live) this.off(); }
   }
-  return { K, RIN, geo, mat, wearMat, n: K.length, NA, MAX, dec, enc, te, Ame, ana, waku };
+  return { K, RIN, GLSL, geo, mat, wearMat, n: K.length, NA, MAX, dec, enc, te, Ame, ana, waku };
 })();
