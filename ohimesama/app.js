@@ -287,9 +287,10 @@
   /* ドレスのすそ：16方向に物までの近さを しらべて、布をおさえる */
   const lim = new Float32Array(16).fill(99), limTick = dt => {
     const U = hime.move.uLim.value, m = world.u.at, p = hime.g.position, on = m && scene === 'castle' && !me.sit && !me.hold && p.y - me.by < 7, k = Math.min(1, dt * 13);
-    for (let i = 0; i < 16; i++) { let t = 99; if (on) { const a = i / 16 * TAU, sx = Math.sin(a), sz = Math.cos(a); t = .8; for (let j = 0; j < 9 && t < 6.5; j++) { const e = near2(m, p.x + sx * t, p.z + sz * t); if (e < .12) break; t += Math.max(.3, e * .92); } if (t >= 6.5) t = 99;
+    const kago = me.hold && me.suso && scene === 'castle' ? me.suso : null;   /* のりものの中：かべから すそが はみ出ないように */
+    for (let i = 0; i < 16; i++) { let t = kago ? kago(i / 16 * TAU) : 99; if (on) { const a = i / 16 * TAU, sx = Math.sin(a), sz = Math.cos(a); t = .8; for (let j = 0; j < 9 && t < 6.5; j++) { const e = near2(m, p.x + sx * t, p.z + sz * t); if (e < .12) break; t += Math.max(.3, e * .92); } if (t >= 6.5) t = 99;
         const hit = (cx, cz, r) => { const dx = cx - p.x, dz = cz - p.z, b = dx * sx + dz * sz, c = dx * dx + dz * dz - r * r; if (b <= 0) return; const q = b * b - c; if (q > 0) t = Math.min(t, Math.max(.5, b - Math.sqrt(q))); }; for (const q of world.pets || []) if (q.o.visible && !q.held) q.kind === 'uma' ? [-2.6, .4, 3.0].forEach(l => hit(q.o.position.x + Math.sin(q.o.rotation.y) * l, q.o.position.z + Math.cos(q.o.rotation.y) * l, 2.5)) : hit(q.o.position.x, q.o.position.z, 2.3 * (q.s || 1)); hit(neko.position.x, neko.position.z, 1.7); }
-      const v = Math.min(t, 7.5); lim[i] = lim[i] > 50 ? 7.5 : lim[i]; lim[i] += (v - lim[i]) * k; U[i] = on || lim[i] < 7.2 ? lim[i] : 99; }
+      const v = Math.min(t, 7.5); lim[i] = lim[i] > 50 ? 7.5 : lim[i]; lim[i] += (v - lim[i]) * k; U[i] = on || kago || lim[i] < 7.2 ? lim[i] : 99; }
   };
   const tickCastle = (dt, t) => {
     const u = world.u, g = hime.g; let go = false;
@@ -307,7 +308,7 @@
     treTick(dt, t); if (u.P.tick) u.P.tick(u, dt, t); if (world.pets) play.petTick(dt, t); if (act && act.ev) { const e = act.ev; e.T += dt; e.a += dt; if (e.k < .03) e.f(dt, e.T); else if (e.a > e.k) { e.a = 0; e.f(dt, e.T); } } if (me.nekoAt) me.nekoAt(); castleShot(); seek(dt); look3(castleShot(), shot ? 3.0 : 3.6, dt);
   };
   const SUMU = { hana: [[[-9, 17.5, 14], [12, 14.5, 10], [-60, 12, 52], [22, 9, 68], [0, 18, -52], [-88, 11, 0], [88, 12, 2], [70, 15, 44], [-46, 11, -50], [50, 11, -52]], 10], machi: [[[-9, 17.5, 46], [12, 14, 42], [-34, 12, -18], [40, 11, 2], [-50, 13, 62], [-66, 11, 72], [64, 12, 30], [-16, 11, 70], [96, 10, 18]], 9] };   // ちょうちょの すみか
-  const enterCastle = i => { lim.fill(99); off.k = off.a = null; off.y = off.p = off.gy = off.gp = 0; me.focus = null;  place = i; use(worlds.get(PLACE[i]), 'castle'); const u = world.u, [sx, sz] = u.info.seat; me.then = me.goal = null; me.path = []; me.tight = false; me.dst = null; me.re = 0; me.v = me.stuck = 0; me.ph = 0; me.hold = false; me.sit = null; me.rise = false; me.next = null; hime.sitTo = hime.strTo = 0; hime.move.uSit.value = 0; shot = null; [me.x, me.z] = [sx, sz]; me.tx = sx; me.tz = sz; me.yaw = 0; me.look = null; me.by = u.h(me.x, me.z, 0); [pet.x, pet.z] = clear(me.x - 7.4, me.z + 2.4, NEKO_); pet.f = .25; hime.g.rotation.set(0, 0, 0); hime.g.position.set(me.x, me.by, me.z); extras.leave(); if (SUMU[PLACE[i]]) extras.sumu(...SUMU[PLACE[i]]); fruits.length = 0; bagShow(0); u.bag = 0; if (i !== TABI) [0, 1].forEach(j => treNew(world, j)); me.drive = me.nekoAt = null; app.classList.remove('tabi', 'noru'); if (u.P.enter) u.P.enter(u); dirty = true; snapTo(castleShot()); };
+  const enterCastle = i => { lim.fill(99); off.k = off.a = null; off.y = off.p = off.gy = off.gp = 0; me.focus = null;  place = i; use(worlds.get(PLACE[i]), 'castle'); const u = world.u, [sx, sz] = u.info.seat; me.then = me.goal = null; me.path = []; me.tight = false; me.dst = null; me.re = 0; me.v = me.stuck = 0; me.ph = 0; me.hold = false; me.sit = null; me.rise = false; me.next = null; hime.sitTo = hime.strTo = 0; hime.move.uSit.value = 0; shot = null; [me.x, me.z] = [sx, sz]; me.tx = sx; me.tz = sz; me.yaw = 0; me.look = null; me.by = u.h(me.x, me.z, 0); [pet.x, pet.z] = clear(me.x - 7.4, me.z + 2.4, NEKO_); pet.f = .25; hime.g.rotation.set(0, 0, 0); hime.g.position.set(me.x, me.by, me.z); extras.leave(); if (SUMU[PLACE[i]]) extras.sumu(...SUMU[PLACE[i]]); fruits.length = 0; bagShow(0); u.bag = 0; if (i !== TABI) [0, 1].forEach(j => treNew(world, j)); me.drive = me.nekoAt = me.suso = null; app.classList.remove('tabi', 'noru'); if (u.P.enter) u.P.enter(u); dirty = true; snapTo(castleShot()); };
 
   /* ---- げんてい品の たからもの：しゃぼん玉の中で ふわふわ。高いところのは ジャンプで とる ---- */
   const beamTex = once(() => paint(8, 128, (g, w, h) => { const d = g.createLinearGradient(0, 0, 0, h); d.addColorStop(0, 'rgba(255,255,255,0)'); d.addColorStop(1, 'rgba(255,255,255,.55)'); g.fillStyle = d; g.fillRect(0, 0, w, h); })), ringTex = once(() => paint(128, 128, (g, w) => { const d = g.createRadialGradient(64, 64, 10, 64, 64, 62); d.addColorStop(0, 'rgba(255,255,255,.55)'); d.addColorStop(.62, 'rgba(255,255,255,.18)'); d.addColorStop(.80, 'rgba(255,255,255,.95)'); d.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = d; g.fillRect(0, 0, w, w); }));
@@ -373,7 +374,8 @@
 
   /* ==== えと ぼたん ==== */
   const tray = $('#cards'); tray.innerHTML = '<button class="card" data-do="wear"></button>'.repeat(6);
-  const page = Object.fromEntries(CATS.map(s => [s, 0])), pages = s => Math.ceil(SLOTS[s].length / 6), cards = $$('.card'), again = (e, c) => { e.classList.remove(c); void e.getBoundingClientRect(); e.classList.add(c); };
+  const LINE = Object.fromEntries(CATS.map(s => { const L = SLOTS[s].map((_, i) => i); return [s, HIRO[s] === undefined ? L : [HIRO[s], ...L.filter(i => i !== HIRO[s])]]; })),   // ならべる順：ヒロインの衣装は いちばん前に
+    page = Object.fromEntries(CATS.map(s => [s, 0])), pages = s => Math.ceil(SLOTS[s].length / 6), cards = $$('.card'), again = (e, c) => { e.classList.remove(c); void e.getBoundingClientRect(); e.classList.add(c); };
   /* 色えらびの 丸：地の色が どれも白っぽい品は、見わけがつくように 目だつ所の色を出す */
   const han = (a, b) => `linear-gradient(135deg,${a} 47%,${b} 53%)`, MARU = {
     'ゆにこーんの どれす': ['conic-gradient(#ff9dbd,#ffd27a,#fff07a,#9be8ae,#8fcdfb,#c3a2f7,#ff9dbd)', han('#ff7fb0', '#9f7be6'), han('#6fe0cb', '#7f9ff2'), han('#ff7f6a', '#ffc252')],
@@ -383,10 +385,10 @@
   }, maru = (it, j, q) => (MARU[it.n] || [])[j] || tint(q);
   const drawPage = () => { const n = pages(cat_), k = page[cat_]; $('#flip').hidden = n < 2; if (n < 2) return; $('#pgN').innerHTML = `<b>${k + 1}</b>/${n}`; $('#pgD').innerHTML = Array.from({ length: n }, (_, i) => `<i${i === k ? ' class="now"' : ''}></i>`).join(''); $('#flip').setAttribute('aria-label', `つぎの ページ（${n}ページの うち ${k + 1}ページめ）`); };   // いま 何ページめか
   const drawCards = () => { drawPage(); cards.forEach((b, n) => {
-    const i = Math.min(page[cat_] * 6, Math.max(0, SLOTS[cat_].length - 6)) + n, it = SLOTS[cat_][i];   // さいごのページも 6つ そろえる
+    const i = LINE[cat_][Math.min(page[cat_] * 6, Math.max(0, SLOTS[cat_].length - 6)) + n], it = SLOTS[cat_][i];   // さいごのページも 6つ そろえる
     b.classList.toggle('none', !it); if (!it) { b.dataset.key = ''; return; }
     const k = shadeOf(cat_, i), on = !!cur(cat_) && cur(cat_)[0] === i, no = shut_(cat_, i), key = [cat_, i, k, no].join(); b.dataset.arg = i; b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', no ? 'まだ みつけていない たからもの' : it.n); b.classList.toggle('shut', no); b.classList.toggle('lim', !!it.heya && !no);
-    if (b.dataset.key !== key) { b.dataset.key = key; b.innerHTML = UI.pic(cat_, i, no ? 0 : k) + (no ? '<b class="q kana">？</b>' : cat_ === 'eye' ? '' : `<span class="dots${colsOf(cat_, i).length > 6 ? ' many' : ''}">${colsOf(cat_, i).map((q, j) => `<i style="background:${maru(it, j, q)}"${j === k ? ' class="now"' : ''}></i>`).join('')}</span>`); b.classList.toggle('me', cat_ === 'eye'); }
+    if (b.dataset.key !== key) { b.dataset.key = key; b.innerHTML = UI.pic(cat_, i, no ? 0 : k) + (no ? '<b class="q kana">？</b>' : cat_ === 'eye' ? '' : `<span class="dots${colsOf(cat_, i).length > 4 ? ' many' : ''}">${colsOf(cat_, i).map((q, j) => `<i style="background:${maru(it, j, q)}"${j === k ? ' class="now"' : ''}></i>`).join('')}</span>`); b.classList.toggle('me', cat_ === 'eye'); }
   }); };
   const bubbles = Object.fromEntries($$('.cat').map(b => { b.setAttribute('aria-label', KANA[b.dataset.arg]); return [b.dataset.arg, b]; }));
   const drawCats = () => { $('#offBtn').hidden = !(FREE.includes(cat_) && look[cat_]); CATS.forEach(s => { const v = cur(s), key = String(v), b = bubbles[s]; b.setAttribute('aria-pressed', s === cat_); b.dataset.s = s; if (b.dataset.key !== key) { b.dataset.key = key; b.innerHTML = `<span class="ic"${v ? '' : ' style="opacity:.32"'}>${UI.pic(s, ...(v || [0, 0]))}</span><span class="lab">${KANA[s]}</span>`; } }); };
@@ -398,13 +400,15 @@
     clearTimeout(pend); pend = setTimeout(() => { dress3(); me.blink = 3; [1, -1].forEach(e => spark(V(e * .95, 14.4, 2.9).applyAxisAngle(V(0, 1, 0), hime.g.rotation.y).add(hime.g.position), 12, { v: 3.4, kinds: [6, 0], cols: [t, '#ffffff', '#ffe9a8'], size: [.2, .55], life: [.6, 1.2] })); }, 90); sound(() => { Snd.wear('head', i % 4); say(SLOTS.eye[i].v); }); save();
   };
   const takeOff = s => { if (!FREE.includes(s) || !look[s]) return; lastOn[s] = look[s]; look[s] = null; sound(Snd.off); spark(at3(s), 14, { v: 5, size: [.3, .8] }); flush(); dress3(); drawCards(); drawCats(); plate(KANA[s]); save(); };
+  /* ヒロインの衣装：えらぶと、ブーツと かみかざりも 同じ色で そろう。ほかの服にすると、前の くつと かみかざりに もどる */
+  const maeno = {}, soroe = (i, k, same) => ['shoes', 'head'].filter(s => { const on = look[s] && look[s][0] === HIRO[s]; if (i === HIRO.dress) { if (same && !on) return false; if (!on) maeno[s] = look[s] ? [...look[s]] : null; look[s] = [HIRO[s], k]; shades[s][HIRO[s]] = k; return true; } if (!on || maeno[s] === undefined) return false; look[s] = maeno[s]; return true; });
   const wear = (slot, i, b) => {
     if (slot === 'eye') return eyeTo(i, b);
     if (shut_(slot, i)) { if (b) again(b, 'on'); plate('おしろで さがしてね'); sound(() => { Snd.soft(.3); say('おしろで、さがしてね！'); }); return; }
-    const same = look[slot] && look[slot][0] === i; let k = shadeOf(slot, i); if (same) k = (k + 1) % colsOf(slot, i).length; if (slot !== 'hair') shades[slot][i] = k; look[slot] = [i, k];
-    drawCards(); drawCats(); if (b) again(b, 'on'); const it = SLOTS[slot][i]; plate(it.n); closeUp(slot); change(slot); sound(() => { Snd.wear(slot, k); if (!same) say(it.v); }); save();
+    const same = look[slot] && look[slot][0] === i; let k = shadeOf(slot, i); if (same) k = (k + 1) % colsOf(slot, i).length; if (slot !== 'hair') shades[slot][i] = k; look[slot] = [i, k]; const mo = slot === 'dress' ? soroe(i, k, same) : [];
+    drawCards(); drawCats(); if (b) again(b, 'on'); const it = SLOTS[slot][i]; plate(it.n); closeUp(slot); change(slot); mo.forEach(s => { flashSlot(s); spark(at3(s), 12, { v: 5, size: [.3, .8] }); }); sound(() => { Snd.wear(slot, k); if (!same) say(it.v); }); save();
   };
-  const openCat = s => { cat_ = s; page[s] = cur(s) ? Math.floor(cur(s)[0] / 6) : 0; drawCards(); drawCats(); plate(cur(s) ? SLOTS[s][cur(s)[0]].n : KANA[s]); }, lastOn = {};
+  const openCat = s => { cat_ = s; page[s] = cur(s) ? Math.floor(LINE[s].indexOf(cur(s)[0]) / 6) : 0; drawCards(); drawCats(); plate(cur(s) ? SLOTS[s][cur(s)[0]].n : KANA[s]); }, lastOn = {};
   const touchBody = s => {
     if (s === 'face' && cat_ === 'megane') s = 'megane';   // めがねを えらんでいるときは、顔をさわると かけたり はずしたり
     if (s === 'face') { smile(2); hop(); sound(() => { Snd.pop(); praise(); }); spark(at3('hair'), 14, { kinds: [3], cols: ['#ff7fa8', '#ff5d8f'], v: 5, up: 3, size: [.4, .9] }); return; }
@@ -426,7 +430,7 @@
     if (!calm || next === 'castle') await go(next);
   };
   const ready = async s => { try { if (R.compileAsync) await Promise.race([R.compileAsync(s, cam), wait(4000)]); } catch { /* その場で用意される */ } await frame(); };
-  const magic = () => { if (moving) return; sound(() => { Snd.meow(); }); hop3(neko, 1.6, 2); for (const s of ORDER) { const i = pick(openOf(s).filter(i => !(look[s] && look[s][0] === i))); const k = rand(colsOf(s, i).length); if (s !== 'hair') shades[s][i] = k; look[s] = s === 'megane' && Math.random() < .6 ? null : [i, k]; } save(); henshin('room'); };
+  const magic = () => { if (moving) return; sound(() => { Snd.meow(); }); hop3(neko, 1.6, 2); for (const s of ORDER) { const i = pick(openOf(s).filter(i => !(look[s] && look[s][0] === i))); const k = rand(colsOf(s, i).length); if (s !== 'hair') shades[s][i] = k; look[s] = s === 'megane' && Math.random() < .6 ? null : [i, k]; } if (look.dress[0] === HIRO.dress) soroe(HIRO.dress, look.dress[1]); save(); henshin('room'); };
 
   /* ==== ばめんの きりかえ ==== */
   const VIEWS = ['room', 'castle', 'show', 'album', 'sleep'], show = n => { scene = n; app.dataset.at = n; VIEWS.forEach(v => { $('#' + v).hidden = v !== n; }); gl.hidden = n === 'album'; $('#map').hidden = true; fit(); };

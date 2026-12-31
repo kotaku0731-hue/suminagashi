@@ -29,6 +29,7 @@ class Hime {
     this.next = L; if (!OH.d['h' + L.hair[0]]) { const want = L; ohHair(L.hair[0]).then(() => { if (this.next === want && this.g.parent) this.set(want); }).catch(() => {}); L = { ...L, hair: this.look ? this.look.hair : [OH.first, L.hair[1]] }; }
     const o = this.look, ch = (...k) => !o || k.some(x => String(o[x]) !== String(L[x])), col = (s) => SLOTS[s][L[s][0]].cols[L[s][1]];
     if (ch('skin')) { this.put('body', buildBody(SKIN[L.skin])); this.part.body.traverse(x => { x.userData.hit = 'dress'; }); this.legs = this.part.body.userData.legs; if (this.look) this.look.shoes = null; }
+    if (ch('dress')) this.fx.dress.uMini.value = DRESS[L.dress[0]].mini ? 1 : 0;
     if (ch('dress')) this.put('dress', ohDress(hemUp(DRESS3[L.dress[0]](col('dress')))));
     if (ch('skin', 'eye', 'hair')) { const f = buildFace(L, this.headM); if (this.face) this.face.dispose(); this.face = f.userData; this.put('face', f); if (this.part.hair) this.face.lit = this.part.hair.userData.lit; }
     if (ch('hair')) { this.put('hair', buildHair(L, ribbonOf(col('dress')), this.headM)); this.face.lit = this.part.hair.userData.lit; } else if (ch('dress')) this.part.hair.userData.ribbon(ribbonOf(col('dress')));
