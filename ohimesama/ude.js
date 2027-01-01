@@ -28,7 +28,7 @@ class Arms {
   rest(side, on, now) { const a = this[side], s = a.s; a.home = on ? Arms.HOME[side] : null; if (now) { a.hk = on ? 1 : 0; a.w.copy(a.goal || (on ? a.home.p : a.b.W)); } }
   /* 手くびを p（お姫さまの中の位置）へ。null で下ろす。rot = 手くびの返し */
   reach(side, p, { pole, rot, now, hand } = {}) { const a = this[side]; a.ag = p && hand ? 1 : 0; if (a.ag) { const q = Arms.turn(side, hand[0], hand[1]); if (a.ak < .02) a.aq.copy(q); a.at = q; } a.goal = p ? (p.isVector3 ? p.clone() : V(...p)) : null; a.pole.set(...(pole || [a.s * .9, -1, -.35])); a.rg.setFromEuler(new T.Euler(...(rot || [0, 0, 0]))); if (now) { a.k = a.goal ? 1 : 0; a.w.copy(a.goal || a.b.W); a.rot.copy(a.rg); } }
-  tick(dt, root, speed = 7) {
+  tick(dt, root, speed = this.sp || 7) {
     const q = new T.Quaternion(), qf = new T.Quaternion(), M = new T.Matrix4(), X = V(), stretch = (u, k) => { const m = new T.Matrix4(), e = m.elements, j = k - 1; e[0] = 1 + j * u.x * u.x; e[5] = 1 + j * u.y * u.y; e[10] = 1 + j * u.z * u.z; e[1] = e[4] = j * u.x * u.y; e[2] = e[8] = j * u.x * u.z; e[6] = e[9] = j * u.y * u.z; return m; }, about = (from, rot, st, to, out) => out.makeTranslation(to.x, to.y, to.z).multiply(M.makeRotationFromQuaternion(rot)).multiply(st).multiply(new T.Matrix4().makeTranslation(-from.x, -from.y, -from.z));
     this.active = false; const e = 1 - Math.exp(-speed * dt);
     ['r', 'l'].forEach((side, i) => {

@@ -202,7 +202,7 @@ svg{display:block}
 .slim .del{grid-template-columns:repeat(3,minmax(0,1fr))}
 #scene,#castle{cursor:pointer}
 #castle,#show{touch-action:none}
-.wide #places{grid-template-columns:repeat(4,minmax(0,1fr))}.wide #places span{font-size:clamp(12px,calc(2.2*var(--vw)),21px)}#places span{word-break:keep-all}.wide #bag{top:12px;left:auto;right:110px;transform:none}.wide #roomName{top:72px;font-size:clamp(17px,calc(2.9*var(--vw)),30px)}
+#places button:first-child{grid-column:span 2}.wide #places{grid-template-columns:repeat(5,minmax(0,1fr))}.wide #places button:first-child{grid-column:span 3}.wide #places span{font-size:clamp(12px,calc(2.2*var(--vw)),21px)}#places span{word-break:keep-all}.wide #bag{top:12px;left:auto;right:110px;transform:none}.wide #roomName{top:72px;font-size:clamp(17px,calc(2.9*var(--vw)),30px)}
 /* 高さの低い横向き（スマホ）：見出しを小さくして、中身を広く */
 .short #map header,.short #album header{padding:7px 14px 6px}.short #map .back,.short #album .back{width:54px;height:54px}.short #places{gap:10px;padding:12px}.short .round{width:clamp(60px,calc(17.4*var(--vh)),76px);height:clamp(60px,calc(17.4*var(--vh)),76px)}.short .round .lab{font-size:clamp(10px,calc(2.8*var(--vh)),12px)}.short #sleep h2{text-align:left;left:20px;font-size:clamp(20px,calc(7*var(--vh)),30px)}
 .wide .snap{width:min(calc(30*var(--vw)),calc(46*var(--vh)))}
