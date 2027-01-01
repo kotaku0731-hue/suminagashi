@@ -33,7 +33,7 @@ const ROOMV = `#include <common>
   #ifdef HAS_LM
     attribute vec2 aL; varying vec2 vL;
   #endif
-  #ifdef HAS_MAP
+  #if defined( HAS_MAP ) || defined( KESSHO )
     attribute vec2 aU; varying vec2 vU; uniform float uUv;
   #endif
   #ifdef HAS_REF
@@ -55,7 +55,7 @@ const ROOMV = `#include <common>
   #ifdef HAS_LM
     vL = aL;
   #endif
-  #ifdef HAS_MAP
+  #if defined( HAS_MAP ) || defined( KESSHO )
     vU = aU * uUv;
   #endif
   #ifdef HAS_REF
@@ -65,8 +65,12 @@ const ROOMV = `#include <common>
 const ROOMF = `#include <common>
   #include <packing>
   varying vec3 vW, vN, vSh; varying vec4 vC; varying float vS; uniform sampler2D tEnv; uniform highp sampler2DShadow tSh; uniform float uShK, uGlow, uAlpha, uGd; uniform vec3 uShD, uTint; uniform vec4 uBlob[ 8 ], uSee;
-  #if defined( GLITTER ) || defined( WATER ) || defined( FALL )
+  #if defined( GLITTER ) || defined( WATER ) || defined( FALL ) || defined( KESSHO )
     uniform float uTime;
+  #endif
+  #ifdef KESSHO   // 水晶：中で光が はねかえって、面ごとに 明るさがかわる
+    varying vec2 vU; uniform float uPika;
+    float kEnv( vec3 d ) { return .34 + .62 * smoothstep( -.5, 1., d.y ) + 2.4 * smoothstep( .84, .96, dot( d, vec3( -.40, .67, .62 ) ) ) + 1.7 * smoothstep( .88, .97, dot( d, vec3( .72, .37, .59 ) ) ) + 1.5 * smoothstep( .90, .98, dot( d, vec3( -.62, -.10, .78 ) ) ) + 1.7 * smoothstep( .88, .97, dot( d, vec3( -.84, .11, -.53 ) ) ) + 1.5 * smoothstep( .88, .97, dot( d, vec3( .29, .60, -.74 ) ) ) + 1.3 * smoothstep( .90, .98, dot( d, vec3( .60, -.45, -.66 ) ) ); }
   #endif
   #ifdef WATER
     uniform vec4 uIke; vec2 nami( vec2 p ) { return vec2( sin( p.x * .52 + p.y * .23 + uTime * 1.1 ) + .6 * sin( p.y * .91 - uTime * 1.5 + p.x * .3 ), sin( p.y * .47 - p.x * .19 + uTime * .9 ) + .6 * sin( p.x * .83 + uTime * 1.3 - p.y * .25 ) ); }   // ゆらゆら
@@ -109,6 +113,15 @@ const ROOMF = `#include <common>
     vec2 fs_ = texture( uFur, vB * uDen, -.7 ).rg; float fa_ = 1.; { float w_ = fwidth( fs_.r ) * .7 + .02; fa_ = smoothstep( - w_, w_, fs_.r - vH * .92 ) * smoothstep( .02, .34, abs( dot( N, E ) ) + .22 * ( 1. - vH ) ); if ( fa_ < .04 ) discard; }
   #endif
     float a = vC.a * 255.; bool metal = a > 127.5; float ro = ( metal ? a - 128. : a ) / 127.;
+  #ifdef KESSHO
+    { vec3 b_ = dec( vC.rgb ); float lu = max( b_.r, max( b_.g, b_.b ) ), id = vU.x * 6.2832, tt = vU.y, q = saturate( dot( N, E ) ); vec3 hu = b_ / max( lu, .001 ), d = refract( - E, N, .66 ), ac = vec3( 0. ), th = vec3( 1. ), de = pow( hu, vec3( 1.55 ) ), pa = mix( hu, vec3( 1. ), .22 ); float lit = sh_ > .99 ? .62 + .30 * lu : .30 + .85 * lu;
+      for ( int i = 0; i < 3; i ++ ) { float a = id * 5. + float( i ) * 2.3 + floor( vW.y * .35 + id * 3. ) * .9; vec3 m = normalize( vec3( sin( a ), .42 * cos( a * 1.7 ), cos( a ) ) ); if ( dot( d, m ) > 0. ) m = - m; ac += th * kEnv( normalize( d + vec3( .05, .02, 0. ) * float( i ) ) ); th *= mix( de, vec3( .75 ), .18 ) * .62; d = reflect( d, m ); }
+      vec3 o = ac * mix( de, pa, smoothstep( .0, 1., tt ) ) * lit * ( .74 + .30 * smoothstep( .35, 0., tt ) + .30 * smoothstep( .70, 1., tt ) ); vec3 Rl = reflect( - E, N ); float fr_ = .05 + .95 * pow( 1. - q, 4.5 ); o += ( envS( Rl, .06 ) * .55 + .35 * max( 0., kEnv( Rl ) - .8 ) ) * fr_ * 1.5 + .16 * max( 0., kEnv( Rl ) - 1. );
+      vec3 gc = vW * 1.35, gi = floor( gc ); float gh = fract( sin( dot( gi, vec3( 12.9898, 78.233, 37.719 ) ) ) * 43758.5453 ); o += vec3( 1.9 ) * step( .90, gh ) * pow( .5 + .5 * sin( gh * 913. + uTime * ( .9 + gh ) ), 16. ) * smoothstep( .34, .0, length( fract( gc ) - .5 ) );
+      o *= 1. + uPika * .9; o += hu * uPika * .45; gl_FragColor = vec4( o * uTint, .4 );
+    #include <colorspace_fragment>
+      return; }
+  #endif
     if ( sh_ > .99 ) { float q = saturate( dot( N, E ) ); vec3 g = dec( vC.rgb ) * uGlow; g *= mix( vec3( .62, .46, .40 ), vec3( .92 ), smoothstep( .05, .95, q ) ); gl_FragColor = vec4( g, .4 ); return; }   // 光る物にも まるみを
     float gm = 0., rl = 1.;
   #ifdef HAS_H   // 浮き彫り：高さの絵から、面の向きを細かく変える
@@ -132,6 +145,9 @@ const ROOMF = `#include <common>
     #elif defined( HAS_MAP )
       c *= texture2D( tMap, vU ).rgb;
     #endif
+    #ifdef HIKARU   // ひかる みずうみ：水そのものが ほんのり光る。物の影は うすく
+      irr = mix( irr, vec3( .52, .90, 1.02 ), .84 );
+    #endif
     c *= irr;
   #else
     irr = dec( vC.rgb ); c = irr;
@@ -150,7 +166,11 @@ const ROOMF = `#include <common>
     float L = dot( irr, vec3( .3, .55, .15 ) ), sh = shade( N ); c *= k * mix( vec3( 1. ), vec3( .50, .42, .50 ), sh * smoothstep( .05, .5, L ) );
     float nv = saturate( dot( N, E ) ), fr = pow( 1. - nv, 5. ); vec3 R = reflect( - E, N ), en = envS( R, ro ) * uTint, o; float occ = smoothstep( .0, .55, L ) * k;
     if ( metal ) { float mx = max( c.r, max( c.g, c.b ) ); float gd = mx < .004 ? 1. : uGd >= .5 ? smoothstep( 1.4, 1., c.b / max( c.g, .001 ) ) : smoothstep( 1., .7, c.b / max( c.g, .001 ) ); c = mix( c / max( mx, .001 ), vec3( 1., .74, .36 ), gd * mix( uGd >= .5 ? .82 : .4, 1., smoothstep( .03, .004, mx ) ) ) * max( mx, .17 ); }   // 影の中の金も まっ黒にしない
-    if ( metal ) { o = c * ( uGd + en * 1.05 ) + en * fr * .25 * occ; float st = R.y * .5 + .5 + .16 * sin( R.x * 3.2 + R.z * 1.7 ), gh_ = smoothstep( 1.25, 1.9, c.r / max( c.b, .001 ) ); vec3 sg = mix( vec3( .40, .19, .06 ), vec3( 1.22, .90, .44 ), smoothstep( .22, .74, st ) ) + vec3( .9, .78, .5 ) * smoothstep( .80, .97, st ); o = mix( o, sg * ( .16 + 1.02 * max( c.r, max( c.g, c.b ) ) ), ( uGd >= .5 ? .62 : .30 ) * gh_ ); }   // 金：向きで 明るさがはっきり変わる
+    if ( metal ) { o = c * ( uGd + en * 1.05 ) + en * fr * .25 * occ; float st = R.y * .5 + .5 + .16 * sin( R.x * 3.2 + R.z * 1.7 ), gh_ = smoothstep( 1.25, 1.9, c.r / max( c.b, .001 ) ); vec3 sg = mix( vec3( .40, .19, .06 ), vec3( 1.22, .90, .44 ), smoothstep( .22, .74, st ) ) + vec3( .9, .78, .5 ) * smoothstep( .80, .97, st ); o = mix( o, sg * ( .16 + 1.02 * max( c.r, max( c.g, c.b ) ) ), ( uGd >= .5 ? .62 : .30 ) * gh_ ); 
+      #ifdef KOGANE   // どうくつ：まわりの むらさきに まけない、こい金色
+        vec3 ko = mix( vec3( .46, .17, .02 ), vec3( 1.02, .60, .11 ), smoothstep( .18, .74, st ) ); ko = mix( ko, vec3( 1.30, 1.06, .58 ), smoothstep( .80, .97, st ) ); o = mix( o, ko * ( .34 + .62 * min( 1.1, max( c.r, max( c.g, c.b ) ) ) ) + en * fr * .2, gh_ * .92 );
+      #endif
+    }   // 金：向きで 明るさがはっきり変わる
     else { float F = ( .035 + .75 * fr * ( 1. - ro ) * ( 1. - ro ) ) * ( 1. - ro * .75 ); o = c * ( 1. - F ) + en * F * occ * 1.6; o += c * sh_ * 1.27 * ( pow( 1. - nv, 2.4 ) * .85 - .06 ); }
   #ifdef GOLDM
     { vec3 gc = vec3( .98, .66, .28 ) * max( dot( irr * uTint, vec3( .3, .55, .15 ) ) * k * rl, .12 + ( uGd - .30 ) * .9 ), ge = envS( R, .30 ) * uTint; o = mix( o, gc * ( uGd + ge * 1.15 ), gm ); }
@@ -170,6 +190,11 @@ const ROOMF = `#include <common>
     gl_FragColor = vec4( o + c * .30 * pow( 1. - nv, 2.2 ), fa_ );
   #else
   #ifdef FALL
+    #ifdef OOTAKI   // どうくつの大きな滝：太い すじと、下の あわ
+    { float q = vW.x * .62 + vW.z * .2, s1 = .5 + .5 * sin( q * 5.3 + 1.3 * sin( vW.y * .22 + uTime * 2.1 + q ) ), s2 = .5 + .5 * sin( q * 13. + 2. * sin( vW.y * .35 + uTime * 3.3 ) ), f1 = .5 + .5 * sin( vW.y * .55 + uTime * 6.5 + q * 2.1 + 2. * s1 ), f2 = .5 + .5 * sin( vW.y * 1.6 + uTime * 10. + q * 6. ), aw = smoothstep( 6., .5, vW.y ); vec3 w_ = mix( vec3( .42, .80, .98 ), vec3( .95, 1., 1.06 ), clamp( .35 * s1 + .35 * f1 * s2 + .25 * f2 * s2 + aw * .8, 0., 1. ) ); gl_FragColor = vec4( w_ * uTint * ( .86 + .22 * f1 ), clamp( .62 + .30 * s1 * f1 + .2 * s2 + aw * .3, .5, .97 ) );
+    #include <colorspace_fragment>
+      return; }
+    #endif
     { float q = vW.x * 1.9 + vW.z * 2.3, s1 = .5 + .5 * sin( q * 5.3 + 1.3 * sin( vW.y * .55 + uTime * 3.1 + q ) ), s2 = .5 + .5 * sin( q * 11. + 2. * sin( vW.y * .9 + uTime * 5.3 ) ), f1 = .5 + .5 * sin( vW.y * 1.3 + uTime * 8.5 + q * 2.1 + 2. * s1 ); gl_FragColor = vec4( o * ( .94 + .30 * f1 * s1 ), clamp( .26 + .55 * s1 * f1 + .38 * s2 * s2 * s2, .2, .95 ) ); return; }   // 流れおちる水のすじ
   #endif
     gl_FragColor = vec4( o, uAlpha < 1. ? uAlpha : .4 );
@@ -196,7 +221,7 @@ function envLight(R, img, k = 1) {
 async function loadHeya(R, name) {
   const D = self.ROOMDATA = self.ROOMDATA || {}, [, li, ei] = await Promise.all([D[name] || script(`r-${name}.js`), name === 'basha' ? null : picture(`r-${name}-l.webp`).catch(() => null), picture(`r-${name}-e.webp`)]), d = D[name], u8 = await unzip(d.z); delete D[name];
   const g = G(), nodes = {}, lm = li && mapTex(li, true), en = mapTex(ei), base = { tEnv: { value: en }, tSh: HEYA.sh, mSh: HEYA.shM, uShK: HEYA.shK, uShD: HEYA.shD, uBlob: HEYA.blob, uTint: HEYA.tint, uBnd: { value: typeof BEND === "undefined" ? new T.Vector2() : BEND }, uGlow: { value: 1.6 }, uGd: { value: d.info.gd || { hoshi: .74, nemuri: .52, yuki: .5 }[name] || .30 }, uAlpha: { value: 1 }, uTime: HEYA.time, uSee: HEYA.see }, mats = {}, wait = [];
-  const matOf = p => { const key = p.kind + '|' + p.mat, m = d.mats[p.mat]; if (mats[key]) return mats[key]; const u = { ...base }, f = {}; if (p.kind === 'lm') { f.HAS_LM = ''; u.tLM = { value: lm }; } if (m && m.tex) { f.HAS_MAP = ''; const t = tile(m.tex); wait.push(t.ready); u.tMap = { value: t }; u.uCol = { value: new T.Color(...m.col) }; u.uUv = { value: 1 }; if (m.h) { f.HAS_H = ''; const h = relief(m.tex), key_ = Object.keys(HKS).find(k => m.tex.startsWith(k)); wait.push(h.ready); u.tH = { value: h }; u.uHk = { value: V(1 / 1024, (key_ ? HKS[key_] : 5.5) * m.h, key_ ? 1.15 : .9) }; u.uRelD = HEYA.relD; if (m.cut) f.CUT = ''; if (m.gold) f.GOLDM = ''; } } if (p.kind === 'lm' && m && m.rough < .2 && (d.info.mirror ?? 1)) { f.HAS_REF = ''; u.tRef = HEYA.ref; u.mRef = HEYA.refM; u.uRefK = HEYA.refK; } if (p.mat === 'yuki') f.GLITTER = ''; if (p.mat === 'fall') { f.FALL = ''; u.uTime = HEYA.time; } if (p.mat === 'ike' && d.info.ike) { f.WATER = ''; u.uIke = { value: new T.Vector4(...d.info.ike) }; u.uTime = HEYA.time; } const o = {}; if (m && m.glass) { u.uAlpha = { value: 1 - m.glass }; o.transparent = true; o.depthWrite = false; } return mats[key] = roomMat(u, f, o); };
+  const matOf = p => { const key = p.kind + '|' + p.mat, m = d.mats[p.mat]; if (mats[key]) return mats[key]; const u = { ...base }, f = d.info.hole ? { KOGANE: '' } : {}; if (p.kind === 'lm') { f.HAS_LM = ''; u.tLM = { value: lm }; } if (m && m.tex) { f.HAS_MAP = ''; const t = tile(m.tex); wait.push(t.ready); u.tMap = { value: t }; u.uCol = { value: new T.Color(...m.col) }; u.uUv = { value: 1 }; if (m.h) { f.HAS_H = ''; const h = relief(m.tex), key_ = Object.keys(HKS).find(k => m.tex.startsWith(k)); wait.push(h.ready); u.tH = { value: h }; u.uHk = { value: V(1 / 1024, (key_ ? HKS[key_] : 5.5) * m.h, key_ ? 1.15 : .9) }; u.uRelD = HEYA.relD; if (m.cut) f.CUT = ''; if (m.gold) f.GOLDM = ''; } } if (p.kind === 'lm' && m && m.rough < .2 && (d.info.mirror ?? 1)) { f.HAS_REF = ''; u.tRef = HEYA.ref; u.mRef = HEYA.refM; u.uRefK = HEYA.refK; } if (p.mat === 'yuki') f.GLITTER = ''; if (p.mat === 'ks') { f.KESSHO = ''; u.uUv = { value: 1 }; u.uPika = { value: 0 }; } if (p.mat === 'fall') { f.FALL = ''; u.uTime = HEYA.time; if (d.info.hole) f.OOTAKI = ''; } if (p.mat === 'ike' && d.info.ike) { f.WATER = ''; if (d.info.hole) f.HIKARU = ''; u.uIke = { value: new T.Vector4(...d.info.ike) }; u.uTime = HEYA.time; } const o = {}; if (m && m.glass) { u.uAlpha = { value: 1 - m.glass }; o.transparent = true; o.depthWrite = false; } return mats[key] = roomMat(u, f, o); };
   const node = n => { if (nodes[n]) return nodes[n]; const o = G(), q = d.nodes[n]; if (q) o.position.set(...q.p); o.name = n; g.add(o); return nodes[n] = o; };
   for (const p of d.prims) {
     const b = new T.BufferGeometry(), at = (k, a, s, nrm) => b.setAttribute(k, new T.BufferAttribute(a, s, nrm)); at('position', un16(u8, p.P, p.n, 3), 3); at('aN', un8(u8, p.N, p.n, 4, Int8Array), 4, true); at('aC', un8(u8, p.C, p.n, 4, Uint8Array), 4, true); b.setIndex(new T.BufferAttribute(un16(u8, p.T, p.t, 3), 1));
