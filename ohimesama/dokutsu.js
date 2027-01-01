@@ -3,7 +3,7 @@
    K は asobi.js の道具
    ========================================================== */
 const dokutsuHeya = K => {
-  const { A, me, sound, Snd, say, spark, smile, walk, face, arm, rest, take, tw, zzz, cam, N, at, nod, hop3, once1, every, hime, W, I, P_, yay, hearts, angle, arc, back1, puni, spawn, PET, STAR } = K, rnd = Math.random, HC = HOSE.K, YA = V(0, 1, 0), now_ = () => HEYA.time.value;
+  const { A, me, sound, Snd, say, spark, smile, walk, face, arm, rest, take, tw, zzz, cam, N, at, nod, hop3, once1, every, hime, W, I, P_, yay, hearts, angle, arc, back1, puni, spawn, PET, STAR, CRY } = K, rnd = Math.random, HC = HOSE.K, YA = V(0, 1, 0), now_ = () => HEYA.time.value;
   const NIJI = ['#ff5d8f', '#ffa24a', '#ffd84a', '#5fe0a0', '#58c8ff', '#8f8bff', '#d987ff'], KIN = ['#ffd45e', '#fff0a8', '#ffffff'];
   /* 宝石を1つ 出す。近くで見えるように 正面を向ける */
   const ishi = (k, s = 1) => { const m = new T.Mesh(HOSE.geo(k), HOSE.mat(k)); m.scale.setScalar(s); m.castShadow = true; m.raycast = () => {}; W().s.add(m); return m; };
@@ -90,17 +90,6 @@ const dokutsuHeya = K => {
     } finally { me.hold = false; T3.forEach(q => { q.n.scale.set(1, 1, 1); q.n.userData.busy = 0; }); const [x, z] = [g.position.x, g.position.z], c = A.clear(x, z); if (Math.hypot(c[0] - x, c[1] - z) > .5) { me.x = me.tx = c[0]; me.z = me.tz = c[1]; me.by = W().u.h(...c, 0); me.path = []; } cam(null); }
   };
 
-  /* ---- 石の たまご：ぱかっ！ ---- */
-  const TOJI = 1.0, TOZ = .05, jioSet = (u, k, w = 0) => { u.jio = k; [-1, 1].forEach(s => { const o = N('jio' + (s > 0 ? 1 : 0)); o.rotation.set(0, -s * TOJI * (1 - k) + w, 0); }); };
-  const jio = async u => {
-    const [x, z] = P_('jio'), px = x - 13, pz = z + 10.5, yaw = Math.atan2(x - px, z - pz), k = erabu(); let gem = null; await walk(px, pz, yaw); say('おおきな、いしのたまご！'); cam(35, 45, 6, 12, -6, 0, .08); arm('r', [1.6, 10.6, 4.6], { pole: [1.4, -.8, .1] }); arm('l', [-1.6, 10.6, 4.6], { pole: [-1.4, -.8, .1] }); await zzz(1.5); try {
-      for (let j = 0; j < 2; j++) { sound(() => { Snd.pon(); Snd.tone(j + 1); }); await tw(.42, q => jioSet(u, TOZ + .06 * j * q, .06 * Math.sin(q * PI * 4) * (1 - q))); kirari(V(x, 10, z + 9), '#ffc2e4', 16 + j * 14, 6); if (!j) say('なにがでてくるかな？'); await zzz(.55); }
-      gem = ishi(k, .2); gem.position.set(x, 9.6, z); sound(() => { Snd.open(); Snd.bloom(); }); rest(); W().glow(1); hime.kick(2); kirari(V(x, 11, z + 6), HC[k].c, 90, 16); await tw(.9, q => { const e = back1(q); jioSet(u, mix(TOZ, 1, e)); gem.position.set(x, mix(9.6, 12.4, ease(q)), mix(z, z + 5, ease(q))); gem.scale.setScalar(mix(.4, 4.4, ease(q))); gem.rotation.y = TAU * 2 * (1 - ease(q)); }); jioSet(u, 1); say('わあ、きらきら！'); sound(Snd.tada); smile(6); arm('r', [3.0, 14.0, 1.8], { pole: [1.3, -.7, -.3] }); arm('l', [-3.0, 14.0, 1.8], { pole: [-1.3, -.7, -.3] }); face(yaw * .25);
-      every(.001, (dt, t) => { gem.rotation.set(.1 * Math.sin(t * 1.6), .55 * Math.sin(t * 1.5), .07 * Math.sin(t * 1.2)); gem.position.y = 12.4 + .5 * Math.sin(t * 2); if (rnd() < dt * 26) spark(V(x + (rnd() - .5) * 15, 9 + (rnd() - .4) * 12, z + 7), 1, { kinds: [6, 0, 2], cols: [HC[k].c, '#ffffff', '#ffc2e4', '#d9ccff'], v: 1, up: 1.4, g: 0, size: [.6, 1.7], life: [.8, 1.6] }); }); await zzz(2.6); every(0); const c = gem.position.clone(); gem.removeFromParent(); gem = null; A.gemAdd(c, k, 3); await zzz(1.2);
-      sound(Snd.door); await tw(.9, q => jioSet(u, mix(1, TOZ, ease(q)))); sound(Snd.pon); puni(N('jio0'), .02, .2);
-    } finally { every(0); if (gem) gem.removeFromParent(); jioSet(u, TOZ); rest(); face(null); cam(null); }
-  };
-
   /* ---- ちび ドラゴン ---- */
   const RY = () => P_('ryu')[2], local = e => { const a = new T.Quaternion().setFromAxisAngle(YA, RY()); return a.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(...e, 'YXZ'))).multiply(a.invert()); }, mouth = () => { const h = N('ryua'), d = V(0, 1.6, 4.9).applyAxisAngle(YA, RY()).applyQuaternion(h.quaternion); return h.position.clone().add(d); };
   const ryu = async u => {
@@ -117,6 +106,62 @@ const dokutsuHeya = K => {
     r.bl -= dt; if (r.bl < -.14) r.bl = 2 + rnd() * 3.4; const cl = r.bl < 0 || r.g > .5; N('ryume').visible = !cl; N('ryume2').visible = cl; const fl = Math.sin(t * (4 + 13 * r.f)) * (.07 + .42 * r.f); [0, 1].forEach(i => { const o = N('ryuh' + i), s = i ? 1 : -1; o.quaternion.copy(local([0, -s * (.10 + .25 * fl), s * fl])); o.position.y = o.userData.y0 + .08 * br + hop; }); const o = N('ryuo'); o.quaternion.copy(local([0, .09 * Math.sin(t * (1.3 + 6 * r.g)) * (1 + 1.2 * r.g), 0])); o.position.y = o.userData.y0 + hop * .5;
   };
 
+  /* ---- 石の たまごから うまれる あかちゃん：6しゅるいが じゅんばんに。うまれた子は あとを ついてくる ---- */
+  const AKA = [
+    { k: 'ryu', s: .40, h: 7.0, v: 'あかちゃんドラゴンが、うまれた！', c: '#8ff0c8' },
+    { k: 'uma', s: .52, h: 7.4, v: 'ちいさなユニコーンが、うまれた！', c: '#d9b8ff', a: () => [['#ffffff', '#ffe9f4', '#ffc4dc', '#d9a6e8', '#ffffff'], ['#ff9ccf', '#a9dcff'], { horn: 1, wing: 1, eye: DOBU.VIO }] },
+    { k: 'usagi', s: 1.22, h: 6.2, v: 'うさぎの、あかちゃんだ！', c: '#ffc2e4', a: () => [['#ffe3ee', '#ffffff', '#ff9cc0', '#5a3440', '#ffffff'], '#7fd6ff'] },
+    { k: 'pen', s: 1.24, h: 6.4, v: 'ペンギンの、あかちゃんだ！', c: '#9fdcff', a: () => [['#8fa6d8', '#8fa6d8', '#ffb0b8', '#ffa03a', '#fffdf8'], '#ffd24a'] },
+    { k: 'neko', s: 1.08, h: 5.8, v: 'こねこが、うまれた！', c: '#ffe08a', a: () => [['#fff8ee', '#ffc98a'], '#ff8fc0'] },
+    { k: 'inu', s: 1.18, h: 6.2, v: 'こいぬが、うまれた！', c: '#ffcf9a', a: () => [['#fffaf2', '#f2c49a', '#ffb0b4', '#4a2a26', '#ffffff'], '#8f8bff'] }];
+  let tsugi = 0;
+  const utsushi = o => { const q = o.isMesh ? new T.Mesh(o.geometry, o.material) : new T.Group(); q.position.copy(o.position); q.quaternion.copy(o.quaternion); q.scale.copy(o.scale); q.renderOrder = o.renderOrder; o.children.forEach(c => q.add(utsushi(c))); return q; };
+  const akaMake = async q => {
+    const g = new T.Group(); if (q.k === 'ryu') {   /* おやの ドラゴンと おなじ部品を 小さく */
+      const [x, z] = P_('ryu'), in_ = new T.Group(), part = {}; ['ryu', 'ryua', 'ryume', 'ryume2', 'ryuo', 'ryuh0', 'ryuh1'].forEach(n => { const s = N(n), o = utsushi(s); o.position.set(s.userData.x0 === undefined ? s.position.x : s.userData.x0, s.userData.y0, s.userData.z0 === undefined ? s.position.z : s.userData.z0); o.position.x -= x; o.position.z -= z; o.quaternion.identity(); o.scale.set(1, 1, 1); o.visible = n !== 'ryume2'; part[n] = o; in_.add(o); });
+      in_.rotation.y = -RY(); in_.updateMatrixWorld(true); in_.position.y = -new T.Box3().setFromObject(in_).min.y; const head = [part.ryua, part.ryume, part.ryume2]; g.add(in_); let bl = 2, glad = 0, tt = 0;
+      g.userData = { glad: (s = 2) => { glad = Math.max(glad, s); }, look: 0, sim: dt => { tt += dt; glad = Math.max(0, glad - dt); bl -= dt; if (bl < -.14) bl = 2 + rnd() * 3; const e = bl < 0 || glad > .3, h = Math.min(1, glad), fl = Math.sin(tt * (6 + 12 * h)) * (.16 + .34 * h), hq = local([.05 * Math.sin(tt * 1.3), g.userData.look, .07 * Math.sin(tt * 1.1) + .10 * h * Math.sin(tt * 7)]); part.ryume.visible = !e; part.ryume2.visible = e; head.forEach(o => o.quaternion.copy(hq)); [0, 1].forEach(i => { const s = i ? 1 : -1; part['ryuh' + i].quaternion.copy(local([0, -s * (.10 + .25 * fl), s * fl])); }); part.ryuo.quaternion.copy(local([0, .18 * Math.sin(tt * (2 + 6 * h)), 0])); } };
+    } else { if (q.k !== 'neko') await DOBU.need(q.k); const o = DOBU.make(q.k, ...q.a()); if (q.k !== 'uma' && o.userData.head) o.userData.head.scale.multiplyScalar(1.16); g.add(o); g.userData = o.userData; }
+    g.scale.setScalar(q.s); g.traverse(o => { o.castShadow = false; if (o !== g && o.userData.hit !== undefined) o.userData.hit = undefined; }); return g;
+  };
+  const koe = q => q.k === 'ryu' ? Snd.ryu() : CRY[q.k]();
+  /* うまれた子の うごき：お姫さまの 歩いたあとを たどるので、物に ぶつからない */
+  const akaTick = (u, dt, t) => {
+    const b = u.aka; if (!b || !b.o) return; const r = b.root.position; if (!b.born) { b.o.userData.sim(dt); return; } const dx = me.x - r.x, dz = me.z - r.z, d = Math.hypot(dx, dz); let run = false, ex = 0, ez = 0;
+    if (!run && !b.wait) { const go = (x, z, v) => { const X = x - r.x, Z = z - r.z, q = Math.hypot(X, Z); if (q > .25) { const m = Math.min(q, v * dt); r.x += X / q * m; r.z += Z / q * m; return q > .8; } return false; };   /* せんろの 上や 物の中に いたら よける */
+      if (u.ride) { const [KX, KZ, RX, RZ] = I().ride, q = Math.hypot((r.x - KX) / RX, (r.z - KZ) / RZ); if (q > .55 && q < 1.5) { const a = Math.atan2((r.x - KX) / RX, (r.z - KZ) / RZ); go(KX + Math.sin(a) * RX * 1.62, KZ + Math.cos(a) * RZ * 1.62, 26); } } else if (!me.hold && d < b.far && me.still <= .35) go(...A.clear(r.x, r.z), 9); }
+    if (me.hold) b.cut = 1; else { const L = b.trail, e = L[L.length - 1]; if (b.cut || !e) { b.cut = 0; L.length = 0; L.push([me.x, me.z]); } else if (Math.hypot(me.x - e[0], me.z - e[1]) > 1.4) { L.push([me.x, me.z]); if (L.length > 90) L.shift(); } }
+    if (!me.hold && !b.wait && d > b.far) { const L = b.trail; while (L.length > 1 && Math.hypot(L[0][0] - r.x, L[0][1] - r.z) < 1.6) L.shift(); let g = L[0] || [me.x, me.z];
+      if (d > 46 || !A.seeTo(r.x, r.z, g[0], g[1])) { const a = me.yaw + 1.3, [cx, cz] = A.clear(me.x + Math.sin(a) * 7.6, me.z + Math.cos(a) * 7.6); kirari(r.clone().add(V(0, 3, 0)), b.q.c, 16, 6); r.set(cx, W().u.h(cx, cz, 0), cz); L.length = 0; sound(Snd.pop); kirari(r.clone().add(V(0, 3, 0)), b.q.c, 26, 8); }
+      else { ex = g[0] - r.x; ez = g[1] - r.z; const q = Math.hypot(ex, ez), v = Math.min(q, (d > 20 ? 21 : 13) * dt); if (q > .01) { r.x += ex / q * v; r.z += ez / q * v; run = true; } } }
+    else if (!me.hold && !b.wait && d < 4.2 && d > .01) { const [cx, cz] = [r.x - dx / d * 5 * dt, r.z - dz / d * 5 * dt]; if (Math.hypot(...A.clear(cx, cz).map((v, i) => v - [cx, cz][i])) < .3) { r.x = cx; r.z = cz; } }
+    if (!run && !me.hold && !b.wait && me.still > .35 && d <= 14) { const [sx, sz] = A.clear(me.x + 7.2, me.z + 1.6), side = r.x > me.x + 2.5 || r.z > me.z + 5.5, [gx, gz] = side ? [sx, sz] : r.z > me.z - 2 ? [me.x - .5, me.z + 7.2] : [me.x + 6.5, me.z - 5.5], X = gx - r.x, Z = gz - r.z, q = Math.hypot(X, Z); if (q > (side ? .9 : .3) && A.seeTo(r.x, r.z, gx, gz)) { const v = Math.min(q, 11 * dt); ex = X; ez = Z; r.x += X / q * v; r.z += Z / q * v; run = true; } }
+    b.far = run ? 7.2 : 9.5; b.ph = run ? b.ph + dt * 12 : 0; b.hop = Math.max(0, b.hop - dt); const hp = b.hop > 0 ? Math.abs(Math.sin((1.2 - b.hop) * 7.85)) * 2.6 : 0; r.y = W().u.h(r.x, r.z, 0) + (run ? Math.abs(Math.sin(b.ph)) * .9 : 0) + hp;
+    const yaw = run ? Math.atan2(ex, ez) : b.wait ? b.root.rotation.y : me.still > .5 ? me.yaw + Math.max(-.6, Math.min(.6, angle(Math.atan2(dx, dz) - me.yaw))) : Math.atan2(dx, dz); b.root.rotation.y += angle(yaw - b.root.rotation.y) * Math.min(1, dt * 6); const ud = b.o.userData; ud.look += (Math.max(-.5, Math.min(.5, angle(Math.atan2(dx, dz) - b.root.rotation.y))) - ud.look) * Math.min(1, dt * 4); if (ud.gait !== undefined) ud.gait += ((run ? .8 : 0) - ud.gait) * Math.min(1, dt * 6); ud.sim(dt);
+    if (rnd() < dt * 1.4) spark(r.clone().add(V((rnd() - .5) * 4, 1 + rnd() * 5, (rnd() - .5) * 4)), 1, { kinds: [6, 0], cols: [b.q.c, '#ffffff'], v: .4, up: 1, g: 0, size: [.4, .9], life: [.8, 1.5] });
+  };
+  const akaTouch = (o, u) => { const b = u.aka; if (!b || !b.o || !b.born || b.wait) return; b.hop = 1.2; b.o.userData.glad(3); smile(3); hearts(b.root.position.clone().add(V(0, b.q.h, 0)), 14); sound(() => { koe(b.q); say('あかちゃん、いいこ、いいこ！'); }); };
+
+  /* ---- 石の たまご：ぱかっ！ ---- */
+  const TOJI = 1.0, TOZ = .05, jioSet = (u, k, w = 0) => { u.jio = k; [-1, 1].forEach(s => { const o = N('jio' + (s > 0 ? 1 : 0)); o.rotation.set(0, -s * TOJI * (1 - k) + w, 0); }); };
+  const jio = async u => {
+    const [x, z] = P_('jio'), px = x - 13, pz = z + 10.5, yaw = Math.atan2(x - px, z - pz), k = erabu(), b = u.aka; await walk(px, pz, yaw); say('おおきな、いしのたまご！'); cam(35, 45, 6, 12, -6, -.5, .08); arm('r', [1.6, 10.6, 4.6], { pole: [1.4, -.8, .1] }); arm('l', [-1.6, 10.6, 4.6], { pole: [-1.4, -.8, .1] }); await zzz(1.5); try {
+      for (let j = 0; j < 2; j++) { sound(() => { Snd.pon(); Snd.tone(j + 1); }); await tw(.42, q => jioSet(u, TOZ + .06 * j * q, .06 * Math.sin(q * PI * 4) * (1 - q))); kirari(V(x, 10, z + 9), '#ffc2e4', 16 + j * 14, 6); if (!j) say('なにがでてくるかな？'); await zzz(.55); }
+      const q = AKA[tsugi % AKA.length], baby = await akaMake(q); tsugi++; if (b.o) { const o = b.o, r = b.root; b.wait = 1; kirari(r.position.clone().add(V(0, 3, 0)), b.q.c, 30, 8); o.removeFromParent(); }
+      const [lx, lz] = A.clear(x - 3.2, z + 15.5), ly = W().u.h(lx, lz, 0), s = q.s; Object.assign(b, { o: baby, q, born: 0, wait: 1, trail: [], cut: 0, far: 9, ph: 0, hop: 0 }); b.root.add(baby); b.root.rotation.y = 0; b.root.position.set(x, 6, z + 1); baby.scale.setScalar(.01);
+      sound(() => { Snd.open(); Snd.bloom(); }); rest(); W().glow(1); hime.kick(2); kirari(V(x, 11, z + 6), q.c, 90, 16); await tw(.8, e => jioSet(u, mix(TOZ, 1, back1(e))));
+      sound(Snd.fly); await tw(.9, e => { const m = ease(e); b.root.position.set(mix(x, lx, m), mix(7, ly, m) + arc(e) * 7, mix(z + 1, lz, m)); baby.scale.setScalar(s * Math.min(1.08, .35 + .75 * e)); b.root.rotation.y = TAU * m; }); b.root.rotation.y = 0; sound(() => { Snd.pon(); Snd.tada(); say(q.v); });
+      const fy = Math.atan2(lx - me.x, lz - me.z), by = -.55; smile(6); arm('r', [3.0, 14.0, 1.8], { pole: [1.3, -.7, -.3] }); arm('l', [-3.0, 14.0, 1.8], { pole: [-1.3, -.7, -.3] }); face(fy * .5); cam(28, 36, (lx - me.x) * .55, 9, (lz - me.z) * .4, -.5, .08); baby.userData.glad(6); kirari(V(lx, ly + 4, lz), q.c, 50, 11);
+      await tw(1.5, e => { const h = Math.abs(Math.sin(e * PI * 3)), w = 1 + .10 * Math.cos(e * PI * 6) * (1 - e); baby.scale.set(s / w, s * w, s / w); b.root.position.y = ly + 2.6 * h * (1 - e * .4); b.root.rotation.y = by * ease(e); }); baby.scale.setScalar(s); b.root.position.y = ly; rest();
+      /* なでなで */
+      const d = V(lx - me.x, 0, lz - me.z), L = d.length(); await walk(me.x + d.x * Math.max(0, (L - 6.4) / L), me.z + d.z * Math.max(0, (L - 6.4) / L), fy); face(null); const fa = Math.atan2(lx - me.x, lz - me.z); await tw(.3, e => { b.root.rotation.y = by + angle(fa + PI - by) * .30 * e; }); await tw(.4, e => { me.dip = 2.2 * ease(e); }); arm('r', [1.0, q.h + 1.2, 5.4], { pole: [1.5, -.4, 0] }); nod(.22, 0, 0); baby.userData.glad(4); sound(() => { koe(q); say(q.k === 'ryu' ? 'd:ぴきゅー！はじめまして！' : 'あかちゃん、いいこ、いいこ！'); }); hearts(V(lx, ly + q.h, lz), 20); cam(25, 32, (lx - me.x) * .5, 8.6, (lz - me.z) * .4, -.5, .08); await zzz(.5);
+      await tw(1.5, e => { arm('r', [1.0 + .8 * Math.sin(e * TAU * 2), q.h + 1.2, 5.4], { pole: [1.5, -.4, 0] }); }); rest(); nod(0, 0, 0); await tw(.35, e => { me.dip = 2.2 * (1 - ease(e)); });
+      /* たまごの中の 宝石も もらえる */
+      cam(32, 42, (x - me.x) * .4, 11, -4, -.5, .08);       kirari(V(x, 11, z + 6), HC[k].c, 40, 10); A.gemAdd(V(x, 11, z + 7), k, 3); await zzz(1.5);
+      sound(Snd.door); await tw(.9, e => jioSet(u, mix(1, TOZ, ease(e)))); sound(Snd.pon); puni(N('jio0'), .02, .2); say('あかちゃんが、ついてくるよ！'); hearts(V(lx, ly + q.h, lz), 12); await zzz(.9);
+    } finally { every(0); me.dip = 0; if (b.o) { b.o.scale.setScalar(b.q.s); const [cx, cz] = A.clear(b.root.position.x, b.root.position.z); b.root.position.set(cx, W().u.h(cx, cz, 0), cz); b.born = 1; b.wait = 0; b.trail = []; } jioSet(u, TOZ); nod(0, 0, 0); rest(); face(null); cam(null); }
+  };
+
   /* ---- 天井の あなから さす光 ---- */
   const hikari = () => {
     const [hx, hz, r, h] = I().hole, tx = -3, tz = -66, R1 = 27, u = { uTime: HEYA.time, uA: { value: V(hx, h + 1, hz) }, uB: { value: V(tx, 0, tz) }, uR: { value: new T.Vector2(r * .9, R1) } }, g = new T.CylinderGeometry(1, 1, 1, 48, 12, true); g.translate(0, .5, 0);
@@ -125,11 +170,11 @@ const dokutsuHeya = K => {
   };
   return {
     pets: [['uma', 'uma', [undefined, ['#b98bf5', '#f3c9ff'], { kura: '#ff9ac4', horn: 1 }]], ['inu', 'inu', [['#ffe9c9', '#f0c894', '#ffb9b4', '#4a2f2a', '#ffffff'], '#a06bff']], ['neko', 'neko', [['#8d86a8', '#5b5478'], '#7fe0ff']], ['usagi', 'usagi', [['#ffffff', '#fff2f6', '#ffb0c4', '#5a3440', '#ffffff'], '#5fd6ff'], { side: 1 }], ['usagi', 'usagi2', [['#f0cfe0', '#fff4f8', '#ff9cc0', '#5a3440', '#ffffff'], '#ffd24a']]],
-    setup(u) { u.pk = {}; u.fade = {}; u.oto = Array(8).fill(0); u.ryu = { y: 0, p: 0, g: 0, f: .2, glad: 0, bl: 2, look: null }; jioSet(u, TOZ); W().s.add(hikari()); ['hori0', 'hori1', 'hori2'].forEach(n => pika(u, n, 0)); for (let i = 0; i < 8; i++) pika(u, 'oto' + i, 0); },
+    setup(u) { u.pk = {}; u.fade = {}; u.oto = Array(8).fill(0); u.ryu = { y: 0, p: 0, g: 0, f: .2, glad: 0, bl: 2, look: null }; jioSet(u, TOZ); { const r = new T.Group(); r.name = 'aka'; u.nodes.aka = r; W().s.add(r); u.aka = { root: r, o: null }; } W().s.add(hikari()); ['hori0', 'hori1', 'hori2'].forEach(n => pika(u, n, 0)); for (let i = 0; i < 8; i++) pika(u, 'oto' + i, 0); },
     tick(u, dt, t) {
       for (let i = 0; i < 8; i++) { u.oto[i] = Math.max(0, u.oto[i] - dt * 1.5); pika(u, 'oto' + i, 1.5 * u.oto[i] ** 1.5 + .10 * Math.max(0, Math.sin(t * 1.3 + i * .8))); } for (const n in u.fade) { u.fade[n] = Math.max(0, u.fade[n] - dt); pika(u, n, u.fade[n]); if (!u.fade[n]) delete u.fade[n]; }
       for (let i = 0; i < 3; i++) { const o = N('hasu' + i), q = o.userData; o.position.y = q.y0 + .10 * Math.sin(t * 1.4 + i * 2); o.rotation.y = .3 * Math.sin(t * .3 + i); o.position.x += (q.x0 - o.position.x) * Math.min(1, dt * .25); o.position.z += (q.z0 - o.position.z) * Math.min(1, dt * .25); } if (!me.hold) { const o = N('fune'); o.position.y = o.userData.y0 + .10 * Math.sin(t * 1.6); o.rotation.x = .02 * Math.sin(t * 1.2); }
-      for (let i = 0; i < 3; i++) { const o = N('kino' + i); if (!o.userData.busy && !A.isBusy(o)) { const k = .012 * Math.sin(t * 1.7 + i * 2); o.scale.set(1 - k * .5, 1 + k, 1 - k * .5); } } ryuTick(u, dt, t);
+      for (let i = 0; i < 3; i++) { const o = N('kino' + i); if (!o.userData.busy && !A.isBusy(o)) { const k = .012 * Math.sin(t * 1.7 + i * 2); o.scale.set(1 - k * .5, 1 + k, 1 - k * .5); } } ryuTick(u, dt, t); akaTick(u, dt, t);
       if (rnd() < dt * 7) { const [px, pz, rx, rz] = I().ike, a = rnd() * TAU, r = Math.sqrt(rnd()) * .9; spark(V(px + Math.sin(a) * rx * r, .5, pz + Math.cos(a) * rz * r), 1, { kinds: [6, 0], cols: ['#8ff0ff', '#ffffff', '#c9f6ff'], v: .5, up: 2.2, g: .3, size: [.4, 1.1], life: [1.6, 3] }); } if (rnd() < dt * 7) { const [x, z] = P_('yama'); spark(V(x + (rnd() - .5) * 40, 2 + rnd() * 12, z + 4 + rnd() * 10), 1, { kinds: [6, 2], cols: KIN, v: .3, up: .5, g: 0, size: [.6, 1.6], life: [.5, 1.1] }); } if (rnd() < dt * 6) spark(V(me.x + (rnd() - .5) * 90, 6 + rnd() * 26, me.z - 30 + (rnd() - .5) * 70), 1, { kinds: [0], cols: ['#fff6c8', '#d9f4ff', '#ffd9ee'], v: .6, up: .4, g: .2, size: [.4, .9], life: [2, 3.6] });
     },
     spots: [
@@ -141,7 +186,7 @@ const dokutsuHeya = K => {
       { k: 'ryu', at: () => { const [x, z] = P_('ryu'); return [x, 21, z + 2]; }, n: ['ryu', 'ryua', 'ryume', 'ryume2', 'ryuo', 'ryuh0', 'ryuh1'], go: ryu },
       { k: 'jio', at: () => { const [x, z] = P_('jio'); return [x, 21.5, z + 2]; }, n: ['jio0', 'jio1'], go: jio },
       { k: 'kino', at: () => { const [x, z] = P_('kino1'); return [x, 15, z]; }, n: ['kino0', 'kino1', 'kino2'], go: kinoko }],
-    also: Object.fromEntries([0, 1, 2].map(i => ['hasu' + i, o => { sound(() => { Snd.tone(i * 2 + 2); Snd.bubble(); }); kirari(at(o).add(V(0, 2, 0)), '#ffe48a', 24, 6); once1(o, .5, (q, p, r, s) => o.scale.setScalar(s.x * (1 + .15 * Math.sin(q * PI * 2) * (1 - q)))); }]))
+    also: Object.assign({ aka: akaTouch }, Object.fromEntries([0, 1, 2].map(i => ['hasu' + i, o => { sound(() => { Snd.tone(i * 2 + 2); Snd.bubble(); }); kirari(at(o).add(V(0, 2, 0)), '#ffe48a', 24, 6); once1(o, .5, (q, p, r, s) => o.scale.setScalar(s.x * (1 + .15 * Math.sin(q * PI * 2) * (1 - q)))); }])))
   };
 };
 /* つるはし（木の柄と 金の頭、リボンつき）。もつ所が原点で、上(+y)に 頭 */
