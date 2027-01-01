@@ -33,17 +33,23 @@ const ROOMV = `#include <common>
   #ifdef HAS_LM
     attribute vec2 aL; varying vec2 vL;
   #endif
-  #if defined( HAS_MAP ) || defined( KESSHO )
+  #if defined( HAS_MAP ) || defined( KESSHO ) || defined( YURA )
     attribute vec2 aU; varying vec2 vU; uniform float uUv;
   #endif
   #ifdef HAS_REF
     uniform mat4 mRef; varying vec4 vRef;
   #endif
   uniform mat4 mSh; uniform vec2 uBnd;
+  #ifdef YURA
+    uniform float uTime;
+  #endif
   #ifdef FUR
     attribute float aShell; varying float vH; varying vec3 vB; uniform float uSc, uLen;
   #endif
   void main() { vec4 w = modelMatrix * vec4( position, 1. );
+  #ifdef YURA   // わかめ・いそぎんちゃく：水の中で ゆらゆら
+    { vec2 y_ = aU * uUv; float a_ = y_.x * 6.2832, k_ = pow( y_.y, 1.5 ) * 2.3; w.x += k_ * ( sin( uTime * 1.15 + a_ + y_.y * 2.6 ) + .35 * sin( uTime * 2.3 + a_ * 2. + y_.y * 5. ) ); w.z += k_ * .7 * sin( uTime * .95 + a_ * 1.7 + y_.y * 2.1 ); }
+  #endif
   #ifdef FUR
     vH = aShell; vB = position * uSc; { vec3 n_ = normalize( mat3( modelMatrix ) * aN.xyz ); float ln_ = uLen * clamp( ( aC.a * 255. - 118. ) * .5, 0., 1. ); w.xyz += n_ * ln_ * aShell * ( 1. - .28 * aShell ); 
   #ifndef HAPPA
@@ -55,7 +61,7 @@ const ROOMV = `#include <common>
   #ifdef HAS_LM
     vL = aL;
   #endif
-  #if defined( HAS_MAP ) || defined( KESSHO )
+  #if defined( HAS_MAP ) || defined( KESSHO ) || defined( YURA )
     vU = aU * uUv;
   #endif
   #ifdef HAS_REF
@@ -67,6 +73,11 @@ const ROOMF = `#include <common>
   varying vec3 vW, vN, vSh; varying vec4 vC; varying float vS; uniform sampler2D tEnv; uniform highp sampler2DShadow tSh; uniform float uShK, uGlow, uAlpha, uGd; uniform vec3 uShD, uTint; uniform vec4 uBlob[ 8 ], uSee;
   #if defined( GLITTER ) || defined( WATER ) || defined( FALL ) || defined( KESSHO )
     uniform float uTime;
+  #endif
+  #ifdef UMI   // 海の中：水面から ゆれておちる光の あみと、遠くほど 青く かすむ水
+    uniform float uTime2;
+    float ami( vec2 p ) { float t = uTime2 * .42; vec2 a = p * .105, b = mat2( .80, .60, -.60, .80 ) * p * .088 + 3.1; float r1 = abs( sin( a.x + 1.5 * sin( a.y * .9 + t ) + .8 * sin( a.x * .7 - t * .8 + 2. ) ) ), r2 = abs( sin( b.y + 1.4 * sin( b.x * 1.1 - t * 1.1 ) + .7 * sin( b.y * .8 + t * .6 ) ) ), r3 = abs( sin( ( a.x + b.y ) * .8 + 1.3 * sin( b.x * .8 + t * .9 ) ) ); return pow( 1. - min( r1, r2 ), 6. ) * .8 + pow( 1. - min( r2, r3 ), 7. ) * .5; }
+    vec3 umi( vec3 o, vec3 N ) { float d = length( cameraPosition - vW ), up = smoothstep( -.25, .85, N.y ); o += o * vec3( .62, .92, .90 ) * ami( vW.xz + vW.y * vec2( .35, .22 ) ) * up * smoothstep( 190., 50., d ) * 1.15; float f = 1. - exp( - max( 0., d - 62. ) * .0036 ); vec3 w = mix( vec3( .10, .47, .70 ), vec3( .34, .80, .92 ), smoothstep( -6., 74., vW.y ) ); return mix( o, w, f * .92 ); }
   #endif
   #ifdef KESSHO   // 水晶：中で光が はねかえって、面ごとに 明るさがかわる
     varying vec2 vU; uniform float uPika;
@@ -122,7 +133,11 @@ const ROOMF = `#include <common>
     #include <colorspace_fragment>
       return; }
   #endif
-    if ( sh_ > .99 ) { float q = saturate( dot( N, E ) ); vec3 g = dec( vC.rgb ) * uGlow; g *= mix( vec3( .62, .46, .40 ), vec3( .92 ), smoothstep( .05, .95, q ) ); gl_FragColor = vec4( g, .4 ); return; }   // 光る物にも まるみを
+    if ( sh_ > .99 ) { float q = saturate( dot( N, E ) ); vec3 g = dec( vC.rgb ) * uGlow; g *= mix( vec3( .62, .46, .40 ), vec3( .92 ), smoothstep( .05, .95, q ) );
+  #ifdef UMI
+    g = umi( g, N );
+  #endif
+    gl_FragColor = vec4( g, .4 ); return; }   // 光る物にも まるみを
     float gm = 0., rl = 1.;
   #ifdef HAS_H   // 浮き彫り：高さの絵から、面の向きを細かく変える
     { vec3 hs = texture2D( tH, vU ).rgb;
@@ -197,6 +212,9 @@ const ROOMF = `#include <common>
     #endif
     { float q = vW.x * 1.9 + vW.z * 2.3, s1 = .5 + .5 * sin( q * 5.3 + 1.3 * sin( vW.y * .55 + uTime * 3.1 + q ) ), s2 = .5 + .5 * sin( q * 11. + 2. * sin( vW.y * .9 + uTime * 5.3 ) ), f1 = .5 + .5 * sin( vW.y * 1.3 + uTime * 8.5 + q * 2.1 + 2. * s1 ); gl_FragColor = vec4( o * ( .94 + .30 * f1 * s1 ), clamp( .26 + .55 * s1 * f1 + .38 * s2 * s2 * s2, .2, .95 ) ); return; }   // 流れおちる水のすじ
   #endif
+  #ifdef UMI
+    o = umi( o, N );
+  #endif
     gl_FragColor = vec4( o, uAlpha < 1. ? uAlpha : .4 );
   #endif
     #include <colorspace_fragment>
@@ -221,7 +239,7 @@ function envLight(R, img, k = 1) {
 async function loadHeya(R, name) {
   const D = self.ROOMDATA = self.ROOMDATA || {}, [, li, ei] = await Promise.all([D[name] || script(`r-${name}.js`), name === 'basha' ? null : picture(`r-${name}-l.webp`).catch(() => null), picture(`r-${name}-e.webp`)]), d = D[name], u8 = await unzip(d.z); delete D[name];
   const g = G(), nodes = {}, lm = li && mapTex(li, true), en = mapTex(ei), base = { tEnv: { value: en }, tSh: HEYA.sh, mSh: HEYA.shM, uShK: HEYA.shK, uShD: HEYA.shD, uBlob: HEYA.blob, uTint: HEYA.tint, uBnd: { value: typeof BEND === "undefined" ? new T.Vector2() : BEND }, uGlow: { value: 1.6 }, uGd: { value: d.info.gd || { hoshi: .74, nemuri: .52, yuki: .5 }[name] || .30 }, uAlpha: { value: 1 }, uTime: HEYA.time, uSee: HEYA.see }, mats = {}, wait = [];
-  const matOf = p => { const key = p.kind + '|' + p.mat, m = d.mats[p.mat]; if (mats[key]) return mats[key]; const u = { ...base }, f = d.info.hole ? { KOGANE: '' } : {}; if (p.kind === 'lm') { f.HAS_LM = ''; u.tLM = { value: lm }; } if (m && m.tex) { f.HAS_MAP = ''; const t = tile(m.tex); wait.push(t.ready); u.tMap = { value: t }; u.uCol = { value: new T.Color(...m.col) }; u.uUv = { value: 1 }; if (m.h) { f.HAS_H = ''; const h = relief(m.tex), key_ = Object.keys(HKS).find(k => m.tex.startsWith(k)); wait.push(h.ready); u.tH = { value: h }; u.uHk = { value: V(1 / 1024, (key_ ? HKS[key_] : 5.5) * m.h, key_ ? 1.15 : .9) }; u.uRelD = HEYA.relD; if (m.cut) f.CUT = ''; if (m.gold) f.GOLDM = ''; } } if (p.kind === 'lm' && m && m.rough < .2 && (d.info.mirror ?? 1)) { f.HAS_REF = ''; u.tRef = HEYA.ref; u.mRef = HEYA.refM; u.uRefK = HEYA.refK; } if (p.mat === 'yuki') f.GLITTER = ''; if (p.mat === 'ks') { f.KESSHO = ''; u.uUv = { value: 1 }; u.uPika = { value: 0 }; } if (p.mat === 'fall') { f.FALL = ''; u.uTime = HEYA.time; if (d.info.hole) f.OOTAKI = ''; } if (p.mat === 'ike' && d.info.ike) { f.WATER = ''; if (d.info.hole) f.HIKARU = ''; u.uIke = { value: new T.Vector4(...d.info.ike) }; u.uTime = HEYA.time; } const o = {}; if (m && m.glass) { u.uAlpha = { value: 1 - m.glass }; o.transparent = true; o.depthWrite = false; } return mats[key] = roomMat(u, f, o); };
+  const matOf = p => { const key = p.kind + '|' + p.mat, m = d.mats[p.mat]; if (mats[key]) return mats[key]; const u = { ...base }, f = d.info.hole ? { KOGANE: '' } : d.info.umi ? { UMI: '' } : {}; if (d.info.umi) u.uTime2 = HEYA.time; if (p.kind === 'lm') { f.HAS_LM = ''; u.tLM = { value: lm }; } if (m && m.tex) { f.HAS_MAP = ''; const t = tile(m.tex); wait.push(t.ready); u.tMap = { value: t }; u.uCol = { value: new T.Color(...m.col) }; u.uUv = { value: 1 }; if (m.h) { f.HAS_H = ''; const h = relief(m.tex), key_ = Object.keys(HKS).find(k => m.tex.startsWith(k)); wait.push(h.ready); u.tH = { value: h }; u.uHk = { value: V(1 / 1024, (key_ ? HKS[key_] : 5.5) * m.h, key_ ? 1.15 : .9) }; u.uRelD = HEYA.relD; if (m.cut) f.CUT = ''; if (m.gold) f.GOLDM = ''; } } if (p.kind === 'lm' && m && m.rough < .2 && (d.info.mirror ?? 1)) { f.HAS_REF = ''; u.tRef = HEYA.ref; u.mRef = HEYA.refM; u.uRefK = HEYA.refK; } if (p.mat === 'yuki') f.GLITTER = ''; if (p.mat === 'ks') { f.KESSHO = ''; u.uUv = { value: 1 }; u.uPika = { value: 0 }; } if (p.mat === 'yu') { f.YURA = ''; u.uUv = { value: 1 }; } if (p.mat === 'fall') { f.FALL = ''; u.uTime = HEYA.time; if (d.info.hole) f.OOTAKI = ''; } if (p.mat === 'ike' && d.info.ike) { f.WATER = ''; if (d.info.hole) f.HIKARU = ''; u.uIke = { value: new T.Vector4(...d.info.ike) }; u.uTime = HEYA.time; } const o = {}; if (m && m.glass) { u.uAlpha = { value: 1 - m.glass }; o.transparent = true; o.depthWrite = false; } return mats[key] = roomMat(u, f, o); };
   const node = n => { if (nodes[n]) return nodes[n]; const o = G(), q = d.nodes[n]; if (q) o.position.set(...q.p); o.name = n; g.add(o); return nodes[n] = o; };
   for (const p of d.prims) {
     const b = new T.BufferGeometry(), at = (k, a, s, nrm) => b.setAttribute(k, new T.BufferAttribute(a, s, nrm)); at('position', un16(u8, p.P, p.n, 3), 3); at('aN', un8(u8, p.N, p.n, 4, Int8Array), 4, true); at('aC', un8(u8, p.C, p.n, 4, Uint8Array), 4, true); b.setIndex(new T.BufferAttribute(un16(u8, p.T, p.t, 3), 1));
