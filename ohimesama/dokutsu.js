@@ -108,7 +108,7 @@ const dokutsuHeya = K => {
 
   /* ---- 石の たまごから うまれる あかちゃん：6しゅるいが じゅんばんに。うまれた子は あとを ついてくる ---- */
   const AKA = [
-    { k: 'ryu', s: .40, h: 7.0, v: 'あかちゃんドラゴンが、うまれた！', c: '#8ff0c8' },
+    { k: 'ryu', s: .40, h: 7.0, v: 'あかちゃんドラゴンが、うまれた！', c: '#ffb2d0' },
     { k: 'uma', s: .52, h: 7.4, v: 'ちいさなユニコーンが、うまれた！', c: '#d9b8ff', a: () => [['#ffffff', '#ffe9f4', '#ffc4dc', '#d9a6e8', '#ffffff'], ['#ff9ccf', '#a9dcff'], { horn: 1, wing: 1, eye: DOBU.VIO }] },
     { k: 'usagi', s: 1.22, h: 6.2, v: 'うさぎの、あかちゃんだ！', c: '#ffc2e4', a: () => [['#ffe3ee', '#ffffff', '#ff9cc0', '#5a3440', '#ffffff'], '#7fd6ff'] },
     { k: 'pen', s: 1.24, h: 6.4, v: 'ペンギンの、あかちゃんだ！', c: '#9fdcff', a: () => [['#8fa6d8', '#8fa6d8', '#ffb0b8', '#ffa03a', '#fffdf8'], '#ffd24a'] },
